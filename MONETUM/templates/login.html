@@ -2,56 +2,287 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>MONETUM - Acceso</title>
+    <title>MONETUM - Iniciar Sesión</title>
     <link rel="manifest" href="/static/manifest.json">
+    <link rel="icon" type="image/png" href="/static/logo.png">
+    <link rel="apple-touch-icon" href="/static/logo.png">
     <meta name="theme-color" content="#0b0f19">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        body { background-color: #0b0f19; color: #fff; font-family: 'Segoe UI', Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .box { background: #121824; padding: 30px 25px; border-radius: 16px; width: 310px; text-align: center; border: 1px solid #1f293d; box-shadow: 0 10px 30px rgba(0,0,0,0.85); animation: popIn 0.4s ease; }
-        @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-        .avatar { font-size: 52px; margin-bottom: 8px; cursor: pointer; user-select: none; transition: transform 0.2s; }
-        .avatar:active { transform: scale(0.85); }
-        input { width: 100%; padding: 11px; margin: 7px 0; background: #1a1e29; border: 1px solid #2d3342; color: white; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
-        input:focus { border-color: #8a7cfb; outline: none; }
-        button { background: #6c5ce7; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 12px; transition: 0.3s; font-size: 14px; }
-        button:hover { background: #5b4be2; }
+        :root {
+            --bg-body: #0b0f19;
+            --bg-card: #121824;
+            --bg-input: #1a1e29;
+            --text-color: #ffffff;
+            --text-muted: #a1a9bd;
+            --border-color: #2d3342;
+            --accent-primary: #8a7cfb;
+            --accent-button: #6c5ce7;
+            --accent-danger: #ff5252;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 360px;
+            background: var(--bg-card);
+            padding: 30px 24px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .shake { animation: shake 0.35s ease; }
+
+        .logo-img {
+            width: 82px;
+            height: 82px;
+            border-radius: 18px;
+            object-fit: cover;
+            margin-bottom: 12px;
+            box-shadow: 0 0 20px rgba(138, 124, 251, 0.35);
+        }
+
+        h2 {
+            margin: 0 0 6px 0;
+            color: var(--accent-primary);
+            letter-spacing: 1.5px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin: 0 0 24px 0;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .password-input { padding-right: 44px !important; }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 8px rgba(138, 124, 251, 0.35);
+        }
+
+        .toggle-pass-btn {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remember-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 6px 0 18px 0;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .remember-row input[type="checkbox"] {
+            accent-color: var(--accent-primary);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .btn-login {
+            width: 100%;
+            background: var(--accent-button);
+            color: white;
+            border: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: background 0.2s, transform 0.15s, opacity 0.2s;
+        }
+
+        .btn-login:active { transform: scale(0.97); }
+        .btn-login:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .error-msg {
+            display: none;
+            background: rgba(255, 82, 82, 0.15);
+            border: 1px solid var(--accent-danger);
+            color: var(--accent-danger);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
-    <div class="box">
-        <div class="avatar" id="icono-avatar" onclick="cambiarAvatar()">😈</div>
-        <h2 style="color: #8a7cfb; margin: 0 0 4px 0; letter-spacing: 1px;">MONETUM</h2>
-        <p style="color: #a1a9bd; font-size: 11px; margin: 0 0 18px 0;">BÓVEDA FINANCIERA</p>
-        <form id="form-login">
-            <input type="text" id="user" placeholder="Usuario" required autocomplete="off">
-            <input type="password" id="pass" placeholder="Contraseña" required>
-            <button type="submit">INGRESAR AL SISTEMA</button>
+    <div class="login-card" id="login-card">
+        <img src="/static/logo.png" alt="MONETUM" class="logo-img" onerror="this.style.display='none'">
+        <h2>MONETUM 😈</h2>
+        <p class="subtitle">Control Financiero Inteligente</p>
+
+        <div id="error-msg" class="error-msg"></div>
+
+        <form id="login-form" onsubmit="iniciarSesion(event)">
+            <div class="input-group">
+                <label for="username">Usuario</label>
+                <input type="text" id="username" placeholder="Ingresa tu usuario" autocomplete="username" required>
+            </div>
+
+            <div class="input-group">
+                <label for="password">Contraseña</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password" class="password-input" placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
+                    <button type="button" class="toggle-pass-btn" id="btn-toggle-pass" onclick="togglePassword()" title="Mostrar u ocultar contraseña">👁️</button>
+                </div>
+            </div>
+
+            <label class="remember-row">
+                <input type="checkbox" id="remember-user" checked>
+                <span>Recordar mi usuario</span>
+            </label>
+
+            <button type="submit" class="btn-login" id="btn-login">Ingresar</button>
         </form>
     </div>
+
     <script>
-        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/static/sw.js'); }
-        const avatares = ['😈', '🤖', '👽', '🦊', '🐉', '🐼'];
-        let indiceAvatar = 0;
-        function cambiarAvatar() {
-            indiceAvatar = (indiceAvatar + 1) % avatares.length;
-            document.getElementById('icono-avatar').innerText = avatares[indiceAvatar];
+        window.addEventListener("DOMContentLoaded", () => {
+            const usuarioGuardado = localStorage.getItem("monetum_saved_user");
+            if (usuarioGuardado) {
+                document.getElementById("username").value = usuarioGuardado;
+                document.getElementById("remember-user").checked = true;
+                document.getElementById("password").focus();
+            }
+        });
+
+        function togglePassword() {
+            const passInput = document.getElementById("password");
+            const btn = document.getElementById("btn-toggle-pass");
+            if (passInput.type === "password") {
+                passInput.type = "text";
+                btn.innerText = "🙈";
+            } else {
+                passInput.type = "password";
+                btn.innerText = "👁️";
+            }
         }
 
-        document.getElementById('form-login').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const res = await fetch('/api/login', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({
-                    username: document.getElementById('user').value,
-                    password: document.getElementById('pass').value
-                })
-            });
-            const data = await res.json();
-            if(data.success) window.location.href = data.redirect;
-            else alert(data.error);
-        });
+        async function iniciarSesion(event) {
+            event.preventDefault();
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value.trim();
+            const remember = document.getElementById("remember-user").checked;
+            const errorBox = document.getElementById("error-msg");
+            const btnLogin = document.getElementById("btn-login");
+            const card = document.getElementById("login-card");
+
+            errorBox.style.display = "none";
+            btnLogin.disabled = true;
+            btnLogin.innerText = "Ingresando...";
+
+            if (remember && username) {
+                localStorage.setItem("monetum_saved_user", username);
+            } else {
+                localStorage.removeItem("monetum_saved_user");
+            }
+
+            try {
+                const res = await fetch("/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    window.location.href = data.redirect;
+                } else {
+                    errorBox.innerText = data.error || "Usuario o contraseña incorrectos.";
+                    errorBox.style.display = "block";
+                    card.classList.remove("shake");
+                    void card.offsetWidth;
+                    card.classList.add("shake");
+                    btnLogin.disabled = false;
+                    btnLogin.innerText = "Ingresar";
+                }
+            } catch (e) {
+                errorBox.innerText = "Error de conexión con el servidor.";
+                errorBox.style.display = "block";
+                btnLogin.disabled = false;
+                btnLogin.innerText = "Ingresar";
+            }
+        }
     </script>
 </body>
 </html>
