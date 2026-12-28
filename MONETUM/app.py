@@ -39,7 +39,7 @@ class Usuario(db.Model):
     moneda_activa = db.Column(db.String(5), default="COP")
     idioma = db.Column(db.String(5), default="es")
     modo_oscuro = db.Column(db.Boolean, default=True)
-    fecha_limite_mes = db.Column(db.String(10), nullable=True)  # Formato YYYY-MM-DD
+    fecha_limite_mes = db.Column(db.String(10), nullable=True)
 
 
 class Presupuesto(db.Model):
@@ -51,7 +51,7 @@ class Presupuesto(db.Model):
     gasto_actual = db.Column(db.Float, default=0.0)
     meta_asignada = db.Column(db.String(50), nullable=True)
     tipo_gasto = db.Column(db.String(20), default="Fijo")
-    dia_pago = db.Column(db.Integer, nullable=True)  # Día del mes (1-31)
+    dia_pago = db.Column(db.Integer, nullable=True)
 
 
 class Deuda(db.Model):
@@ -64,7 +64,7 @@ class Deuda(db.Model):
     abono_acumulado = db.Column(db.Float, default=0.0)
     tasa_interes = db.Column(db.Float, default=0.0)
     cuota_mensual = db.Column(db.Float, default=0.0)
-    dia_pago = db.Column(db.Integer, nullable=True)  # Día del mes (1-31)
+    dia_pago = db.Column(db.Integer, nullable=True)
 
 
 class IngresoExtra(db.Model):
@@ -97,6 +97,16 @@ class HistorialMensual(db.Model):
     total_deudas = db.Column(db.Float, default=0.0)
     aporte_meta = db.Column(db.Float, default=0.0)
     saldo_libre = db.Column(db.Float, default=0.0)
+
+
+class GastoDiario(db.Model):
+    __tablename__ = "gastos_diarios"
+    id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=False)
+    categoria = db.Column(db.String(50), nullable=False)
+    descripcion = db.Column(db.String(120), nullable=False)
+    monto = db.Column(db.Float, nullable=False)
+    fecha = db.Column(db.String(20), nullable=False)
 
 
 @app.after_request
@@ -167,6 +177,7 @@ def panel_principal():
     ingresos_extras = IngresoExtra.query.filter_by(usuario_id=usuario.id).all()
     mini_retos = MiniReto.query.filter_by(usuario_id=usuario.id).all()
     historial = HistorialMensual.query.filter_by(usuario_id=usuario.id).order_by(HistorialMensual.id.desc()).all()
+    gastos_diarios = GastoDiario.query.filter_by(usuario_id=usuario.id).order_by(GastoDiario.id.desc()).limit(50).all()
     return render_template(
         "index.html",
         usuario=usuario,
@@ -175,7 +186,70 @@ def panel_principal():
         ingresos_extras=ingresos_extras,
         mini_retos=mini_retos,
         historial=historial,
+        gastos_diarios=gastos_diarios,
     )
+
+
+@app.route("/api/registrar-gasto-rapido", methods=["POST"])
+@csrf.exempt
+def registrar_gasto_rapido():
+    if "usuario" not in session:
+        return jsonify({"error": "No autorizado"}), 403
+    datos = request.get_json(silent=True) or {}
+    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
+
+    categoria = (datos.get("categoria") or "").strip()
+    descripcion = (datos.get("descripcion") or "").strip()
+    monto = float(datos.get("monto", 0))
+    fecha = (datos.get("fecha") or datetime.now().strftime("%Y-%m-%d")).strip()
+
+    if not categoria or not descripcion or monto <= 0:
+        return jsonify({"error": "Completa categoría, descripción y monto válido"}), 400
+
+    db.session.add(
+        GastoDiario(
+            usuario_id=usuario.id,
+            categoria=categoria,
+            descripcion=descripcion,
+            monto=monto,
+            fecha=fecha,
+        )
+    )
+
+    p = Presupuesto.query.filter_by(usuario_id=usuario.id, categoria=categoria).first()
+    if p:
+        p.gasto_actual = (p.gasto_actual or 0.0) + monto
+    else:
+        db.session.add(
+            Presupuesto(
+                usuario_id=usuario.id,
+                categoria=categoria,
+                limite_sugerido=monto,
+                gasto_actual=monto,
+                meta_asignada="⚡",
+                tipo_gasto="Hormiga",
+            )
+        )
+
+    db.session.commit()
+    return jsonify({"status": "ok"})
+
+
+@app.route("/api/eliminar-gasto-rapido", methods=["POST"])
+@csrf.exempt
+def eliminar_gasto_rapido():
+    if "usuario" not in session:
+        return jsonify({"error": "No autorizado"}), 403
+    datos = request.get_json(silent=True) or {}
+    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
+    gd = GastoDiario.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
+    if gd:
+        p = Presupuesto.query.filter_by(usuario_id=usuario.id, categoria=gd.categoria).first()
+        if p:
+            p.gasto_actual = max(0.0, (p.gasto_actual or 0.0) - (gd.monto or 0.0))
+        db.session.delete(gd)
+        db.session.commit()
+    return jsonify({"status": "ok"})
 
 
 @app.route("/api/cerrar-mes", methods=["POST"])
@@ -221,6 +295,7 @@ def cerrar_mes():
     if reiniciar_gastos:
         for p in presupuestos:
             p.gasto_actual = 0.0
+        GastoDiario.query.filter_by(usuario_id=usuario.id).delete()
 
     db.session.commit()
     return jsonify({"status": "ok"})
@@ -253,6 +328,7 @@ def exportar_excel():
     ingresos_extras = IngresoExtra.query.filter_by(usuario_id=usuario.id).all()
     mini_retos = MiniReto.query.filter_by(usuario_id=usuario.id).all()
     historial = HistorialMensual.query.filter_by(usuario_id=usuario.id).order_by(HistorialMensual.id.desc()).all()
+    gastos_diarios = GastoDiario.query.filter_by(usuario_id=usuario.id).order_by(GastoDiario.id.desc()).all()
 
     total_extras = sum(ie.monto for ie in ingresos_extras)
     ingresos_totales = (usuario.salario_mensual or 0.0) + total_extras
@@ -419,6 +495,24 @@ def exportar_excel():
             + "</Row>"
         )
 
+    filas_bitacora = [
+        "<Row>"
+        + celda_txt("Fecha", "Header")
+        + celda_txt("Categoría", "Header")
+        + celda_txt("Descripción", "Header")
+        + celda_txt("Monto", "Header")
+        + "</Row>"
+    ]
+    for gd in gastos_diarios:
+        filas_bitacora.append(
+            "<Row>"
+            + celda_txt(gd.fecha)
+            + celda_txt(gd.categoria)
+            + celda_txt(gd.descripcion)
+            + celda_num(gd.monto)
+            + "</Row>"
+        )
+
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <?mso-application progid="Excel.Sheet"?>
 <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
@@ -432,6 +526,7 @@ def exportar_excel():
   <Style ss:ID="Rojo"><Font ss:Bold="1" ss:Color="#7F1D1D"/><Interior ss:Color="#FECACA" ss:Pattern="Solid"/></Style>
  </Styles>
  <Worksheet ss:Name="Cartera"><Table>{''.join(filas_cartera)}</Table></Worksheet>
+ <Worksheet ss:Name="Bitacora"><Table>{''.join(filas_bitacora)}</Table></Worksheet>
  <Worksheet ss:Name="Resumen"><Table>{''.join(filas_resumen)}</Table></Worksheet>
  <Worksheet ss:Name="Creditos"><Table>{''.join(filas_creditos)}</Table></Worksheet>
  <Worksheet ss:Name="Metas"><Table>{''.join(filas_metas)}</Table></Worksheet>
