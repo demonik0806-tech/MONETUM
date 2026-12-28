@@ -56,6 +56,9 @@
         .limite, .gasto { width: 58px; text-align: center; padding: 4px !important; font-size: 11px !important; }
         .dia-pago-input { width: 38px !important; text-align: center; padding: 4px 2px !important; font-size: 11px !important; }
 
+        .btn-gasto-rapido { width: 100%; background: linear-gradient(135deg, var(--accent-button), #e67e22); color: #fff; border: none; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 14px rgba(108, 92, 231, 0.35); transition: 0.2s; }
+        .btn-gasto-rapido:active { transform: scale(0.97); }
+
         .tabla-meta { width: 100%; border-collapse: collapse; margin-top: 8px; background: var(--input-bg); border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); }
         .tabla-meta th { background: var(--bg-header); color: var(--accent-primary); font-size: 10px; padding: 6px 4px; text-transform: uppercase; }
         .tabla-meta td { font-size: 10.5px; padding: 7px 4px; border-bottom: 1px solid var(--border-color); text-align: center; }
@@ -74,7 +77,6 @@
         .comparativa-col { background: var(--bg-shell); border: 1px solid var(--border-color); border-radius: 8px; padding: 9px; font-size: 11px; }
         .comparativa-col h5 { margin: 0 0 6px 0; font-size: 11px; text-transform: uppercase; text-align: center; }
         .comparativa-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
-        .veredicto-box { margin-top: 9px; padding: 8px; border-radius: 7px; font-size: 11px; text-align: center; background: rgba(163, 230, 53, 0.1); border: 1px dashed var(--accent-lima); line-height: 1.35; }
 
         .credito-box { background: var(--input-bg); border: 1px dashed var(--accent-primary); border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 11.5px; }
         .credito-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
@@ -104,7 +106,8 @@
         .emoji-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; font-size: 22px; cursor: pointer; padding: 4px; }
         .emoji-grid span { padding: 4px; border-radius: 6px; }
         .emoji-grid span:hover { background: var(--border-color); }
-        .chart-container { width: 100%; max-width: 260px; margin: auto; margin-bottom: 12px; }
+        .chart-container { width: 100%; max-width: 260px; margin: auto; margin-bottom: 10px; }
+        .chart-bar-container { width: 100%; height: 210px; position: relative; }
 
         .progress-bar-container { width: 100%; background-color: var(--input-bg); border: 1px solid var(--border-color); border-radius: 8px; height: 12px; margin-top: 8px; overflow: hidden; position: relative; }
         .progress-bar-fill { height: 100%; background-color: var(--accent-lima); width: 0%; transition: width 0.8s; }
@@ -177,6 +180,11 @@
             <div id="inicio" class="section active">
                 <div id="alerta-vencimientos" class="alerta-box alerta-amarilla"></div>
                 <div id="alerta-banner" class="alerta-box alerta-roja">⚠️ Alerta: Tienes categorías superando el 90% de su límite mensual.</div>
+
+                <!-- BOTÓN REGISTRO RÁPIDO DE GASTO DIARIO -->
+                <button type="button" class="btn-gasto-rapido" onclick="abrirModalGastoRapido()">
+                    ⚡ + Gasto Rápido del Día
+                </button>
 
                 <!-- FECHA LÍMITE MENSUAL Y CIERRE DE MES -->
                 <div class="card" style="padding: 12px 15px;">
@@ -260,7 +268,7 @@
                                     <span>{{ ie.concepto }}: +${{ ie.monto | int }}</span>
                                     <div style="display: flex; gap: 4px;">
                                         <button onclick="abrirModalEditarExtra({{ ie.id }}, '{{ ie.concepto | replace("'", "") }}', {{ ie.monto }})" class="edit-btn" title="Editar">✏️</button>
-                                        <button onclick="pedirConfirmacion('¿Eliminar ingreso extra \"{{ ie.concepto | replace("'", "") }}\"?', () => eliminarIngresoExtra({{ ie.id }}))" class="del-btn" title="Eliminar">✕</button>
+                                        <button onclick="pedirConfirmacion('¿Eliminar ingreso extra &quot;{{ ie.concepto | replace("'", "") }}&quot;?', () => eliminarIngresoExtra({{ ie.id }}))" class="del-btn" title="Eliminar">✕</button>
                                     </div>
                                 </div>
                                 {% endfor %}
@@ -312,7 +320,7 @@
                                     {% endif %}
                                     <div style="display: flex; gap: 5px;">
                                         <button onclick="abrirModalEditarReto({{ mr.id }}, '{{ mr.titulo | replace("'", "") }}', {{ mr.meta_monto }}, {{ mr.ahorrado_monto }})" class="edit-btn">✏️</button>
-                                        <button onclick="pedirConfirmacion('¿Eliminar mini-reto \"{{ mr.titulo | replace("'", "") }}\"?', () => eliminarMiniReto({{ mr.id }}))" class="del-btn">✕</button>
+                                        <button onclick="pedirConfirmacion('¿Eliminar mini-reto &quot;{{ mr.titulo | replace("'", "") }}&quot;?', () => eliminarMiniReto({{ mr.id }}))" class="del-btn">✕</button>
                                     </div>
                                 </div>
                             </div>
@@ -324,10 +332,11 @@
                 </div>
             </div>
 
-            <!-- PANEL 2: CARTERA -->
+            <!-- PANEL 2: CARTERA + BITÁCORA DE GASTOS DIARIOS -->
             <div id="cartera" class="section">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                     <h4 style="margin: 0; color: #a1a9bd; font-size: 11.5px;">LÍMITES MENSUALES & DÍA DE PAGO</h4>
+                    <button type="button" onclick="abrirModalGastoRapido()" style="background: var(--accent-button); color: #fff; border: none; padding: 5px 9px; border-radius: 6px; font-size: 10.5px; font-weight: bold; cursor: pointer;">⚡ + Gasto</button>
                 </div>
                 <div style="overflow-x: auto;">
                     <table>
@@ -378,6 +387,37 @@
                     </table>
                 </div>
                 <button class="add-btn" onclick="agregarFila()">+ Agregar Categoría</button>
+
+                <!-- BITÁCORA DE GASTOS DIARIOS -->
+                <div class="card" style="margin-top: 14px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <h4 style="color: var(--accent-hormiga); margin: 0;">🧾 Bitácora de Gastos Diarios</h4>
+                        <span style="font-size: 10px; color: #a1a9bd;">Suma sola a Cartera</span>
+                    </div>
+                    <div id="lista-bitacora" style="display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto;">
+                        {% if gastos_diarios %}
+                            {% for gd in gastos_diarios %}
+                            <div class="bitacora-item"
+                                 data-fecha="{{ gd.fecha }}"
+                                 data-categoria="{{ gd.categoria }}"
+                                 data-descripcion="{{ gd.descripcion }}"
+                                 data-monto="{{ gd.monto }}"
+                                 style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-header); border: 1px solid var(--border-color); border-radius: 8px; padding: 7px 9px; font-size: 11px; gap: 6px;">
+                                <div style="text-align: left; flex: 1;">
+                                    <div style="font-weight: bold;">{{ gd.descripcion }}</div>
+                                    <div style="font-size: 10px; color: #a1a9bd;">{{ gd.fecha }} · <span style="color: var(--accent-primary);">{{ gd.categoria }}</span></div>
+                                </div>
+                                <span style="color: var(--accent-danger); font-weight: bold; white-space: nowrap;">-${{ gd.monto | int }}</span>
+                                <button onclick="pedirConfirmacion('¿Eliminar &quot;{{ gd.descripcion | replace("'", "") }}&quot;? Se descontará de {{ gd.categoria | replace("'", "") }}.', () => eliminarGastoRapido({{ gd.id }}))" class="del-btn" title="Eliminar y revertir">✕</button>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div style="font-size: 11px; color: #a1a9bd; text-align: center; padding: 6px 0;">
+                                Sin gastos diarios registrados aún. Usa <strong>⚡ + Gasto Rápido</strong> para anotar tus compras del día.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
 
             <!-- PANEL 3: CRÉDITOS Y DEUDAS BANCARIAS -->
@@ -469,7 +509,7 @@
                                     </div>
                                     <div style="display:flex; gap:4px;">
                                         <button class="edit-btn" onclick="cargarDeudaParaEditar({{ d.id }})" title="Editar">✏️</button>
-                                        <button class="del-btn" onclick="pedirConfirmacion('¿Eliminar crédito \"{{ d.nombre_deuda | replace("'", "") }}\"?', () => eliminarDeuda({{ d.id }}))" title="Eliminar">✕</button>
+                                        <button class="del-btn" onclick="pedirConfirmacion('¿Eliminar crédito &quot;{{ d.nombre_deuda | replace("'", "") }}&quot;?', () => eliminarDeuda({{ d.id }}))" title="Eliminar">✕</button>
                                     </div>
                                 </div>
                                 <div style="display: flex; justify-content: space-between; font-size: 11px; color: #a1a9bd; margin-bottom: 4px;">
@@ -502,18 +542,29 @@
                 </div>
             </div>
 
-            <!-- PANEL 4: ANALÍTICA + MINI-PESTAÑA EXCEL + HISTORIAL -->
+            <!-- PANEL 4: ANALÍTICA + MINI-PESTAÑA EXCEL + GRÁFICA HISTORIAL -->
             <div id="analitica" class="section">
                 <div class="card" style="border-color: #22c55e;">
                     <h4 style="color: #4ade80; margin-bottom: 6px;">📗 Hoja de Cálculo Integrada (Excel)</h4>
                     <p style="font-size: 11px; color: #a1a9bd; margin: 0 0 10px 0;">
-                        Edita límites, gastos y días de pago directamente en la tabla, minimízala con <strong>−</strong> o descárgala en formato Excel.
+                        Edita límites, gastos y días de pago directamente en la tabla, revisa tu bitácora, minimiza con <strong>−</strong> o descarga el archivo Excel.
                     </p>
                     <button type="button" class="btn-open-excel" onclick="abrirMiniExcel('cartera')">📗 Abrir Excel en Mini Pestaña</button>
                 </div>
 
+                <!-- GRÁFICA COMPARATIVA DE MESES CERRADOS -->
+                <div class="card">
+                    <h4 style="color: var(--accent-lima); margin-bottom: 8px;">📊 Comparativa de Meses Cerrados</h4>
+                    <div id="box-chart-historial" class="chart-bar-container">
+                        <canvas id="graficoHistorial"></canvas>
+                    </div>
+                    <div id="msg-sin-historial" style="display: none; font-size: 11.5px; color: #a1a9bd; text-align: center; padding: 14px 6px;">
+                        Cierra al menos 1 mes desde <strong>🗓️ Cerrar Mes</strong> para activar la gráfica comparativa de Ingresos, Gastos y Saldo Libre.
+                    </div>
+                </div>
+
                 <div class="card" style="text-align: center;">
-                    <h4>Distribución de Gastos</h4>
+                    <h4>Distribución de Gastos (Mes Actual)</h4>
                     <div class="chart-container"><canvas id="graficoGastos"></canvas></div>
                 </div>
 
@@ -609,6 +660,7 @@
             <div class="excel-sheets-bar">
                 <div class="excel-sheet-tabs">
                     <button type="button" class="excel-sheet-tab active" data-sheet="cartera" onclick="cambiarHojaExcel('cartera')">Cartera</button>
+                    <button type="button" class="excel-sheet-tab" data-sheet="bitacora" onclick="cambiarHojaExcel('bitacora')">Bitácora</button>
                     <button type="button" class="excel-sheet-tab" data-sheet="resumen" onclick="cambiarHojaExcel('resumen')">Resumen</button>
                     <button type="button" class="excel-sheet-tab" data-sheet="creditos" onclick="cambiarHojaExcel('creditos')">Créditos</button>
                     <button type="button" class="excel-sheet-tab" data-sheet="metas" onclick="cambiarHojaExcel('metas')">Metas</button>
@@ -627,6 +679,32 @@
         <div class="excel-win-controls">
             <button type="button" class="excel-ctrl-btn" onclick="restaurarMiniExcel()">▢</button>
             <button type="button" class="excel-ctrl-btn excel-ctrl-close" onclick="cerrarMiniExcel()">✕</button>
+        </div>
+    </div>
+
+    <!-- MODAL REGISTRO RÁPIDO DE GASTO DIARIO -->
+    <div id="gasto-rapido-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 310px; border-color: var(--accent-hormiga);">
+            <h4 style="color: var(--accent-hormiga); margin: 0 0 10px 0;">⚡ Registrar Gasto Rápido</h4>
+            <p style="font-size: 11px; color: #a1a9bd; margin: 0 0 12px 0;">Se suma automáticamente a la categoría elegida de tu Cartera.</p>
+            <label style="display:block; text-align:left; font-size:10.5px; color:#a1a9bd; margin-bottom:3px;">Categoría (Cartera):</label>
+            <select id="gr-categoria" style="margin-bottom: 10px;"></select>
+            <label style="display:block; text-align:left; font-size:10.5px; color:#a1a9bd; margin-bottom:3px;">¿En qué gastaste?</label>
+            <input type="text" id="gr-descripcion" placeholder="Ej: Café, Gasolina, Almuerzo" style="margin-bottom: 10px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
+                <div>
+                    <label style="display:block; text-align:left; font-size:10.5px; color:#a1a9bd; margin-bottom:3px;">Valor:</label>
+                    <input type="number" id="gr-monto" placeholder="Ej: 15000">
+                </div>
+                <div>
+                    <label style="display:block; text-align:left; font-size:10.5px; color:#a1a9bd; margin-bottom:3px;">Fecha:</label>
+                    <input type="date" id="gr-fecha">
+                </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button onclick="document.getElementById('gasto-rapido-modal').style.display='none'" style="flex:1; background:var(--bg-header); color:var(--text-color); border:none; padding:10px; border-radius:8px; cursor:pointer;">Cancelar</button>
+                <button onclick="guardarGastoRapido()" style="flex:1; background:var(--accent-success); color:white; border:none; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer;">Sumar Gasto</button>
+            </div>
         </div>
     </div>
 
@@ -652,7 +730,7 @@
             <input type="date" id="input-cierre-fecha" style="margin-bottom: 10px;">
             <label style="display:flex; align-items:center; gap:8px; font-size:11.5px; color:#a1a9bd; margin-bottom:14px; text-align:left; cursor:pointer;">
                 <input type="checkbox" id="chk-reiniciar-gastos" checked style="width:16px; height:16px; accent-color:var(--accent-lima);">
-                <span>Reiniciar gastos actuales en $0 (manteniendo tus límites fijos)</span>
+                <span>Reiniciar gastos actuales y bitácora en $0 (manteniendo límites fijos)</span>
             </label>
             <div style="display: flex; gap: 8px;">
                 <button onclick="document.getElementById('cerrar-mes-modal').style.display='none'" style="flex:1; background:var(--bg-header); color:var(--text-color); border:none; padding:10px; border-radius:8px; cursor:pointer;">Cancelar</button>
@@ -723,790 +801,3 @@
             <input type="text" id="input-reto-titulo" placeholder="Ej: Zapatillas nuevas" style="margin-bottom: 10px;">
             <input type="number" id="input-reto-monto" placeholder="Meta total (Ej: 200000)" style="margin-bottom: 10px;">
             <input type="number" id="input-reto-ahorrado" placeholder="Ahorrado hasta ahora" style="margin-bottom: 15px; display: none;">
-            <div style="display: flex; gap: 8px;">
-                <button onclick="cerrarModalMiniReto()" style="flex: 1; background: var(--bg-header); color: var(--text-color); border: none; padding: 10px; border-radius: 8px; cursor: pointer;">Cancelar</button>
-                <button onclick="guardarMiniReto()" style="flex: 1; background: var(--accent-success); color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold;">Guardar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL ABONO MINI-RETO -->
-    <div id="abono-reto-modal" class="modal-overlay">
-        <div class="modal-content" style="max-width: 300px;">
-            <h4 style="color: var(--accent-primary); margin: 0 0 10px 0;">Abonar al Mini-Reto 🎮</h4>
-            <input type="number" id="input-abono-reto" placeholder="Ej: 20000" style="text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 15px;">
-            <div style="display: flex; gap: 8px;">
-                <button onclick="cerrarModalAbonoReto()" style="flex: 1; background: var(--bg-header); color: var(--text-color); border: none; padding: 10px; border-radius: 8px; cursor: pointer;">Cancelar</button>
-                <button onclick="confirmarAbonoReto()" style="flex: 1; background: var(--accent-success); color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold;">Abonar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL ABONO CRÉDITO -->
-    <div id="abono-deuda-modal" class="modal-overlay">
-        <div class="modal-content" style="max-width: 300px;">
-            <h4 style="color: var(--accent-success); margin: 0 0 6px 0;">💵 Abonar al Crédito</h4>
-            <p id="lbl-abono-deuda-info" style="font-size: 11.5px; color: #a1a9bd; margin: 0 0 12px 0;"></p>
-            <input type="number" id="input-abono-deuda" placeholder="Monto que vas a abonar" style="text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 15px;">
-            <div style="display: flex; gap: 8px;">
-                <button onclick="cerrarModalAbonoDeuda()" style="flex: 1; background: var(--bg-header); color: var(--text-color); border: none; padding: 10px; border-radius: 8px; cursor: pointer;">Cancelar</button>
-                <button onclick="confirmarAbonoDeuda()" style="flex: 1; background: var(--accent-success); color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold;">Confirmar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL ALERTA -->
-    <div id="custom-alert" class="modal-overlay" style="z-index: 999;">
-        <div class="modal-content" style="background: linear-gradient(145deg, var(--bg-header), var(--bg-shell)); border: 2px solid var(--accent-primary); max-width: 280px; padding: 25px;">
-            <h3 id="custom-alert-title" style="margin-top: 0; color: var(--accent-primary); font-size: 18px; text-transform: uppercase;">Mensaje</h3>
-            <p id="custom-alert-text" style="color: var(--text-color); font-size: 14px; margin-bottom: 20px; line-height: 1.4;"></p>
-            <button onclick="cerrarCustomAlerta()" style="background: var(--accent-success); color: white; border: none; padding: 10px 25px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%;">ACEPTAR</button>
-        </div>
-    </div>
-
-    <script>
-        if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/static/sw.js'); }
-
-        const BANCOS_COLOMBIA = [
-            { nombre: "Banco Agrario", tasaMV: 1.45 },
-            { nombre: "Banco Caja Social", tasaMV: 1.55 },
-            { nombre: "Banco de Occidente", tasaMV: 1.60 },
-            { nombre: "Bancolombia", tasaMV: 1.65 },
-            { nombre: "BBVA Colombia", tasaMV: 1.68 },
-            { nombre: "Banco de Bogotá", tasaMV: 1.72 },
-            { nombre: "Davivienda", tasaMV: 1.75 },
-            { nombre: "Banco Popular", tasaMV: 1.78 },
-            { nombre: "Banco AV Villas", tasaMV: 1.82 },
-            { nombre: "Lulo Bank", tasaMV: 1.85 },
-            { nombre: "Scotiabank Colpatria", tasaMV: 1.92 },
-            { nombre: "Nu Colombia (Nubank)", tasaMV: 2.00 },
-            { nombre: "RappiCard", tasaMV: 2.02 },
-            { nombre: "Banco Falabella", tasaMV: 2.05 },
-            { nombre: "Banco Serfinanza", tasaMV: 2.08 },
-            { nombre: "Sistecrédito", tasaMV: 2.10 },
-            { nombre: "Addi", tasaMV: 2.15 },
-            { nombre: "Personalizado / Otro", tasaMV: 0.00 }
-        ];
-
-        let modoModal = 'gasto', botonActual = null, retoIdActual = null, deudaIdAbonoActual = null;
-        let modoCompararMeta = false, miGraficoDona = null, excelHojaActiva = 'cartera', excelAbierto = false;
-        let accionConfirmar = null;
-        let ahorroAcumuladoLocal = {{ usuario.ahorro_acumulado | default(0) }};
-        let modoOscuroActual = {{ 'true' if usuario.modo_oscuro else 'false' }};
-
-        // ====== ALERTAS Y CONFIRMACIÓN DE BORRADO ======
-        function mostrarAlerta(mensaje, titulo = "Atención", color = "var(--accent-primary)") {
-            document.getElementById('custom-alert-title').innerText = titulo;
-            document.getElementById('custom-alert-title').style.color = color;
-            document.getElementById('custom-alert-text').innerText = mensaje;
-            document.getElementById('custom-alert').style.display = 'flex';
-        }
-        function cerrarCustomAlerta() { document.getElementById('custom-alert').style.display = 'none'; }
-
-        function pedirConfirmacion(mensaje, callback) {
-            accionConfirmar = callback;
-            document.getElementById('confirm-modal-text').innerText = mensaje;
-            document.getElementById('confirm-modal').style.display = 'flex';
-        }
-        function cerrarConfirmacion() {
-            accionConfirmar = null;
-            document.getElementById('confirm-modal').style.display = 'none';
-        }
-        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
-            const cb = accionConfirmar;
-            cerrarConfirmacion();
-            if (typeof cb === 'function') cb();
-        });
-
-        function formatMoneda(val) {
-            let simbolo = document.getElementById("select-moneda").value === 'EUR' ? '€' : '$';
-            return simbolo + Math.round(val).toLocaleString('es-CO') + ' ' + document.getElementById("select-moneda").value;
-        }
-        function formatMonedaCorta(val) {
-            let simbolo = document.getElementById("select-moneda").value === 'EUR' ? '€' : '$';
-            return simbolo + Math.round(val).toLocaleString('es-CO');
-        }
-        function calcularFechaMeta(meses) {
-            const nombres = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-            let f = new Date(); f.setMonth(f.getMonth() + meses);
-            return `${nombres[f.getMonth()]} ${f.getFullYear()}`;
-        }
-        function formatearMesesTexto(meses) {
-            if (meses >= 12) { let a = Math.floor(meses/12), m = meses%12; return m > 0 ? `${a}a ${m}m` : `${a} año${a===1?'':'s'}`; }
-            return `${meses} mes${meses===1?'':'es'}`;
-        }
-        function obtenerSumaExtras() {
-            let s = 0;
-            {% if ingresos_extras %}{% for ie in ingresos_extras %}s += {{ ie.monto }};{% endfor %}{% endif %}
-            return s;
-        }
-
-        // ====== FECHA LÍMITE MENSUAL Y ALERTAS DE VENCIMIENTO ======
-        async function guardarFechaLimiteMes() {
-            const fecha = document.getElementById("input-fecha-limite-mes").value;
-            await fetch('/api/actualizar-inicio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fecha_limite_mes: fecha }) });
-            actualizarAlertasVencimiento();
-        }
-
-        function actualizarAlertasVencimiento() {
-            const hoy = new Date();
-            hoy.setHours(0,0,0,0);
-            const diaHoy = hoy.getDate();
-
-            const fechaLimStr = document.getElementById("input-fecha-limite-mes").value;
-            const lblDias = document.getElementById("lbl-dias-cierre");
-            if (fechaLimStr) {
-                const fl = new Date(fechaLimStr + "T00:00:00");
-                const diff = Math.ceil((fl - hoy) / 86400000);
-                if (diff > 0) { lblDias.innerText = `Faltan ${diff} día(s)`; lblDias.style.color = diff <= 3 ? 'var(--accent-danger)' : 'var(--accent-lima)'; }
-                else if (diff === 0) { lblDias.innerText = "¡Vence hoy!"; lblDias.style.color = 'var(--accent-danger)'; }
-                else { lblDias.innerText = `Cerró hace ${Math.abs(diff)}d`; lblDias.style.color = 'var(--accent-warning)'; }
-            } else {
-                lblDias.innerText = "";
-            }
-
-            let avisos = [];
-            document.querySelectorAll("#tabla-body tr").forEach(tr => {
-                const cat = tr.querySelector(".input-cat").value.trim();
-                const dia = parseInt(tr.querySelector(".dia-pago-input").value);
-                if (dia >= 1 && dia <= 31) {
-                    const d = dia - diaHoy;
-                    if (d === 0) avisos.push(`⏰ HOY vence ${cat} (Día ${dia})`);
-                    else if (d > 0 && d <= 3) avisos.push(`⏰ En ${d} día(s) vence ${cat} (Día ${dia})`);
-                }
-            });
-            document.querySelectorAll(".deuda-card").forEach(card => {
-                const monto = parseFloat(card.dataset.monto) || 0;
-                const ab = parseFloat(card.dataset.abonado) || 0;
-                const dia = parseInt(card.dataset.dia);
-                if (monto - ab > 0 && dia >= 1 && dia <= 31) {
-                    const d = dia - diaHoy;
-                    if (d === 0) avisos.push(`💳 HOY vence cuota de ${card.dataset.nombre} (Día ${dia})`);
-                    else if (d > 0 && d <= 3) avisos.push(`💳 En ${d} día(s) vence cuota de ${card.dataset.nombre} (Día ${dia})`);
-                }
-            });
-
-            const box = document.getElementById("alerta-vencimientos");
-            if (avisos.length > 0) {
-                box.innerHTML = avisos.join("<br>");
-                box.style.display = "block";
-            } else {
-                box.style.display = "none";
-            }
-        }
-
-        function abrirModalCerrarMes() {
-            const hoy = new Date();
-            document.getElementById("input-cierre-periodo").value = hoy.toISOString().slice(0, 7);
-            document.getElementById("input-cierre-fecha").value = hoy.toISOString().slice(0, 10);
-            document.getElementById("cerrar-mes-modal").style.display = "flex";
-        }
-        async function confirmarCierreMes() {
-            const periodo = document.getElementById("input-cierre-periodo").value;
-            const fecha_cierre = document.getElementById("input-cierre-fecha").value;
-            const reiniciar_gastos = document.getElementById("chk-reiniciar-gastos").checked;
-            const res = await fetch('/api/cerrar-mes', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ periodo, fecha_cierre, reiniciar_gastos })
-            });
-            if (res.ok) location.reload();
-        }
-        async function eliminarHistorial(id) {
-            await fetch('/api/eliminar-historial', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
-            location.reload();
-        }
-
-        // ====== MINI-PESTAÑA EXCEL EDITABLE ======
-        function abrirMiniExcel(hoja = 'cartera') {
-            excelHojaActiva = hoja; excelAbierto = true;
-            document.getElementById('excel-minimized-dock').style.display = 'none';
-            document.getElementById('excel-backdrop').style.display = 'flex';
-            actualizarTabsExcel(); renderizarMiniExcel();
-        }
-        function minimizarMiniExcel() {
-            document.getElementById('excel-backdrop').style.display = 'none';
-            document.getElementById('excel-dock-label').innerText = `Excel: ${excelHojaActiva.toUpperCase()} (Minimizado)`;
-            document.getElementById('excel-minimized-dock').style.display = 'flex';
-        }
-        function restaurarMiniExcel() {
-            document.getElementById('excel-minimized-dock').style.display = 'none';
-            document.getElementById('excel-backdrop').style.display = 'flex';
-            renderizarMiniExcel();
-        }
-        function cerrarMiniExcel() {
-            excelAbierto = false;
-            document.getElementById('excel-backdrop').style.display = 'none';
-            document.getElementById('excel-minimized-dock').style.display = 'none';
-        }
-        function cambiarHojaExcel(hoja) {
-            excelHojaActiva = hoja; actualizarTabsExcel(); renderizarMiniExcel();
-        }
-        function actualizarTabsExcel() {
-            document.querySelectorAll('.excel-sheet-tab').forEach(b => b.classList.toggle('active', b.dataset.sheet === excelHojaActiva));
-            document.getElementById('excel-filter-tipo').style.display = excelHojaActiva === 'cartera' ? 'block' : 'none';
-            document.getElementById('excel-filter-sem').style.display = (excelHojaActiva === 'cartera' || excelHojaActiva === 'metas') ? 'block' : 'none';
-        }
-
-        async function editarCeldaExcel(rowIndex, campo, valor) {
-            const filas = document.querySelectorAll("#tabla-body tr");
-            const tr = filas[rowIndex];
-            if (!tr) return;
-            if (campo === 'limite') tr.querySelector(".limite").value = parseFloat(valor) || 0;
-            if (campo === 'gasto') tr.querySelector(".gasto").value = parseFloat(valor) || 0;
-            if (campo === 'dia_pago') tr.querySelector(".dia-pago-input").value = valor;
-
-            const payload = {
-                categoria: tr.querySelector(".input-cat").value,
-                limite: parseFloat(tr.querySelector(".limite").value) || 0,
-                gasto_actual: parseFloat(tr.querySelector(".gasto").value) || 0,
-                dia_pago: tr.querySelector(".dia-pago-input").value,
-                tipo_gasto: tr.querySelector(".select-tipo").value,
-                meta: tr.querySelector(".emoji-btn").innerText
-            };
-            await fetch('/api/actualizar-presupuesto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-            recalcular();
-            actualizarAnalitica();
-            renderizarMiniExcel();
-            document.getElementById('excel-formula-text').innerText = `✅ Guardado en Neon: ${payload.categoria} (${campo})`;
-        }
-
-        function renderizarMiniExcel() {
-            const thead = document.getElementById('excel-thead'), tbody = document.getElementById('excel-tbody');
-            const formula = document.getElementById('excel-formula-text');
-            const txt = (document.getElementById('excel-search').value || '').trim().toLowerCase();
-            const tipoF = document.getElementById('excel-filter-tipo').value;
-            const semF = document.getElementById('excel-filter-sem').value;
-
-            if (excelHojaActiva === 'cartera') {
-                thead.innerHTML = `<tr><th class="excel-col-num">#</th><th>Categoría</th><th>Límite ✎</th><th>Gasto ✎</th><th>Día ✎</th><th>% Uso</th><th>Brecha</th></tr>`;
-                let rows = [], sumLim = 0, sumGas = 0;
-                document.querySelectorAll("#tabla-body tr").forEach((tr, idx) => {
-                    const cat = tr.querySelector(".input-cat").value.trim() || "Sin nombre";
-                    const lim = parseFloat(tr.querySelector(".limite").value) || 0;
-                    const gas = parseFloat(tr.querySelector(".gasto").value) || 0;
-                    const dia = tr.querySelector(".dia-pago-input").value || '';
-                    const tipo = tr.querySelector(".select-tipo").value;
-                    const pct = lim > 0 ? (gas / lim) * 100 : (gas > 0 ? 100 : 0);
-                    const brecha = 100 - pct;
-                    const semN = pct >= 90 ? 'Rojo' : (pct >= 70 ? 'Amarillo' : 'Verde');
-                    const semC = pct >= 90 ? 'sem-rojo' : (pct >= 70 ? 'sem-amarillo' : 'sem-verde');
-                    if (txt && !cat.toLowerCase().includes(txt) && !tipo.toLowerCase().includes(txt)) return;
-                    if (tipoF !== 'Todos' && tipo !== tipoF) return;
-                    if (semF !== 'Todos' && semN !== semF) return;
-                    sumLim += lim; sumGas += gas;
-                    rows.push({ idx, cat, lim, gas, dia, pct, brecha, semC });
-                });
-                const pctT = sumLim > 0 ? (sumGas / sumLim) * 100 : 0;
-                const semTC = pctT >= 90 ? 'sem-rojo' : (pctT >= 70 ? 'sem-amarillo' : 'sem-verde');
-                formula.innerText = `=SUMA(Gasto) → ${formatMonedaCorta(sumGas)} (${pctT.toFixed(1)}%) · Edita las celdas con ✎`;
-                tbody.innerHTML = rows.length ? rows.map((r, i) => `<tr>
-                    <td class="excel-col-num">${i + 1}</td>
-                    <td style="text-align:left; font-weight:bold;">${r.cat}</td>
-                    <td><input type="number" class="excel-cell-input" value="${r.lim}" onchange="editarCeldaExcel(${r.idx}, 'limite', this.value)"></td>
-                    <td><input type="number" class="excel-cell-input" value="${r.gas}" onchange="editarCeldaExcel(${r.idx}, 'gasto', this.value)"></td>
-                    <td><input type="number" min="1" max="31" class="excel-cell-input" style="width:36px!important;" value="${r.dia}" placeholder="—" onchange="editarCeldaExcel(${r.idx}, 'dia_pago', this.value)"></td>
-                    <td class="${r.semC}">${r.pct.toFixed(1)}%</td>
-                    <td class="${r.semC}">${r.brecha >= 0 ? '+' : ''}${r.brecha.toFixed(1)}%</td>
-                </tr>`).join('') + `<tr class="excel-total-row"><td class="excel-col-num">Σ</td><td style="text-align:left;">TOTAL (${rows.length})</td><td>${formatMonedaCorta(sumLim)}</td><td>${formatMonedaCorta(sumGas)}</td><td>—</td><td class="${semTC}">${pctT.toFixed(1)}%</td><td class="${semTC}">${(100-pctT>=0?'+':'')+(100-pctT).toFixed(1)}%</td></tr>`
-                : `<tr><td colspan="7" style="color:#a1a9bd; padding:14px;">Sin filas para este filtro.</td></tr>`;
-
-            } else if (excelHojaActiva === 'resumen') {
-                const salario = parseFloat(document.getElementById("input-salario").value) || 0;
-                const extras = obtenerSumaExtras();
-                const ing = salario + extras;
-                const aporte = parseFloat(document.getElementById("input-aporte-meta").value) || 0;
-                let totC = 0, totG = 0, totH = 0, totD = 0;
-                document.querySelectorAll("#tabla-body tr").forEach(tr => {
-                    const l = parseFloat(tr.querySelector(".limite").value) || 0;
-                    const g = parseFloat(tr.querySelector(".gasto").value) || 0;
-                    totC += Math.max(l, g); totG += g;
-                    if (tr.querySelector(".select-tipo").value === 'Hormiga') totH += g;
-                });
-                document.querySelectorAll(".deuda-cuota-oculta").forEach(el => { totD += parseFloat(el.innerText) || 0; });
-                const libre = ing - totC - totD - aporte;
-                const items = [
-                    { k: "Salario Base", v: salario, c: "" },
-                    { k: "Ingresos Extras", v: extras, c: "sem-verde" },
-                    { k: "Presupuesto Cartera", v: totC, c: "" },
-                    { k: "Gasto Real Ejecutado", v: totG, c: "" },
-                    { k: "Gastos Hormiga", v: totH, c: totH > 0 ? "sem-amarillo" : "sem-verde" },
-                    { k: "Cuotas Créditos", v: totD, c: totD > 0 ? "sem-rojo" : "sem-verde" },
-                    { k: "Aporte Meta", v: aporte, c: "sem-verde" },
-                    { k: "SALDO LIBRE REAL", v: libre, c: libre >= 0 ? "sem-verde" : "sem-rojo" }
-                ].filter(i => !txt || i.k.toLowerCase().includes(txt));
-                formula.innerText = `=INGRESOS(${formatMonedaCorta(ing)}) - COMPROMISOS`;
-                thead.innerHTML = `<tr><th class="excel-col-num">#</th><th>Concepto</th><th>Monto</th><th>% Ing.</th></tr>`;
-                tbody.innerHTML = items.map((it, i) => `<tr class="${it.k==='SALDO LIBRE REAL'?'excel-total-row':''}"><td class="excel-col-num">${i+1}</td><td style="text-align:left;font-weight:bold;">${it.k}</td><td class="${it.c}">${formatMonedaCorta(it.v)}</td><td class="${it.c}">${ing>0?(it.v/ing*100).toFixed(1):0}%</td></tr>`).join('');
-
-            } else if (excelHojaActiva === 'creditos') {
-                thead.innerHTML = `<tr><th class="excel-col-num">#</th><th>Crédito</th><th>Banco</th><th>Pendiente</th><th>Día</th><th>% Pag.</th></tr>`;
-                let rows = [], sP = 0;
-                document.querySelectorAll(".deuda-card").forEach(c => {
-                    const n = c.dataset.nombre, b = c.dataset.banco, m = parseFloat(c.dataset.monto)||0, a = parseFloat(c.dataset.abonado)||0, d = c.dataset.dia||'—';
-                    const p = Math.max(0, m - a), pct = m>0?(a/m*100):0, cls = pct>=75?'sem-verde':(pct>=35?'sem-amarillo':'sem-rojo');
-                    if (txt && !n.toLowerCase().includes(txt) && !b.toLowerCase().includes(txt)) return;
-                    sP += p; rows.push({ n, b, p, d, pct, cls });
-                });
-                formula.innerText = `=SUMA(Pendiente) → ${formatMonedaCorta(sP)}`;
-                tbody.innerHTML = rows.length ? rows.map((r,i)=>`<tr><td class="excel-col-num">${i+1}</td><td style="text-align:left;font-weight:bold;">${r.n}</td><td>${r.b}</td><td>${formatMonedaCorta(r.p)}</td><td>${r.d}</td><td class="${r.cls}">${r.pct.toFixed(1)}%</td></tr>`).join('') : `<tr><td colspan="6" style="padding:12px;color:#a1a9bd;">Sin créditos.</td></tr>`;
-
-            } else if (excelHojaActiva === 'metas') {
-                thead.innerHTML = `<tr><th class="excel-col-num">#</th><th>Meta / Reto</th><th>Objetivo</th><th>Ahorrado</th><th>% Logro</th></tr>`;
-                let rows = [{ nom: `🎯 ${document.getElementById('meta-nombre').value}`, obj: parseFloat(document.getElementById('meta-objetivo').value)||0, aho: ahorroAcumuladoLocal }];
-                document.querySelectorAll(".mini-reto-item").forEach(el => rows.push({ nom: `🎮 ${el.dataset.titulo}`, obj: parseFloat(el.dataset.meta)||0, aho: parseFloat(el.dataset.ahorrado)||0 }));
-                formula.innerText = `=AVANCE_METAS(${rows.length})`;
-                tbody.innerHTML = rows.filter(r => !txt || r.nom.toLowerCase().includes(txt)).map((r, i) => {
-                    const pct = r.obj > 0 ? Math.min(100, r.aho / r.obj * 100) : 0;
-                    const cls = pct >= 75 ? 'sem-verde' : (pct >= 35 ? 'sem-amarillo' : 'sem-rojo');
-                    return `<tr><td class="excel-col-num">${i+1}</td><td style="text-align:left;font-weight:bold;">${r.nom}</td><td>${formatMonedaCorta(r.obj)}</td><td>${formatMonedaCorta(r.aho)}</td><td class="${cls}">${pct.toFixed(1)}%</td></tr>`;
-                }).join('');
-
-            } else if (excelHojaActiva === 'historial') {
-                thead.innerHTML = `<tr><th class="excel-col-num">#</th><th>Periodo</th><th>Ingresos</th><th>Gastado</th><th>Saldo Libre</th></tr>`;
-                let items = [];
-                document.querySelectorAll(".historial-item").forEach(el => {
-                    const p = el.dataset.periodo, ing = parseFloat(el.dataset.ingresos)||0, gas = parseFloat(el.dataset.gastado)||0, lib = parseFloat(el.dataset.libre)||0;
-                    if (txt && !p.toLowerCase().includes(txt)) return;
-                    items.push({ p, ing, gas, lib });
-                });
-                formula.innerText = `=CIERRES_GUARDADOS(${items.length})`;
-                tbody.innerHTML = items.length ? items.map((h,i)=>`<tr><td class="excel-col-num">${i+1}</td><td style="font-weight:bold;">${h.p}</td><td>${formatMonedaCorta(h.ing)}</td><td>${formatMonedaCorta(h.gas)}</td><td class="${h.lib>=0?'sem-verde':'sem-rojo'}">${formatMonedaCorta(h.lib)}</td></tr>`).join('') : `<tr><td colspan="5" style="padding:12px;color:#a1a9bd;">Sin cierres registrados.</td></tr>`;
-            }
-        }
-
-        async function descargarExcelServidor() {
-            const btn = document.getElementById("btn-descargar-excel");
-            btn.disabled = true; btn.innerText = "⏳...";
-            try { await guardarInicioManual(); window.location.href = '/api/exportar-excel'; }
-            finally { setTimeout(() => { btn.disabled = false; btn.innerText = "⬇️ Descargar"; }, 1500); }
-        }
-
-        // ====== CRÉDITOS Y BANCOS (CON EDICIÓN DIRECTA) ======
-        function inicializarSelectBancos() {
-            const sel = document.getElementById("deuda-banco");
-            sel.innerHTML = BANCOS_COLOMBIA.map(b => `<option value="${b.nombre}" data-tasa="${b.tasaMV}">${b.nombre} (${b.tasaMV.toFixed(2)}% M.V.)</option>`).join('');
-            sel.value = "Bancolombia"; seleccionarBanco();
-        }
-        function seleccionarBanco() {
-            const sel = document.getElementById("deuda-banco");
-            document.getElementById("deuda-interes").value = parseFloat(sel.options[sel.selectedIndex].getAttribute("data-tasa")) || 0;
-            simularCreditoEnVivo();
-        }
-        function seleccionarBancoDesdeTabla(n, t) {
-            document.getElementById("deuda-banco").value = n;
-            document.getElementById("deuda-interes").value = t;
-            simularCreditoEnVivo();
-        }
-        function cargarDeudaParaEditar(id) {
-            const card = document.querySelector(`.deuda-card[data-id="${id}"]`);
-            if (!card) return;
-            document.getElementById("deuda-edit-id").value = id;
-            document.getElementById("deuda-nombre").value = card.dataset.nombre;
-            document.getElementById("deuda-banco").value = card.dataset.banco;
-            document.getElementById("deuda-monto").value = Math.round(parseFloat(card.dataset.monto) || 0);
-            document.getElementById("deuda-abonado").value = Math.round(parseFloat(card.dataset.abonado) || 0);
-            document.getElementById("deuda-interes").value = card.dataset.interes;
-            document.getElementById("deuda-cuota").value = Math.round(parseFloat(card.dataset.cuota) || 0);
-            document.getElementById("deuda-dia-pago").value = card.dataset.dia || '';
-            document.getElementById("titulo-form-deuda").innerText = "✏️ Editando Crédito";
-            document.getElementById("btn-guardar-deuda").innerText = "💾 Actualizar Crédito";
-            document.getElementById("btn-cancelar-edit-deuda").style.display = "inline-block";
-            simularCreditoEnVivo();
-            document.getElementById("deuda-nombre").scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-        function cancelarEdicionDeuda() {
-            document.getElementById("deuda-edit-id").value = "";
-            document.getElementById("deuda-nombre").value = "";
-            document.getElementById("deuda-monto").value = "";
-            document.getElementById("deuda-abonado").value = "0";
-            document.getElementById("deuda-cuota").value = "";
-            document.getElementById("deuda-dia-pago").value = "";
-            document.getElementById("titulo-form-deuda").innerText = "🏦 Simulador y Registro de Crédito";
-            document.getElementById("btn-guardar-deuda").innerText = "💾 Guardar Crédito / Deuda";
-            document.getElementById("btn-cancelar-edit-deuda").style.display = "none";
-            simularCreditoEnVivo();
-        }
-
-        function simularAmortizacion(saldo, tasaPct, cuota) {
-            if (saldo <= 0) return { completado: true, meses: 0, interesTotal: 0, totalPagar: 0, cubreInteres: true };
-            let i = Math.max(0, parseFloat(tasaPct)||0)/100;
-            if (!cuota || cuota <= 0) return { completado: false, sinCuota: true, cubreInteres: false, interesTotal: 0, totalPagar: saldo };
-            let int1 = saldo * i;
-            if (i > 0 && cuota <= int1) return { completado: false, cubreInteres: false, meses: Infinity, interesTotal: Infinity, totalPagar: Infinity, interesMinimo: int1 };
-            let s = saldo, m = 0, it = 0, tp = 0;
-            while (s > 0.5 && m < 600) { let im = s*i, pm = Math.min(cuota, s+im); s -= (pm-im); it += im; tp += pm; m++; }
-            return { completado: false, meses: m, interesTotal: it, totalPagar: tp, cubreInteres: true };
-        }
-        function calcularCuotaFija(saldo, tasaPct, meses) {
-            let i = Math.max(0, tasaPct)/100;
-            return i === 0 ? saldo/meses : saldo*(i*Math.pow(1+i,meses))/(Math.pow(1+i,meses)-1);
-        }
-
-        function simularMetaComoCredito() {
-            const nom = document.getElementById("meta-nombre").value.trim() || "Mi Proyecto";
-            const val = parseFloat(document.getElementById("meta-objetivo").value) || 0;
-            const ap = parseFloat(document.getElementById("input-aporte-meta").value) || 0;
-            if (val <= 0) { mostrarAlerta("Ingresa primero el Valor Total en tu Meta.", "Falta el valor", "var(--accent-warning)"); return; }
-            const ini = Math.min(val, Math.max(0, ahorroAcumuladoLocal));
-            document.getElementById("deuda-nombre").value = nom;
-            document.getElementById("deuda-monto").value = Math.round(val);
-            document.getElementById("deuda-abonado").value = Math.round(ini);
-            const t = parseFloat(document.getElementById("deuda-interes").value) || 1.65;
-            document.getElementById("deuda-cuota").value = ap > 0 ? Math.round(ap) : Math.ceil(calcularCuotaFija(Math.max(0, val-ini), t, 12));
-            modoCompararMeta = true; switchTab(null, 'deudas'); simularCreditoEnVivo();
-        }
-        function cerrarComparativaMeta() { modoCompararMeta = false; document.getElementById("comparativa-ahorro-credito").style.display = "none"; }
-
-        function simularCreditoEnVivo() {
-            const nom = document.getElementById("deuda-nombre").value.trim() || "Tu Producto";
-            const monto = parseFloat(document.getElementById("deuda-monto").value) || 0;
-            const ab = parseFloat(document.getElementById("deuda-abonado").value) || 0;
-            const tasaMV = parseFloat(document.getElementById("deuda-interes").value) || 0;
-            const cuota = parseFloat(document.getElementById("deuda-cuota").value) || 0;
-            const banco = document.getElementById("deuda-banco").value;
-            document.getElementById("lbl-tasa-ea").innerText = `${((Math.pow(1+tasaMV/100,12)-1)*100).toFixed(1)}% E.A.`;
-            const pend = Math.max(0, monto - ab);
-            const box = document.getElementById("resultado-credito-vivo");
-            const comp = document.getElementById("comparativa-ahorro-credito");
-            if (monto <= 0) { box.style.display = "none"; comp.style.display = "none"; actualizarComparadorBancos(0, 0, banco); return; }
-
-            box.style.display = "block";
-            const sim = simularAmortizacion(pend, tasaMV, cuota);
-            if (modoCompararMeta && pend > 0 && sim.cubreInteres) {
-                const mAho = Math.ceil(pend / cuota);
-                comp.style.display = "block";
-                comp.innerHTML = `<div style="display:flex;justify-content:space-between;"><span style="font-size:11px;font-weight:bold;color:var(--accent-lima);">⚖️ Ahorrar vs Crédito (${nom})</span><button onclick="cerrarComparativaMeta()" style="background:none;border:none;color:#a1a9bd;cursor:pointer;">✕</button></div>
-                <div class="comparativa-cols">
-                    <div class="comparativa-col" style="border-color:var(--accent-success);"><h5 style="color:var(--accent-success);">Ahorrando</h5><div class="comparativa-row"><span>Tiempo:</span><strong>${formatearMesesTexto(mAho)}</strong></div><div class="comparativa-row"><span>Interés:</span><strong>$0</strong></div></div>
-                    <div class="comparativa-col" style="border-color:var(--accent-danger);"><h5 style="color:var(--accent-danger);">${banco}</h5><div class="comparativa-row"><span>Pagando:</span><strong>${formatearMesesTexto(sim.meses)}</strong></div><div class="comparativa-row"><span>Interés:</span><strong>+${formatMonedaCorta(sim.interesTotal)}</strong></div></div>
-                </div>`;
-            } else { comp.style.display = "none"; }
-
-            if (sim.completado) box.innerHTML = `<div style="text-align:center;color:var(--accent-success);font-weight:bold;">✅ Crédito cubierto al 100%.</div>`;
-            else if (sim.sinCuota) box.innerHTML = `<div style="text-align:center;font-size:11px;color:#a1a9bd;">Cuota ref. 12m: <strong style="color:var(--accent-lima);">${formatMonedaCorta(calcularCuotaFija(pend,tasaMV,12))}/mes</strong></div>`;
-            else if (!sim.cubreInteres) box.innerHTML = `<div style="color:var(--accent-danger);text-align:center;font-weight:bold;">⚠️ Cuota insuficiente (interés mes: ${formatMonedaCorta(sim.interesMinimo)})</div>`;
-            else box.innerHTML = `<div class="credito-grid"><div class="credito-stat"><small>Tiempo</small><strong style="color:var(--accent-lima);">${formatearMesesTexto(sim.meses)}</strong></div><div class="credito-stat"><small>Intereses</small><strong style="color:var(--accent-danger);">+${formatMonedaCorta(sim.interesTotal)}</strong></div></div>`;
-            actualizarComparadorBancos(pend, cuota, banco);
-        }
-
-        function actualizarComparadorBancos(pend, cuota, bancoSel) {
-            const tb = document.getElementById("tabla-comparador-bancos");
-            if (pend <= 0) { tb.innerHTML = `<tr><td colspan="5" style="color:#a1a9bd;padding:10px;">Escribe el valor arriba para comparar.</td></tr>`; return; }
-            const res = BANCOS_COLOMBIA.filter(b => b.tasaMV > 0).map(b => {
-                let c = cuota > 0 ? cuota : calcularCuotaFija(pend, b.tasaMV, 12);
-                return { ...b, sim: simularAmortizacion(pend, b.tasaMV, c) };
-            }).sort((a,b) => a.sim.interesTotal - b.sim.interesTotal);
-            tb.innerHTML = res.map(r => `<tr class="fila-banco-click ${r.nombre===bancoSel?'fila-actual':''}" onclick="seleccionarBancoDesdeTabla('${r.nombre}',${r.tasaMV})"><td style="text-align:left;font-weight:bold;">${r.nombre}</td><td>${r.tasaMV.toFixed(2)}%</td><td>${r.sim.cubreInteres?formatearMesesTexto(r.sim.meses):'Baja'}</td><td style="color:var(--accent-danger);">${r.sim.cubreInteres?'+'+formatMonedaCorta(r.sim.interesTotal):'—'}</td><td>${r.sim.cubreInteres?formatMonedaCorta(r.sim.totalPagar):'—'}</td></tr>`).join('');
-        }
-        function toggleDesgloseBancos() {
-            const c = document.getElementById("contenedor-tabla-bancos"), b = document.getElementById("btn-toggle-bancos");
-            c.style.display = c.style.display==="none" ? "block" : "none";
-            b.innerText = c.style.display==="none" ? "Mostrar ▾" : "Ocultar ▴";
-        }
-        function actualizarProyeccionesDeudasActivas() {
-            document.querySelectorAll(".deuda-card").forEach(card => {
-                const rest = Math.max(0, (parseFloat(card.dataset.monto)||0) - (parseFloat(card.dataset.abonado)||0));
-                const sim = simularAmortizacion(rest, parseFloat(card.dataset.interes)||0, parseFloat(card.dataset.cuota)||0);
-                const lbl = card.querySelector(".deuda-proyeccion-texto");
-                if (rest <= 0) lbl.innerHTML = `<span style="color:var(--accent-success);">🎉 Saldada.</span>`;
-                else if (!sim.cubreInteres) lbl.innerHTML = `<span style="color:var(--accent-danger);">⚠️ Cuota baja.</span>`;
-                else lbl.innerHTML = `⏱️ Faltan <strong>${formatearMesesTexto(sim.meses)}</strong> (${calcularFechaMeta(sim.meses)}) · Interés: +${formatMonedaCorta(sim.interesTotal)}`;
-            });
-        }
-        async function guardarDeuda() {
-            const payload = {
-                id: document.getElementById("deuda-edit-id").value || null,
-                nombre: document.getElementById("deuda-nombre").value.trim(),
-                banco: document.getElementById("deuda-banco").value,
-                monto: parseFloat(document.getElementById("deuda-monto").value) || 0,
-                abonado: parseFloat(document.getElementById("deuda-abonado").value) || 0,
-                interes: parseFloat(document.getElementById("deuda-interes").value) || 0,
-                cuota: parseFloat(document.getElementById("deuda-cuota").value) || 0,
-                dia_pago: document.getElementById("deuda-dia-pago").value
-            };
-            if (!payload.nombre || payload.monto <= 0) { mostrarAlerta("Ingresa nombre y valor.", "Error", "var(--accent-warning)"); return; }
-            await fetch('/api/actualizar-deuda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-            location.reload();
-        }
-        function abrirModalAbonoDeuda(id, nom, rest) {
-            deudaIdAbonoActual = id;
-            document.getElementById("lbl-abono-deuda-info").innerText = `${nom} · Falta: ${formatMonedaCorta(rest)}`;
-            document.getElementById("input-abono-deuda").value = "";
-            document.getElementById("abono-deuda-modal").style.display = "flex";
-        }
-        function cerrarModalAbonoDeuda() { document.getElementById("abono-deuda-modal").style.display = "none"; }
-        async function confirmarAbonoDeuda() {
-            const m = parseFloat(document.getElementById("input-abono-deuda").value);
-            if (isNaN(m) || m <= 0) return;
-            await fetch('/api/abonar-deuda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: deudaIdAbonoActual, monto: m }) });
-            location.reload();
-        }
-        async function eliminarDeuda(id) {
-            await fetch('/api/eliminar-deuda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
-            location.reload();
-        }
-
-        // ====== ALCANCÍA, INGRESOS EXTRAS Y MINI-RETOS ======
-        function abrirModalTransaccion() { document.getElementById('input-transaccion-monto').value=''; document.getElementById('transaccion-modal').style.display='flex'; }
-        function cerrarModalTransaccion() { document.getElementById('transaccion-modal').style.display='none'; }
-        async function procesarTransaccion(tipo) {
-            let m = parseFloat((document.getElementById('input-transaccion-monto').value||'').replace(/\./g,'').replace(/,/g,''));
-            if (isNaN(m) || m <= 0) return;
-            if (tipo === 'retirar') { if (m > ahorroAcumuladoLocal) { mostrarAlerta("Fondos insuficientes.", "Error", "var(--accent-danger)"); return; } m = -m; }
-            const d = await (await fetch('/api/depositar-meta', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({monto:m}) })).json();
-            if (d.status==='ok') { ahorroAcumuladoLocal = d.nuevo_acumulado; recalcular(); cerrarModalTransaccion(); }
-        }
-
-        function abrirModalIngresoExtra() {
-            document.getElementById('extra-edit-id').value = '';
-            document.getElementById('titulo-modal-extra').innerText = 'Agregar Ingreso Extra';
-            document.getElementById('input-extra-concepto').value = '';
-            document.getElementById('input-extra-monto').value = '';
-            document.getElementById('ingreso-extra-modal').style.display = 'flex';
-        }
-        function abrirModalEditarExtra(id, concepto, monto) {
-            document.getElementById('extra-edit-id').value = id;
-            document.getElementById('titulo-modal-extra').innerText = '✏️ Editar Ingreso Extra';
-            document.getElementById('input-extra-concepto').value = concepto;
-            document.getElementById('input-extra-monto').value = Math.round(monto);
-            document.getElementById('ingreso-extra-modal').style.display = 'flex';
-        }
-        function cerrarModalIngresoExtra() { document.getElementById('ingreso-extra-modal').style.display = 'none'; }
-        async function guardarIngresoExtra() {
-            const id = document.getElementById('extra-edit-id').value;
-            const concepto = document.getElementById('input-extra-concepto').value.trim();
-            const monto = parseFloat(document.getElementById('input-extra-monto').value);
-            if (!concepto || isNaN(monto) || monto <= 0) return;
-            const url = id ? '/api/editar-ingreso-extra' : '/api/agregar-ingreso-extra';
-            await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, concepto, monto}) });
-            location.reload();
-        }
-        async function eliminarIngresoExtra(id) {
-            await fetch('/api/eliminar-ingreso-extra', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
-            location.reload();
-        }
-
-        function abrirModalMiniReto() {
-            document.getElementById('reto-edit-id').value = '';
-            document.getElementById('titulo-modal-reto').innerText = 'Crear Mini-Reto de Ahorro';
-            document.getElementById('input-reto-titulo').value = '';
-            document.getElementById('input-reto-monto').value = '';
-            document.getElementById('input-reto-ahorrado').style.display = 'none';
-            document.getElementById('mini-reto-modal').style.display = 'flex';
-        }
-        function abrirModalEditarReto(id, titulo, meta, ahorrado) {
-            document.getElementById('reto-edit-id').value = id;
-            document.getElementById('titulo-modal-reto').innerText = '✏️ Editar Mini-Reto';
-            document.getElementById('input-reto-titulo').value = titulo;
-            document.getElementById('input-reto-monto').value = Math.round(meta);
-            document.getElementById('input-reto-ahorrado').value = Math.round(ahorrado);
-            document.getElementById('input-reto-ahorrado').style.display = 'block';
-            document.getElementById('mini-reto-modal').style.display = 'flex';
-        }
-        function cerrarModalMiniReto() { document.getElementById('mini-reto-modal').style.display = 'none'; }
-        async function guardarMiniReto() {
-            const id = document.getElementById('reto-edit-id').value;
-            const titulo = document.getElementById('input-reto-titulo').value.trim();
-            const meta_monto = parseFloat(document.getElementById('input-reto-monto').value);
-            const ahorrado_monto = parseFloat(document.getElementById('input-reto-ahorrado').value) || 0;
-            if (!titulo || isNaN(meta_monto) || meta_monto <= 0) return;
-            const url = id ? '/api/editar-mini-reto' : '/api/crear-mini-reto';
-            await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, titulo, meta_monto, ahorrado_monto}) });
-            location.reload();
-        }
-        function abrirModalAbonoReto(id) { retoIdActual = id; document.getElementById('input-abono-reto').value=''; document.getElementById('abono-reto-modal').style.display='flex'; }
-        function cerrarModalAbonoReto() { document.getElementById('abono-reto-modal').style.display='none'; }
-        async function confirmarAbonoReto() {
-            const m = parseFloat(document.getElementById('input-abono-reto').value);
-            if (isNaN(m) || m <= 0) return;
-            await fetch('/api/abonar-mini-reto', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:retoIdActual, monto:m}) });
-            location.reload();
-        }
-        async function eliminarMiniReto(id) {
-            await fetch('/api/eliminar-mini-reto', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
-            location.reload();
-        }
-
-        // ====== CARTERA ======
-        function agregarFila() {
-            const tr = document.createElement("tr");
-            tr.innerHTML = `<td><input type="text" class="input-cat" value="Nuevo" oninput="recalcular(); marcarFilaModificada(this)"></td>
-                            <td><input type="number" class="limite" value="0" oninput="recalcular(); marcarFilaModificada(this)"></td>
-                            <td><input type="number" class="gasto" value="0" oninput="recalcular(); marcarFilaModificada(this)"></td>
-                            <td><input type="number" class="dia-pago-input" min="1" max="31" placeholder="—" oninput="recalcular(); marcarFilaModificada(this)"></td>
-                            <td><select class="select-tipo" onchange="recalcular(); marcarFilaModificada(this)" style="font-size:9.5px; padding:3px; width:62px;"><option value="Fijo" selected>🏠 Fijo</option><option value="Hormiga">🐜 Horm.</option><option value="Ocasional">🚀 Ocas.</option></select></td>
-                            <td style="white-space: nowrap;"><button class="save-row-btn" onclick="guardarFilaUnica(this)">💾</button><button class="emoji-btn" onclick="abrirModalGasto(this)">🔘</button><button class="del-btn" onclick="confirmarEliminarFila(this)">✕</button></td>`;
-            document.getElementById("tabla-body").appendChild(tr);
-            recalcular(); marcarFilaModificada(tr.querySelector(".input-cat"));
-        }
-        function confirmarEliminarFila(btn) {
-            const tr = btn.closest("tr");
-            const cat = tr.querySelector(".input-cat").value.trim() || "esta categoría";
-            pedirConfirmacion(`¿Eliminar "${cat}" de tu Cartera?`, async () => {
-                tr.remove(); recalcular();
-                await fetch('/api/eliminar-presupuesto', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({categoria:cat}) });
-            });
-        }
-        function marcarFilaModificada(el) {
-            const btn = el.closest("tr")?.querySelector(".save-row-btn");
-            if (btn) { btn.style.color = "var(--accent-warning)"; btn.style.borderColor = "var(--accent-warning)"; }
-        }
-        async function guardarFilaUnica(btn) {
-            const tr = btn.closest("tr");
-            const cat = tr.querySelector(".input-cat").value.trim();
-            if (!cat) return;
-            btn.innerText = "⏳";
-            const res = await fetch('/api/actualizar-presupuesto', {
-                method:'POST', headers:{'Content-Type':'application/json'},
-                body:JSON.stringify({
-                    categoria: cat,
-                    limite: parseFloat(tr.querySelector(".limite").value)||0,
-                    gasto_actual: parseFloat(tr.querySelector(".gasto").value)||0,
-                    dia_pago: tr.querySelector(".dia-pago-input").value,
-                    tipo_gasto: tr.querySelector(".select-tipo").value,
-                    meta: tr.querySelector(".emoji-btn").innerText
-                })
-            });
-            btn.innerText = res.ok ? "✅" : "⚠️";
-            setTimeout(() => { btn.innerText = "💾"; btn.style.color="var(--accent-success)"; btn.style.borderColor="var(--accent-success)"; }, 1600);
-        }
-
-        // ====== NAVEGACIÓN PERSISTENTE, TEMA, EMOJIS, LOGOUT ======
-        function inicializarBotonTema() { document.getElementById("btn-tema").innerText = modoOscuroActual ? "🌙" : "🔥"; }
-        function toggleTema() {
-            modoOscuroActual = !modoOscuroActual;
-            document.body.classList.toggle("light-theme", !modoOscuroActual);
-            document.getElementById("btn-tema").innerText = modoOscuroActual ? "🌙" : "🔥";
-            fetch('/api/actualizar-inicio', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({modo_oscuro:modoOscuroActual}) });
-        }
-        function cambiarMoneda() {
-            fetch('/api/actualizar-inicio', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({moneda:document.getElementById("select-moneda").value}) });
-            recalcular(); simularCreditoEnVivo(); actualizarProyeccionesDeudasActivas(); if (excelAbierto) renderizarMiniExcel();
-        }
-        function switchTab(evt, name, sinAnimacion = false) {
-            if (!['inicio','cartera','deudas','analitica','perfil'].includes(name)) name = 'inicio';
-            localStorage.setItem('monetum_active_tab', name);
-            const aplicar = () => {
-                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                document.getElementById(name)?.classList.add('active');
-                (evt?.currentTarget || document.querySelector(`.tab[data-tab="${name}"]`))?.classList.add('active');
-                if (name === 'analitica') actualizarAnalitica();
-                if (name === 'deudas') actualizarProyeccionesDeudasActivas();
-            };
-            sinAnimacion ? aplicar() : setTimeout(aplicar, 10);
-        }
-        function abrirModalGasto(btn) { modoModal='gasto'; botonActual=btn; document.getElementById('emoji-modal').style.display='flex'; }
-        function abrirModalMeta() { modoModal='meta'; document.getElementById('emoji-modal').style.display='flex'; }
-        function cerrarModal() { document.getElementById('emoji-modal').style.display='none'; }
-        function seleccionarEmoji(icono) {
-            if (modoModal==='meta') { document.getElementById('meta-global-icono').innerText=icono; recalcular(); marcarModificado('inicio'); }
-            else if (botonActual) { botonActual.innerText=icono; recalcular(); marcarFilaModificada(botonActual); }
-            cerrarModal();
-        }
-        function marcarModificado() { const b = document.getElementById("btn-save-inicio"); b.innerText = "💾 Guardar"; b.style.color="var(--accent-warning)"; }
-        async function guardarInicioManual() {
-            const res = await fetch('/api/actualizar-inicio', {
-                method:'POST', headers:{'Content-Type':'application/json'},
-                body:JSON.stringify({
-                    salario: parseFloat(document.getElementById("input-salario").value)||0,
-                    meta_aporte: parseFloat(document.getElementById("input-aporte-meta").value)||0,
-                    meta_icono: document.getElementById("meta-global-icono").innerText,
-                    meta_nombre: document.getElementById("meta-nombre").value,
-                    meta_objetivo: parseFloat(document.getElementById("meta-objetivo").value)||0,
-                    fecha_limite_mes: document.getElementById("input-fecha-limite-mes").value
-                })
-            });
-            if (res.ok) { const b = document.getElementById("btn-save-inicio"); b.innerText = "✅ Guardado"; b.style.background="var(--accent-success)"; b.style.color="#fff"; }
-        }
-        async function guardarYCerrarSesion() {
-            const btn = document.getElementById("btn-cerrar-sesion");
-            btn.disabled = true; btn.innerText = "⏳ Guardando...";
-            await guardarInicioManual();
-            for (const tr of document.querySelectorAll("#tabla-body tr")) {
-                const cat = tr.querySelector(".input-cat").value.trim();
-                if (!cat) continue;
-                await fetch('/api/actualizar-presupuesto', {
-                    method:'POST', headers:{'Content-Type':'application/json'},
-                    body:JSON.stringify({ categoria:cat, limite:parseFloat(tr.querySelector(".limite").value)||0, gasto_actual:parseFloat(tr.querySelector(".gasto").value)||0, dia_pago:tr.querySelector(".dia-pago-input").value, tipo_gasto:tr.querySelector(".select-tipo").value, meta:tr.querySelector(".emoji-btn").innerText })
-                });
-            }
-            localStorage.removeItem('monetum_active_tab');
-            window.location.href = (await (await fetch('/api/logout',{method:'POST'})).json()).redirect || "/";
-        }
-        function actualizarTablaProyeccion(falt, ap, cap, obj) {
-            const tb = document.getElementById("tabla-proyeccion-meta");
-            document.getElementById("lbl-faltante-tabla").innerText = `Falta: ${formatMonedaCorta(falt)}`;
-            if (falt <= 0 && obj > 1) { tb.innerHTML = `<tr><td colspan="4" style="color:var(--accent-success);font-weight:bold;">🎉 Meta completada</td></tr>`; return; }
-            let esc = ap > 0 ? [{n:"Actual",m:ap,d:true},{n:"+25%",m:ap*1.25},{n:"+50%",m:ap*1.5}] : (cap > 0 ? [{n:"25%",m:cap*0.25},{n:"50%",m:cap*0.5},{n:"Máx",m:cap}] : []);
-            tb.innerHTML = esc.length ? esc.map(e => `<tr class="${e.d?'fila-actual':''}"><td>${e.n}</td><td style="color:var(--accent-success);">${formatMonedaCorta(e.m)}</td><td style="color:var(--accent-lima);">${formatearMesesTexto(Math.ceil(falt/e.m))}</td><td>${calcularFechaMeta(Math.ceil(falt/e.m))}</td></tr>`).join('') : `<tr><td colspan="4" style="color:#a1a9bd;">Ingresa un aporte mensual.</td></tr>`;
-        }
-        function recalcular() {
-            let totC=0, nom=[], gas=[], rank=[], alerta=false, totD=0, totH=0;
-            document.getElementById('lbl-ahorro-acumulado').innerText = formatMoneda(ahorroAcumuladoLocal);
-            const salTot = (parseFloat(document.getElementById("input-salario").value)||0) + obtenerSumaExtras();
-            const obj = parseFloat(document.getElementById("meta-objetivo").value)||1;
-            const ap = parseFloat(document.getElementById("input-aporte-meta").value)||0;
-            document.querySelectorAll("#tabla-body tr").forEach(tr => {
-                const c = tr.querySelector(".input-cat").value, l = parseFloat(tr.querySelector(".limite").value)||0, g = parseFloat(tr.querySelector(".gasto").value)||0, t = tr.querySelector(".select-tipo").value, m = tr.querySelector(".emoji-btn").innerText;
-                if (l > 0 && g/l >= 0.9) alerta = true;
-                totC += Math.max(l, g); if (t === 'Hormiga') totH += g;
-                nom.push(c); gas.push(g); rank.push({c, g, t, m});
-            });
-            document.getElementById("alerta-banner").style.display = alerta ? "block" : "none";
-            document.querySelectorAll(".deuda-cuota-oculta").forEach(el => { totD += parseFloat(el.innerText)||0; });
-            const cap = salTot - totC - totD, libre = cap - ap, falt = Math.max(0, obj - ahorroAcumuladoLocal);
-            const pct = Math.min(100, (ahorroAcumuladoLocal/obj)*100);
-            document.getElementById("meta-progress-fill").style.width = pct + "%";
-            document.getElementById("meta-progress-text").innerText = pct.toFixed(1) + "%";
-            document.getElementById("lbl-tiempo-meta").innerText = falt===0&&obj>1 ? "¡Meta completada! 🎉" : (ap>0 ? `Logro estimado en: ${Math.ceil(falt/ap)} mes(es) 🎯` : "Fija un aporte mensual");
-            actualizarTablaProyeccion(falt, ap, cap, obj);
-            document.getElementById("lbl-feedback-meta").innerHTML = `<span style="color:${libre>=0?'var(--accent-success)':'var(--accent-danger)'};">${libre>=0?'Sobran '+formatMoneda(libre)+' libres al mes.':'⚠️ Faltan '+formatMoneda(Math.abs(libre))+'/mes.'}</span>`;
-            document.getElementById("lbl-total-cartera").innerText = formatMoneda(totC);
-            document.getElementById("lbl-total-deudas").innerText = formatMoneda(totD);
-            document.getElementById("lbl-libre").innerText = formatMoneda(libre);
-            document.getElementById("lbl-libre").style.color = libre >= 0 ? "var(--accent-success)" : "var(--accent-danger)";
-            const ord = rank.filter(i=>i.g>0).sort((a,b)=>b.g-a.g);
-            document.getElementById("card-desglose-gastos").style.display = ord.length ? "block" : "none";
-            document.getElementById("resumen-hormiga").style.display = totH > 0 ? "block" : "none";
-            if (totH > 0) document.getElementById("resumen-hormiga").innerHTML = `🐜 Gastos hormiga: <strong>${formatMoneda(totH)}</strong>. Reduciendo la mitad sumas <strong>${formatMoneda(totH*0.5)}</strong>.`;
-            document.getElementById("top-ahorro-lista").innerHTML = ord.slice(0,5).map(i=>`<div class="top-item"><span>${i.m} <strong>${i.c}</strong></span><span style="color:var(--accent-danger);font-weight:bold;">-${formatMoneda(i.g)}</span></div>`).join('');
-            window.datosGrafico = { nombres: nom, gastos: gas };
-            actualizarAlertasVencimiento();
-        }
-        function actualizarAnalitica() {
-            const tb = document.getElementById("tabla-analitica"); tb.innerHTML = "";
-            document.querySelectorAll("#tabla-body tr").forEach(tr => {
-                const c = tr.querySelector(".input-cat").value, l = parseFloat(tr.querySelector(".limite").value)||0, g = parseFloat(tr.querySelector(".gasto").value)||0, ah = l-g, pct = l>0?(g/l*100):(g>0?100:0);
-                tb.innerHTML += `<tr><td>${c}</td><td class="${pct>=90?'sem-rojo':(pct>=70?'sem-amarillo':'sem-verde')}">${pct.toFixed(0)}%</td><td style="color:${ah>=0?'var(--accent-success)':'var(--accent-danger)'};">${ah>=0?'+':''}${formatMoneda(ah)}</td></tr>`;
-            });
-            const ctx = document.getElementById('graficoGastos').getContext('2d');
-            if (miGraficoDona) miGraficoDona.destroy();
-            miGraficoDona = new Chart(ctx, { type:'doughnut', data:{ labels:window.datosGrafico.nombres, datasets:[{ data:window.datosGrafico.gastos, backgroundColor:['#8a7cfb','#4CAF50','#ff5252','#feca57','#54a0ff','#ff9ff3'], borderWidth:0 }] }, options:{ responsive:true, plugins:{ legend:{ labels:{ color:'var(--text-color)', font:{size:10} }, position:'bottom' } } } });
-        }
-        function togglePassPerfil() { const i=document.getElementById("nuevo-pass"), b=document.getElementById("btn-eye-perfil"); i.type = i.type==="password"?"text":"password"; b.innerText = i.type==="password"?"👁️":"🙈"; }
-        async function guardarPerfil() {
-            const u=document.getElementById("nuevo-user").value, p=document.getElementById("nuevo-pass").value;
-            if (!u && !p) return;
-            const d = await (await fetch('/api/actualizar-perfil', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nuevo_username:u,nuevo_password:p})})).json();
-            if (d.redirect) window.location.href = d.redirect;
-        }
-
-        window.addEventListener("beforeunload", () => {
-            sessionStorage.setItem("monetum_scroll_window", window.scrollY || 0);
-            const a = document.querySelector(".content-area"); if (a) sessionStorage.setItem("monetum_scroll_area", a.scrollTop || 0);
-        });
-
-        inicializarBotonTema();
-        inicializarSelectBancos();
-        actualizarProyeccionesDeudasActivas();
-        recalcular();
-
-        switchTab(null, localStorage.getItem('monetum_active_tab') || 'inicio', true);
-        requestAnimationFrame(() => {
-            window.scrollTo(0, parseFloat(sessionStorage.getItem("monetum_scroll_window")) || 0);
-            const a = document.querySelector(".content-area"); if (a) a.scrollTop = parseFloat(sessionStorage.getItem("monetum_scroll_area")) || 0;
-        });
-    </script>
-</body>
-</html>
