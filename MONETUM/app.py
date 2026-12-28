@@ -822,6 +822,8 @@ def actualizar_inicio():
         usuario.meta_global_objetivo = float(datos["meta_objetivo"])
     if "meta_aporte" in datos:
         usuario.meta_aporte_mensual = float(datos["meta_aporte"])
+    if "ahorro_acumulado" in datos:
+        usuario.ahorro_acumulado = max(0.0, float(datos["ahorro_acumulado"]))
     if "moneda" in datos:
         usuario.moneda_activa = datos["moneda"]
     if "idioma" in datos:
@@ -831,7 +833,7 @@ def actualizar_inicio():
     if "fecha_limite_mes" in datos:
         usuario.fecha_limite_mes = datos["fecha_limite_mes"] or None
     db.session.commit()
-    return jsonify({"status": "ok"})
+    return jsonify({"status": "ok", "ahorro_acumulado": usuario.ahorro_acumulado})
 
 
 @app.route("/api/actualizar-perfil", methods=["POST"])
