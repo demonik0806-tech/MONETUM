@@ -26,55 +26,81 @@
         body { background-color: var(--bg-body); color: var(--text-color); font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 15px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; transition: background 0.3s ease; }
         .app-shell { width: 100%; max-width: 440px; background: var(--bg-shell); border-radius: 20px; overflow: hidden; border: 1px solid var(--border-color); box-shadow: 0 12px 35px rgba(0,0,0,0.3); margin-top: 10px; display: flex; flex-direction: column; min-height: 90vh; }
         .header { background: var(--bg-header); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); }
-        
+
         .nav { display: flex; background: var(--bg-nav); border-bottom: 1px solid var(--border-color); overflow-x: auto; }
         .tab { flex: 1; padding: 12px 2px; background: none; border: none; color: var(--text-color); font-weight: 600; cursor: pointer; text-align: center; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); font-size: 10px; white-space: nowrap; opacity: 0.7; }
         .tab.active { color: var(--accent-primary); opacity: 1; background: var(--bg-shell); border-bottom: 3px solid var(--accent-primary); }
         .tab:active { transform: scale(0.92); opacity: 0.5; }
-        
+
         .content-area { flex: 1; overflow-y: auto; overflow-x: hidden; }
         .section { display: none; padding: 18px; }
-        
+
         @keyframes slideFadeIn {
             0% { opacity: 0; transform: translateY(15px); }
             100% { opacity: 1; transform: translateY(0); }
         }
-        #inicio.active, #cartera.active, #deudas.active, #analitica.active, #perfil.active { 
-            display: block; 
-            animation: slideFadeIn 0.35s cubic-bezier(0.25, 1, 0.5, 1) forwards; 
+        #inicio.active, #cartera.active, #deudas.active, #analitica.active, #perfil.active {
+            display: block;
+            animation: slideFadeIn 0.35s cubic-bezier(0.25, 1, 0.5, 1) forwards;
         }
 
         .card { background: var(--bg-card); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 12px; transition: 0.3s; }
         .card h4 { margin: 0 0 8px 0; color: #a1a9bd; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
         input[type="number"], input[type="text"], input[type="password"], select { background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-color); padding: 8px; border-radius: 8px; font-size: 13px; box-sizing: border-box; width: 100%; transition: 0.3s; }
-        input:focus { border-color: var(--accent-primary); outline: none; box-shadow: 0 0 5px rgba(138, 124, 251, 0.3); }
+        input:focus, select:focus { border-color: var(--accent-primary); outline: none; box-shadow: 0 0 5px rgba(138, 124, 251, 0.3); }
 
         table { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: 10px; overflow: hidden; }
         th, td { padding: 8px 4px; border-bottom: 1px solid var(--border-color); text-align: center; font-size: 12px; }
         th { background: var(--bg-header); color: var(--text-color); font-size: 11px; }
         .input-cat { background: transparent !important; border: 1px dashed var(--border-color) !important; width: 75px; font-weight: bold; text-align: center; padding: 5px !important; color: var(--text-color) !important; }
         .limite, .gasto { width: 65px; text-align: center; padding: 5px !important; }
-        
-        /* Tabla de simulación de ahorro */
-        .tabla-meta { width: 100%; border-collapse: collapse; margin-top: 10px; background: var(--input-bg); border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); }
+
+        /* Tablas de simulación y bancos */
+        .tabla-meta { width: 100%; border-collapse: collapse; margin-top: 8px; background: var(--input-bg); border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); }
         .tabla-meta th { background: var(--bg-header); color: var(--accent-primary); font-size: 10px; padding: 6px 4px; text-transform: uppercase; }
-        .tabla-meta td { font-size: 11px; padding: 7px 4px; border-bottom: 1px solid var(--border-color); text-align: center; }
+        .tabla-meta td { font-size: 10.5px; padding: 7px 4px; border-bottom: 1px solid var(--border-color); text-align: center; }
         .tabla-meta tr:last-child td { border-bottom: none; }
-        .fila-actual { background: rgba(138, 124, 251, 0.12); font-weight: bold; }
+        .fila-actual { background: rgba(138, 124, 251, 0.16); font-weight: bold; }
+        .fila-banco-click { cursor: pointer; transition: background 0.15s; }
+        .fila-banco-click:hover { background: rgba(138, 124, 251, 0.14); }
+
+        /* Botón comparar meta en crédito */
+        .btn-comparar-credito { width: 100%; background: linear-gradient(135deg, rgba(138, 124, 251, 0.22), rgba(255, 82, 82, 0.2)); color: var(--text-color); border: 1px solid var(--accent-primary); padding: 9px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 8px; transition: 0.2s; }
+        .btn-comparar-credito:active { transform: scale(0.97); }
+
+        /* Tarjeta comparativa Ahorrar vs Crédito */
+        .comparativa-card { background: linear-gradient(145deg, var(--bg-header), var(--input-bg)); border: 1.5px solid var(--accent-lima); border-radius: 12px; padding: 13px; margin-bottom: 12px; animation: popModal 0.3s ease; }
+        .comparativa-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .comparativa-col { background: var(--bg-shell); border: 1px solid var(--border-color); border-radius: 8px; padding: 9px; font-size: 11px; }
+        .comparativa-col h5 { margin: 0 0 6px 0; font-size: 11px; text-transform: uppercase; text-align: center; }
+        .comparativa-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+        .veredicto-box { margin-top: 9px; padding: 8px; border-radius: 7px; font-size: 11px; text-align: center; background: rgba(163, 230, 53, 0.1); border: 1px dashed var(--accent-lima); line-height: 1.35; }
+
+        /* Resumen de crédito */
+        .credito-box { background: var(--input-bg); border: 1px dashed var(--accent-primary); border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 11.5px; }
+        .credito-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+        .credito-stat { background: var(--bg-header); padding: 7px; border-radius: 6px; border: 1px solid var(--border-color); text-align: center; }
+        .credito-stat small { display: block; font-size: 9.5px; color: #a1a9bd; margin-bottom: 2px; }
+        .credito-stat strong { font-size: 12px; }
+
+        .deuda-card { background: var(--bg-header); border: 1px solid var(--border-color); border-radius: 10px; padding: 11px; margin-bottom: 10px; }
+        .deuda-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+        .badge-banco { background: rgba(138, 124, 251, 0.18); color: var(--accent-primary); border: 1px solid var(--accent-primary); padding: 2px 6px; border-radius: 5px; font-size: 10px; font-weight: bold; }
 
         .emoji-btn { background: var(--bg-header); border: 1px solid var(--border-color); color: var(--text-color); padding: 5px 6px; border-radius: 6px; cursor: pointer; font-size: 11px; white-space: nowrap; transition: 0.2s; }
         .save-row-btn { background: rgba(76, 175, 80, 0.2); color: var(--accent-success); border: 1px solid var(--accent-success); padding: 5px 6px; border-radius: 6px; cursor: pointer; font-size: 11px; transition: 0.2s; }
-        .del-btn { background: rgba(255, 82, 82, 0.2); color: var(--accent-danger); border: 1px solid var(--accent-danger); padding: 5px 6px; border-radius: 6px; cursor: pointer; font-size: 11px; transition: 0.2s;}
-        
+        .del-btn { background: rgba(255, 82, 82, 0.2); color: var(--accent-danger); border: 1px solid var(--accent-danger); padding: 5px 7px; border-radius: 6px; cursor: pointer; font-size: 11px; transition: 0.2s; }
+
         .add-btn { background: var(--accent-button); color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 10px; width: 100%; font-size: 13px; transition: 0.2s; }
+        .add-btn:active { transform: scale(0.97); }
         .save-btn-small { background: transparent; color: var(--accent-success); border: 1px solid var(--accent-success); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px; display: inline-block; transition: 0.2s; }
 
         .top-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: var(--bg-header); border-radius: 8px; margin-bottom: 6px; font-size: 12px; border: 1px solid var(--border-color); }
-        
+
         @keyframes popModal { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 20; backdrop-filter: blur(3px); }
         .modal-content { background: var(--bg-shell); padding: 18px; border-radius: 14px; width: 330px; text-align: center; border: 1px solid var(--border-color); max-height: 85vh; overflow-y: auto; animation: popModal 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        
+
         .emoji-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; font-size: 22px; cursor: pointer; padding: 4px; }
         .emoji-grid span { padding: 4px; border-radius: 6px; transition: 0.15s; }
         .emoji-grid span:hover { background: var(--border-color); transform: scale(1.15); }
@@ -83,8 +109,13 @@
         .progress-bar-container { width: 100%; background-color: var(--input-bg); border: 1px solid var(--border-color); border-radius: 8px; height: 12px; margin-top: 8px; overflow: hidden; position: relative; }
         .progress-bar-fill { height: 100%; background-color: var(--accent-lima); width: 0%; transition: width 0.8s cubic-bezier(0.25, 1, 0.5, 1); }
         .progress-bar-text { position: absolute; width: 100%; text-align: center; top: -1px; font-size: 9px; font-weight: bold; color: var(--bg-shell); pointer-events: none; }
-        
+
+        .input-pass-wrap { position: relative; display: flex; align-items: center; margin-bottom: 14px; }
+        .toggle-pass-btn { position: absolute; right: 8px; background: none; border: none; color: #a1a9bd; cursor: pointer; font-size: 16px; }
+
         .app-footer { background: var(--bg-header); padding: 12px; border-top: 1px solid var(--border-color); text-align: center; margin-top: auto; }
+        .btn-logout { background: rgba(255, 82, 82, 0.15); border: 1px solid var(--accent-danger); color: var(--accent-danger); padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.2s; }
+        .btn-logout:active { transform: scale(0.97); background: var(--accent-danger); color: white; }
     </style>
 </head>
 <body class="{% if not usuario.modo_oscuro %}light-theme{% endif %}">
@@ -102,26 +133,26 @@
                 </select>
             </div>
         </div>
-        
+
         <div class="nav">
-            <button class="tab active" onclick="switchTab(event, 'inicio')">🏠 Inicio</button>
-            <button class="tab" onclick="switchTab(event, 'cartera')">📊 Cartera</button>
-            <button class="tab" onclick="switchTab(event, 'deudas')">💳 Deudas</button>
-            <button class="tab" onclick="switchTab(event, 'analitica')">📈 Analítica</button>
-            <button class="tab" onclick="switchTab(event, 'perfil')">⚙️ Perfil</button>
+            <button class="tab active" data-tab="inicio" onclick="switchTab(event, 'inicio')">🏠 Inicio</button>
+            <button class="tab" data-tab="cartera" onclick="switchTab(event, 'cartera')">📊 Cartera</button>
+            <button class="tab" data-tab="deudas" onclick="switchTab(event, 'deudas')">💳 Créditos</button>
+            <button class="tab" data-tab="analitica" onclick="switchTab(event, 'analitica')">📈 Analítica</button>
+            <button class="tab" data-tab="perfil" onclick="switchTab(event, 'perfil')">⚙️ Perfil</button>
         </div>
 
         <div class="content-area">
             <!-- PANEL 1: INICIO -->
             <div id="inicio" class="section active">
-                <div id="alerta-banner" style="display: none; background: rgba(255, 82, 82, 0.2); border: 1px solid var(--accent-danger); color: var(--accent-danger); padding: 10px; border-radius: 8px; font-size: 12px; margin-bottom: 12px; text-align: center; font-weight: bold; animation: popModal 0.4s ease;">⚠️ Alerta: Tienes categorías superando el 90% de su límite.</div>
-                
+                <div id="alerta-banner" style="display: none; background: rgba(255, 82, 82, 0.2); border: 1px solid var(--accent-danger); color: var(--accent-danger); padding: 10px; border-radius: 8px; font-size: 12px; margin-bottom: 12px; text-align: center; font-weight: bold;">⚠️ Alerta: Tienes categorías superando el 90% de su límite.</div>
+
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                         <h4 style="color: var(--accent-primary); margin:0;">🎯 Proyecto o Meta</h4>
                         <button class="save-btn-small" id="btn-save-inicio" onclick="guardarInicioManual()">💾 Guardar</button>
                     </div>
-                    
+
                     <div style="display: flex; gap: 6px; margin-bottom: 12px; align-items: center;">
                         <button class="emoji-btn" id="meta-global-icono" onclick="abrirModalMeta()" style="font-size: 18px; padding: 8px 12px;">{{ usuario.meta_global_icono or '🗼' }}</button>
                         <input type="text" id="meta-nombre" value="{{ usuario.meta_global_nombre or 'Mi Proyecto' }}" placeholder="Nombre del proyecto" style="flex: 2; font-weight: bold;" oninput="recalcular(); marcarModificado('inicio');">
@@ -136,13 +167,13 @@
                         <span style="font-size: 13px;">Tu Aporte Mensual:</span>
                         <input type="number" id="input-aporte-meta" value="{{ usuario.meta_aporte_mensual | default(0) | int }}" style="width: 120px; padding: 5px; text-align: right; color: var(--accent-success); font-weight: bold;" oninput="recalcular(); marcarModificado('inicio');">
                     </div>
-                    
+
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: var(--bg-header); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
                         <div>
                             <span style="font-size: 11px; color: #a1a9bd; display: block;">Ya ahorrado en tu alcancía:</span>
                             <span id="lbl-ahorro-acumulado" style="font-size: 16px; font-weight: bold; color: var(--accent-primary);">${{ usuario.ahorro_acumulado | default(0) | int }}</span>
                         </div>
-                        <button onclick="abrirModalTransaccion()" style="background: var(--accent-success); color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; transition: 0.2s;">💰 Mover Dinero</button>
+                        <button onclick="abrirModalTransaccion()" style="background: var(--accent-success); color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px;">💰 Mover Dinero</button>
                     </div>
 
                     <div id="lbl-tiempo-meta" style="font-size: 13px; font-weight: bold; color: var(--accent-primary); text-align: center; margin-bottom: 6px; background: var(--input-bg); padding: 8px; border-radius: 6px; border: 1px dashed var(--border-color);">
@@ -153,30 +184,30 @@
                         <div id="meta-progress-fill" class="progress-bar-fill"></div>
                         <div id="meta-progress-text" class="progress-bar-text">0%</div>
                     </div>
-                    
+
                     <div id="lbl-feedback-meta" style="font-size: 11.5px; text-align: center; margin-bottom: 12px; margin-top: 10px; padding: 0 10px;">
                         Calculando análisis financiero...
                     </div>
 
-                    <!-- NUEVA TABLA DE TIEMPO ESTIMADO DE AHORRO -->
-                    <div style="margin-bottom: 14px;">
+                    <!-- TABLA DE TIEMPO ESTIMADO DE AHORRO -->
+                    <div style="margin-bottom: 10px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                             <span style="font-size: 11px; color: var(--accent-lima); font-weight: bold; text-transform: uppercase;">📅 Tabla de Tiempo para tu Meta</span>
                             <span id="lbl-faltante-tabla" style="font-size: 10px; color: #a1a9bd;">Falta: $0</span>
                         </div>
                         <table class="tabla-meta">
                             <thead>
-                                <tr>
-                                    <th>Plan</th>
-                                    <th>Aporte / Mes</th>
-                                    <th>Tiempo</th>
-                                    <th>Fecha Est.</th>
-                                </tr>
+                                <tr><th>Plan</th><th>Aporte / Mes</th><th>Tiempo</th><th>Fecha Est.</th></tr>
                             </thead>
                             <tbody id="tabla-proyeccion-meta">
                                 <tr><td colspan="4" style="color:#a1a9bd;">Calculando proyección...</td></tr>
                             </tbody>
                         </table>
+
+                        <!-- BOTÓN PARA COMPARAR AHORRAR VS SACAR A CRÉDITO -->
+                        <button type="button" class="btn-comparar-credito" onclick="simularMetaComoCredito()">
+                            💳 ¿Y si lo saco a crédito? Comparar con Bancos
+                        </button>
                     </div>
 
                     <hr style="border-color: var(--border-color); margin: 12px 0;">
@@ -206,23 +237,23 @@
                             {% endif %}
                         </div>
                     </div>
-                    
+
                     <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; color: var(--accent-warning);">
                         <span>Presupuesto/Gastos (Cartera):</span>
                         <span id="lbl-total-cartera">$0</span>
                     </div>
-                    
+
                     <div style="display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; color: var(--accent-danger);">
-                        <span>Cuotas de Deudas Activas:</span>
+                        <span>Cuotas de Créditos / Deudas:</span>
                         <span id="lbl-total-deudas">$0</span>
                     </div>
-                    
+
                     <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 15px; background: var(--input-bg); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
                         <span>Totalmente Libre para ti:</span>
                         <span id="lbl-libre">$0</span>
                     </div>
                 </div>
-                
+
                 <!-- DESGLOSE DE GASTOS Y GASTOS HORMIGA -->
                 <div class="card" id="card-desglose-gastos" style="display: none;">
                     <h4 style="color: var(--accent-warning);">💸 Desglose de Gastos & Hormiga</h4>
@@ -230,7 +261,7 @@
                     <div id="top-ahorro-lista"><div style="font-size: 12px; color: #a1a9bd; text-align: center;">Calculando...</div></div>
                 </div>
 
-                <!-- SECCIÓN DE MINI-RETOS / GAMIFICACIÓN -->
+                <!-- MINI-RETOS -->
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                         <h4 style="color: var(--accent-success); margin:0;">🎮 Mini-Retos de Ahorro</h4>
@@ -270,7 +301,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                     <h4 style="margin: 0; color: #a1a9bd; font-size: 12px;">ASIGNACIÓN DE RECURSOS & CLASIFICACIÓN</h4>
                 </div>
-                
+
                 <div style="overflow-x: auto;">
                     <table>
                         <thead><tr><th>Cat.</th><th>Lím.</th><th>Gasto</th><th>Tipo</th><th>Acción</th></tr></thead>
@@ -320,31 +351,137 @@
                 <button class="add-btn" onclick="agregarFila()">+ Agregar Categoría</button>
             </div>
 
-            <!-- PANEL 3: DEUDAS -->
+            <!-- PANEL 3: CRÉDITOS Y DEUDAS BANCARIAS -->
             <div id="deudas" class="section">
+                <!-- COMPARATIVA AHORRAR VS CRÉDITO (SE ACTIVA DESDE INICIO) -->
+                <div id="comparativa-ahorro-credito" class="comparativa-card" style="display: none;"></div>
+
                 <div class="card">
-                    <h4 style="color: var(--accent-primary);">💳 Control de Pasivos y Deudas</h4>
-                    <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px;">
-                        <input type="text" id="deuda-nombre" placeholder="Nombre (Ej. Visa)">
-                        <input type="number" id="deuda-monto" placeholder="Monto Total">
-                        <input type="number" id="deuda-interes" placeholder="Interés Mensual (%)">
-                        <input type="number" id="deuda-cuota" placeholder="Cuota Mensual (Se descuenta del salario)" oninput="recalcular()">
-                        <button class="add-btn" onclick="guardarDeuda()" style="margin-top:4px;">Registrar Deuda</button>
+                    <h4 style="color: var(--accent-primary);">🏦 Simulador y Registro de Crédito</h4>
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+                        <div>
+                            <label style="font-size: 10.5px; color: #a1a9bd; display: block; margin-bottom: 3px;">Nombre del Producto o Crédito:</label>
+                            <input type="text" id="deuda-nombre" placeholder="Ej: Moto, Celular, Tarjeta Visa">
+                        </div>
+
+                        <div>
+                            <label style="font-size: 10.5px; color: #a1a9bd; display: block; margin-bottom: 3px;">Banco / Entidad Financiera:</label>
+                            <select id="deuda-banco" onchange="seleccionarBanco()"></select>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <div>
+                                <label style="font-size: 10.5px; color: #a1a9bd; display: block; margin-bottom: 3px;">Valor del Crédito:</label>
+                                <input type="number" id="deuda-monto" placeholder="Ej: 5000000" oninput="simularCreditoEnVivo()">
+                            </div>
+                            <div>
+                                <label style="font-size: 10.5px; color: #a1a9bd; display: block; margin-bottom: 3px;">Cuota Inicial / Ya Abonado:</label>
+                                <input type="number" id="deuda-abonado" value="0" placeholder="Ej: 500000" oninput="simularCreditoEnVivo()">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <div>
+                                <label style="font-size: 10.5px; color: #a1a9bd; display: block; margin-bottom: 3px;">Interés Mensual (% M.V.):</label>
+                                <input type="number" step="0.01" id="deuda-interes" placeholder="Ej: 1.65" oninput="simularCreditoEnVivo()">
+                                <small id="lbl-tasa-ea" style="font-size: 9.5px; color: var(--accent-lima);">Equivalente: 0% E.A.</small>
+                            </div>
+                            <div>
+                                <label style="font-size: 10.5px; color: #a1a9bd; display: block; margin-bottom: 3px;">Tu Abono / Cuota Mensual:</label>
+                                <input type="number" id="deuda-cuota" placeholder="Ej: 350000" oninput="simularCreditoEnVivo()">
+                            </div>
+                        </div>
+
+                        <!-- RESULTADO EN VIVO DEL CRÉDITO -->
+                        <div id="resultado-credito-vivo" class="credito-box" style="display: none;"></div>
+
+                        <button class="add-btn" onclick="guardarDeuda()" style="margin-top: 4px;">💾 Guardar Crédito / Deuda</button>
                     </div>
                 </div>
+
+                <!-- DESGLOSE COMPARATIVO DE TODOS LOS BANCOS -->
                 <div class="card">
-                    <h4>Mis Deudas Activas</h4>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <h4 style="color: var(--accent-lima); margin: 0;">📊 Desglose de Todos los Bancos</h4>
+                        <button onclick="toggleDesgloseBancos()" id="btn-toggle-bancos" class="emoji-btn" style="font-size: 10px;">Ocultar ▴</button>
+                    </div>
+                    <p style="font-size: 10.5px; color: #a1a9bd; margin: 0 0 8px 0;">
+                        Compara cuánto pagarías con el valor que escribiste arriba en cada banco. <strong>Toca un banco</strong> para usarlo y actualizar la comparativa.
+                    </p>
+                    <div id="contenedor-tabla-bancos" style="max-height: 270px; overflow-y: auto;">
+                        <table class="tabla-meta">
+                            <thead>
+                                <tr>
+                                    <th>Banco</th>
+                                    <th>% M.V.</th>
+                                    <th>Tiempo</th>
+                                    <th>Intereses</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-comparador-bancos">
+                                <tr><td colspan="5" style="color:#a1a9bd; padding: 10px;">Escribe el <strong>Valor del Crédito</strong> arriba para comparar todos los bancos.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <small style="display:block; margin-top: 6px; font-size: 9.5px; color: #a1a9bd; text-align: center;">* Tasas referenciales de consumo/tarjeta en Colombia. Puedes editar el % exacto arriba.</small>
+                </div>
+
+                <!-- CRÉDITOS Y DEUDAS ACTIVAS -->
+                <div class="card">
+                    <h4 style="color: var(--accent-warning);">💳 Mis Créditos Activos</h4>
                     <div id="lista-deudas">
                         {% if deudas %}
                             {% for d in deudas %}
-                            <div class="top-item">
-                                <span>💳 {{ d.nombre_deuda }} (${{ d.monto_total | int }})</span>
-                                <span class="deuda-cuota-oculta" style="display:none;">{{ d.cuota_mensual }}</span>
-                                <button class="del-btn" onclick="eliminarDeuda('{{ d.nombre_deuda }}')">✕</button>
+                            {% set abonado = d.abono_acumulado or 0 %}
+                            {% set restante = [d.monto_total - abonado, 0] | max %}
+                            {% set pct_pagado = (abonado / d.monto_total * 100) if d.monto_total > 0 else 0 %}
+                            <div class="deuda-card"
+                                 data-id="{{ d.id }}"
+                                 data-monto="{{ d.monto_total }}"
+                                 data-abonado="{{ abonado }}"
+                                 data-interes="{{ d.tasa_interes }}"
+                                 data-cuota="{{ d.cuota_mensual }}">
+                                <div class="deuda-header">
+                                    <div>
+                                        <strong style="font-size: 13px;">{{ d.nombre_deuda }}</strong>
+                                        <span class="badge-banco">{{ d.banco or 'Personalizado' }}</span>
+                                    </div>
+                                    <button class="del-btn" onclick="eliminarDeuda({{ d.id }})" title="Eliminar">✕</button>
+                                </div>
+
+                                <div style="display: flex; justify-content: space-between; font-size: 11px; color: #a1a9bd; margin-bottom: 4px;">
+                                    <span>Valor: <strong style="color: var(--text-color);">${{ d.monto_total | int }}</strong></span>
+                                    <span>Tasa: <strong style="color: var(--accent-warning);">{{ d.tasa_interes }}% M.V.</strong></span>
+                                </div>
+
+                                <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+                                    <span style="color: var(--accent-success);">Abonado: ${{ abonado | int }}</span>
+                                    <span style="color: var(--accent-danger); font-weight: bold;">Falta: ${{ restante | int }}</span>
+                                </div>
+
+                                <div class="progress-bar-container" style="height: 10px; margin-top: 4px; margin-bottom: 6px;">
+                                    <div class="progress-bar-fill" style="width: {{ pct_pagado if pct_pagado <= 100 else 100 }}%; background-color: {% if restante <= 0 %}var(--accent-success){% else %}var(--accent-primary){% endif %};"></div>
+                                </div>
+
+                                <div class="deuda-proyeccion-texto" style="font-size: 10.5px; color: var(--accent-lima); margin-bottom: 8px;">
+                                    Calculando tiempo restante...
+                                </div>
+
+                                <span class="deuda-cuota-oculta" style="display:none;">{{ d.cuota_mensual if restante > 0 else 0 }}</span>
+
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="font-size: 11px; color: #a1a9bd;">Cuota: <strong>${{ d.cuota_mensual | int }}/mes</strong></span>
+                                    {% if restante <= 0 %}
+                                        <span style="color: var(--accent-success); font-size: 11px; font-weight: bold;">✅ ¡Crédito Pagado!</span>
+                                    {% else %}
+                                        <button onclick="abrirModalAbonoDeuda({{ d.id }}, '{{ d.nombre_deuda | replace("'", "") }}', {{ restante }})" style="background: var(--accent-success); color: white; border: none; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer;">💵 Abonar</button>
+                                    {% endif %}
+                                </div>
                             </div>
                             {% endfor %}
                         {% else %}
-                            <div style="font-size: 11px; color: #a1a9bd; text-align: center;">Sin deudas registradas</div>
+                            <div style="font-size: 11px; color: #a1a9bd; text-align: center;">Sin créditos ni deudas registradas</div>
                         {% endif %}
                     </div>
                 </div>
@@ -361,7 +498,10 @@
                 <div class="card">
                     <h4>Credenciales de Acceso</h4>
                     <input type="text" id="nuevo-user" placeholder="Nuevo Usuario" style="margin-bottom:10px;">
-                    <input type="password" id="nuevo-pass" placeholder="Nueva Contraseña" style="margin-bottom:14px;">
+                    <div class="input-pass-wrap">
+                        <input type="password" id="nuevo-pass" placeholder="Nueva Contraseña" style="padding-right: 36px;">
+                        <button type="button" class="toggle-pass-btn" id="btn-eye-perfil" onclick="togglePassPerfil()">👁️</button>
+                    </div>
                     <button onclick="guardarPerfil()" class="add-btn" style="margin-top:0;">Actualizar Datos</button>
                 </div>
                 <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
@@ -372,9 +512,9 @@
         </div>
 
         <div class="app-footer">
-            <a href="/" style="color: var(--accent-danger); text-decoration: none; font-size: 14px; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
-                Cerrar Sesión 🚪
-            </a>
+            <button onclick="guardarYCerrarSesion()" id="btn-cerrar-sesion" class="btn-logout">
+                💾 Guardar y Cerrar Sesión 🚪
+            </button>
         </div>
     </div>
 
@@ -446,7 +586,7 @@
         </div>
     </div>
 
-    <!-- MODAL PARA ABONAR A MINI-RETO (SIN PROMPT NATIVO) -->
+    <!-- MODAL PARA ABONAR A MINI-RETO -->
     <div id="abono-reto-modal" class="modal-overlay">
         <div class="modal-content" style="max-width: 300px;">
             <h4 style="color: var(--accent-primary); margin: 0 0 10px 0;">Abonar al Mini-Reto 🎮</h4>
@@ -454,6 +594,19 @@
             <div style="display: flex; gap: 8px;">
                 <button onclick="cerrarModalAbonoReto()" style="flex: 1; background: var(--bg-header); color: var(--text-color); border: none; padding: 10px; border-radius: 8px; cursor: pointer;">Cancelar</button>
                 <button onclick="confirmarAbonoReto()" style="flex: 1; background: var(--accent-success); color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold;">Abonar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA ABONAR A CRÉDITO / DEUDA -->
+    <div id="abono-deuda-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 300px;">
+            <h4 style="color: var(--accent-success); margin: 0 0 6px 0;">💵 Abonar al Crédito</h4>
+            <p id="lbl-abono-deuda-info" style="font-size: 11.5px; color: #a1a9bd; margin: 0 0 12px 0;"></p>
+            <input type="number" id="input-abono-deuda" placeholder="Monto que vas a abonar" style="text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 15px;">
+            <div style="display: flex; gap: 8px;">
+                <button onclick="cerrarModalAbonoDeuda()" style="flex: 1; background: var(--bg-header); color: var(--text-color); border: none; padding: 10px; border-radius: 8px; cursor: pointer;">Cancelar</button>
+                <button onclick="confirmarAbonoDeuda()" style="flex: 1; background: var(--accent-success); color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold;">Confirmar</button>
             </div>
         </div>
     </div>
@@ -471,10 +624,34 @@
 
     <script>
         if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/static/sw.js'); }
-        
+
+        // CATÁLOGO DE BANCOS DE COLOMBIA (Tasas referenciales % Mes Vencido editables)
+        const BANCOS_COLOMBIA = [
+            { nombre: "Banco Agrario", tasaMV: 1.45 },
+            { nombre: "Banco Caja Social", tasaMV: 1.55 },
+            { nombre: "Banco de Occidente", tasaMV: 1.60 },
+            { nombre: "Bancolombia", tasaMV: 1.65 },
+            { nombre: "BBVA Colombia", tasaMV: 1.68 },
+            { nombre: "Banco de Bogotá", tasaMV: 1.72 },
+            { nombre: "Davivienda", tasaMV: 1.75 },
+            { nombre: "Banco Popular", tasaMV: 1.78 },
+            { nombre: "Banco AV Villas", tasaMV: 1.82 },
+            { nombre: "Lulo Bank", tasaMV: 1.85 },
+            { nombre: "Scotiabank Colpatria", tasaMV: 1.92 },
+            { nombre: "Nu Colombia (Nubank)", tasaMV: 2.00 },
+            { nombre: "RappiCard", tasaMV: 2.02 },
+            { nombre: "Banco Falabella", tasaMV: 2.05 },
+            { nombre: "Banco Serfinanza", tasaMV: 2.08 },
+            { nombre: "Sistecrédito", tasaMV: 2.10 },
+            { nombre: "Addi", tasaMV: 2.15 },
+            { nombre: "Personalizado / Otro", tasaMV: 0.00 }
+        ];
+
         let modoModal = 'gasto';
         let botonActual = null;
         let retoIdActual = null;
+        let deudaIdAbonoActual = null;
+        let modoCompararMeta = false;
         let miGraficoDona = null;
         let saldoLibreGlobal = 0;
         let ahorroAcumuladoLocal = {{ usuario.ahorro_acumulado | default(0) }};
@@ -507,21 +684,402 @@
             return `${nombresMes[fecha.getMonth()]} ${fecha.getFullYear()}`;
         }
 
+        function formatearMesesTexto(meses) {
+            if (meses >= 12) {
+                let a = Math.floor(meses / 12);
+                let m = meses % 12;
+                return m > 0 ? `${a}a ${m}m` : `${a} año${a === 1 ? '' : 's'}`;
+            }
+            return `${meses} mes${meses === 1 ? '' : 'es'}`;
+        }
+
+        // ====== CONVERTIR META DE INICIO EN SIMULACIÓN DE CRÉDITO ======
+        function simularMetaComoCredito() {
+            const nombreMeta = document.getElementById("meta-nombre").value.trim() || "Mi Proyecto";
+            const valorMeta = parseFloat(document.getElementById("meta-objetivo").value) || 0;
+            const aporteMeta = parseFloat(document.getElementById("input-aporte-meta").value) || 0;
+
+            if (valorMeta <= 0) {
+                mostrarAlerta("Ingresa primero el Valor Total del Producto en tu Meta.", "Falta el valor", "var(--accent-warning)");
+                return;
+            }
+
+            const cuotaInicial = Math.min(valorMeta, Math.max(0, ahorroAcumuladoLocal));
+            const saldoFinanciar = Math.max(0, valorMeta - cuotaInicial);
+
+            document.getElementById("deuda-nombre").value = nombreMeta;
+            document.getElementById("deuda-monto").value = Math.round(valorMeta);
+            document.getElementById("deuda-abonado").value = Math.round(cuotaInicial);
+
+            const tasaActual = parseFloat(document.getElementById("deuda-interes").value) || 1.65;
+            if (aporteMeta > 0) {
+                document.getElementById("deuda-cuota").value = Math.round(aporteMeta);
+            } else if (saldoFinanciar > 0) {
+                // Si no ha puesto aporte mensual, sugiere automáticamente la cuota a 12 meses
+                document.getElementById("deuda-cuota").value = Math.ceil(calcularCuotaFija(saldoFinanciar, tasaActual, 12));
+            } else {
+                document.getElementById("deuda-cuota").value = "";
+            }
+
+            modoCompararMeta = true;
+            switchTab(null, 'deudas');
+            simularCreditoEnVivo();
+            setTimeout(() => {
+                const cardComp = document.getElementById("comparativa-ahorro-credito");
+                if (cardComp) cardComp.scrollIntoView({ behavior: "smooth", block: "start" });
+            }, 60);
+        }
+
+        function cerrarComparativaMeta() {
+            modoCompararMeta = false;
+            document.getElementById("comparativa-ahorro-credito").style.display = "none";
+        }
+
+        function renderizarComparativaAhorroVsCredito(nombre, saldoPendiente, abonado, cuota, tasaMV, bancoActual, sim) {
+            const box = document.getElementById("comparativa-ahorro-credito");
+            if (!modoCompararMeta || saldoPendiente <= 0) {
+                box.style.display = "none";
+                return;
+            }
+
+            box.style.display = "block";
+            const totalAhorrando = saldoPendiente + abonado;
+            const mesesAhorrando = cuota > 0 ? Math.ceil(saldoPendiente / cuota) : null;
+            const fechaAhorrando = mesesAhorrando ? calcularFechaMeta(mesesAhorrando) : "--";
+
+            let creditoTiempoTxt = "--";
+            let creditoInteresTxt = "--";
+            let creditoTotalTxt = "--";
+            let veredictoHtml = "";
+
+            if (sim.sinCuota) {
+                veredictoHtml = `Escribe tu <strong>Abono / Cuota Mensual</strong> abajo para comparar el tiempo y los intereses reales.`;
+            } else if (!sim.cubreInteres) {
+                creditoTiempoTxt = "No alcanza";
+                creditoInteresTxt = "Infinito";
+                creditoTotalTxt = "⚠️ Sube cuota";
+                veredictoHtml = `⚠️ Con una cuota de <strong>${formatMonedaCorta(cuota)}</strong> no alcanzas a cubrir los intereses de <strong>${bancoActual}</strong>. Ahorrando sí lo lograrías en <strong>${formatearMesesTexto(mesesAhorrando)}</strong> sin pagar intereses.`;
+            } else {
+                const totalCredito = sim.totalPagar + abonado;
+                const mesesExtra = Math.max(0, sim.meses - mesesAhorrando);
+                creditoTiempoTxt = `${formatearMesesTexto(sim.meses)} (${calcularFechaMeta(sim.meses)})`;
+                creditoInteresTxt = `+${formatMonedaCorta(sim.interesTotal)}`;
+                creditoTotalTxt = formatMonedaCorta(totalCredito);
+
+                veredictoHtml = `⚖️ <strong>Veredicto:</strong> Sacar <strong>${nombre}</strong> hoy con <strong>${bancoActual}</strong> te cuesta <strong style="color:var(--accent-danger);">${formatMonedaCorta(sim.interesTotal)} extra</strong> en intereses${mesesExtra > 0 ? ` y te deja pagando <strong>${formatearMesesTexto(mesesExtra)} más</strong>` : ''} frente a ahorrar la misma cuota.`;
+            }
+
+            box.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 11.5px; font-weight: bold; color: var(--accent-lima); text-transform: uppercase;">⚖️ Ahorrar vs. Crédito (${nombre})</span>
+                    <button onclick="cerrarComparativaMeta()" style="background:none; border:none; color:#a1a9bd; cursor:pointer; font-weight:bold; font-size:13px;">✕</button>
+                </div>
+                <div class="comparativa-cols">
+                    <div class="comparativa-col" style="border-color: var(--accent-success);">
+                        <h5 style="color: var(--accent-success);">💰 Ahorrando (0%)</h5>
+                        <div class="comparativa-row"><span>Lo tienes en:</span><strong>${mesesAhorrando ? formatearMesesTexto(mesesAhorrando) : '--'}</strong></div>
+                        <div class="comparativa-row"><span>Fecha:</span><span>${fechaAhorrando}</span></div>
+                        <div class="comparativa-row"><span>Intereses:</span><strong style="color:var(--accent-success);">$0</strong></div>
+                        <div class="comparativa-row"><span>Total:</span><strong>${formatMonedaCorta(totalAhorrando)}</strong></div>
+                    </div>
+                    <div class="comparativa-col" style="border-color: var(--accent-danger);">
+                        <h5 style="color: var(--accent-danger);">🏦 ${bancoActual}</h5>
+                        <div class="comparativa-row"><span>Lo tienes:</span><strong style="color:var(--accent-lima);">¡Hoy!</strong></div>
+                        <div class="comparativa-row"><span>Pagando:</span><span>${creditoTiempoTxt}</span></div>
+                        <div class="comparativa-row"><span>Intereses:</span><strong style="color:var(--accent-danger);">${creditoInteresTxt}</strong></div>
+                        <div class="comparativa-row"><span>Total:</span><strong style="color:var(--accent-warning);">${creditoTotalTxt}</strong></div>
+                    </div>
+                </div>
+                <div class="veredicto-box">${veredictoHtml}</div>
+            `;
+        }
+
+        // ====== LÓGICA DE CRÉDITOS Y BANCOS ======
+        function inicializarSelectBancos() {
+            const sel = document.getElementById("deuda-banco");
+            sel.innerHTML = BANCOS_COLOMBIA.map(b =>
+                `<option value="${b.nombre}" data-tasa="${b.tasaMV}">${b.nombre} (${b.tasaMV.toFixed(2)}% M.V.)</option>`
+            ).join('');
+            sel.value = "Bancolombia";
+            seleccionarBanco();
+        }
+
+        function seleccionarBanco() {
+            const sel = document.getElementById("deuda-banco");
+            const opt = sel.options[sel.selectedIndex];
+            const tasa = parseFloat(opt.getAttribute("data-tasa")) || 0;
+            document.getElementById("deuda-interes").value = tasa;
+            simularCreditoEnVivo();
+        }
+
+        function seleccionarBancoDesdeTabla(nombreBanco, tasaMV) {
+            const sel = document.getElementById("deuda-banco");
+            sel.value = nombreBanco;
+            document.getElementById("deuda-interes").value = tasaMV;
+            simularCreditoEnVivo();
+            const destino = modoCompararMeta
+                ? document.getElementById("comparativa-ahorro-credito")
+                : document.getElementById("deuda-nombre");
+            if (destino) destino.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function simularAmortizacion(saldoPendiente, tasaMensualPct, cuotaMensual) {
+            if (saldoPendiente <= 0) {
+                return { completado: true, meses: 0, interesTotal: 0, totalPagar: 0, cubreInteres: true };
+            }
+            let tasa = Math.max(0, parseFloat(tasaMensualPct) || 0) / 100;
+            if (!cuotaMensual || cuotaMensual <= 0) {
+                return { completado: false, meses: null, interesTotal: 0, totalPagar: saldoPendiente, cubreInteres: false, sinCuota: true };
+            }
+            let interesPrimerMes = saldoPendiente * tasa;
+            if (tasa > 0 && cuotaMensual <= interesPrimerMes) {
+                return { completado: false, meses: Infinity, interesTotal: Infinity, totalPagar: Infinity, cubreInteres: false, interesMinimo: interesPrimerMes };
+            }
+            let saldo = saldoPendiente;
+            let meses = 0;
+            let interesTotal = 0;
+            let totalPagar = 0;
+            while (saldo > 0.5 && meses < 600) {
+                let interesMes = saldo * tasa;
+                let pagoMes = Math.min(cuotaMensual, saldo + interesMes);
+                let abonoCapital = pagoMes - interesMes;
+                saldo -= abonoCapital;
+                interesTotal += interesMes;
+                totalPagar += pagoMes;
+                meses++;
+            }
+            return { completado: false, meses, interesTotal, totalPagar, cubreInteres: true };
+        }
+
+        function calcularCuotaFija(saldo, tasaMensualPct, meses) {
+            let i = Math.max(0, tasaMensualPct) / 100;
+            if (i === 0) return saldo / meses;
+            return saldo * (i * Math.pow(1 + i, meses)) / (Math.pow(1 + i, meses) - 1);
+        }
+
+        function simularCreditoEnVivo() {
+            const nombre = document.getElementById("deuda-nombre").value.trim() || "Tu Producto";
+            const monto = parseFloat(document.getElementById("deuda-monto").value) || 0;
+            const abonado = parseFloat(document.getElementById("deuda-abonado").value) || 0;
+            const tasaMV = parseFloat(document.getElementById("deuda-interes").value) || 0;
+            const cuota = parseFloat(document.getElementById("deuda-cuota").value) || 0;
+            const bancoActual = document.getElementById("deuda-banco").value;
+
+            const tasaEA = ((Math.pow(1 + tasaMV / 100, 12) - 1) * 100).toFixed(1);
+            document.getElementById("lbl-tasa-ea").innerText = `Equivalente: ${tasaEA}% E.A.`;
+
+            const saldoPendiente = Math.max(0, monto - abonado);
+            const box = document.getElementById("resultado-credito-vivo");
+
+            if (monto <= 0) {
+                box.style.display = "none";
+                document.getElementById("comparativa-ahorro-credito").style.display = "none";
+                actualizarComparadorBancos(0, 0, bancoActual);
+                return;
+            }
+
+            box.style.display = "block";
+            const sim = simularAmortizacion(saldoPendiente, tasaMV, cuota);
+
+            renderizarComparativaAhorroVsCredito(nombre, saldoPendiente, abonado, cuota, tasaMV, bancoActual, sim);
+
+            if (sim.completado) {
+                box.innerHTML = `<div style="text-align:center; color:var(--accent-success); font-weight:bold;">✅ Con lo abonado ya cubriste el 100% del crédito.</div>`;
+            } else if (sim.sinCuota) {
+                let cuota12 = calcularCuotaFija(saldoPendiente, tasaMV, 12);
+                let cuota24 = calcularCuotaFija(saldoPendiente, tasaMV, 24);
+                box.innerHTML = `
+                    <div style="text-align:center; color:var(--accent-warning); margin-bottom:6px;">
+                        Saldo a financiar: <strong>${formatMonedaCorta(saldoPendiente)}</strong>
+                    </div>
+                    <div style="font-size:11px; color:#a1a9bd; text-align:center;">
+                        Escribe tu abono mensual arriba. Referencia con <strong>${bancoActual}</strong>:<br>
+                        • A 12 meses: <strong style="color:var(--accent-lima);">${formatMonedaCorta(cuota12)}/mes</strong><br>
+                        • A 24 meses: <strong style="color:var(--accent-lima);">${formatMonedaCorta(cuota24)}/mes</strong>
+                    </div>`;
+            } else if (!sim.cubreInteres) {
+                box.innerHTML = `
+                    <div style="color:var(--accent-danger); text-align:center; font-weight:bold;">
+                        ⚠️ Tu cuota (${formatMonedaCorta(cuota)}) NO cubre el interés mensual de ${bancoActual} (${formatMonedaCorta(sim.interesMinimo)}).<br>
+                        <span style="font-weight:normal; font-size:10.5px;">Sube tu abono mensual por encima de ${formatMonedaCorta(sim.interesMinimo + 10000)} para reducir la deuda.</span>
+                    </div>`;
+            } else {
+                const fechaFin = calcularFechaMeta(sim.meses);
+                box.innerHTML = `
+                    <div style="text-align:center; color:var(--accent-primary); font-weight:bold;">
+                        🏦 Proyección con ${bancoActual} (${tasaMV}% M.V.)
+                    </div>
+                    <div class="credito-grid">
+                        <div class="credito-stat">
+                            <small>Tiempo restante</small>
+                            <strong style="color:var(--accent-lima);">${formatearMesesTexto(sim.meses)} (${fechaFin})</strong>
+                        </div>
+                        <div class="credito-stat">
+                            <small>Saldo pendiente</small>
+                            <strong>${formatMonedaCorta(saldoPendiente)}</strong>
+                        </div>
+                        <div class="credito-stat">
+                            <small>Intereses a pagar</small>
+                            <strong style="color:var(--accent-danger);">+${formatMonedaCorta(sim.interesTotal)}</strong>
+                        </div>
+                        <div class="credito-stat">
+                            <small>Total final a pagar</small>
+                            <strong style="color:var(--accent-warning);">${formatMonedaCorta(sim.totalPagar + abonado)}</strong>
+                        </div>
+                    </div>`;
+            }
+
+            actualizarComparadorBancos(saldoPendiente, cuota, bancoActual);
+        }
+
+        function actualizarComparadorBancos(saldoPendiente, cuotaMensual, bancoSeleccionado) {
+            const tbody = document.getElementById("tabla-comparador-bancos");
+            if (saldoPendiente <= 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="color:#a1a9bd; padding: 10px;">Escribe el <strong>Valor del Crédito</strong> arriba para comparar todos los bancos.</td></tr>`;
+                return;
+            }
+
+            const bancosEvaluables = BANCOS_COLOMBIA.filter(b => b.tasaMV > 0);
+            const resultados = bancosEvaluables.map(b => {
+                let cuotaUsar = cuotaMensual > 0 ? cuotaMensual : calcularCuotaFija(saldoPendiente, b.tasaMV, 12);
+                let sim = simularAmortizacion(saldoPendiente, b.tasaMV, cuotaUsar);
+                return {
+                    nombre: b.nombre,
+                    tasaMV: b.tasaMV,
+                    sim,
+                    cuotaUsar,
+                    simulado12: !(cuotaMensual > 0)
+                };
+            }).sort((a, b) => a.sim.interesTotal - b.sim.interesTotal);
+
+            tbody.innerHTML = resultados.map(r => {
+                const esActual = r.nombre === bancoSeleccionado;
+                if (!r.sim.cubreInteres) {
+                    return `<tr class="fila-banco-click ${esActual ? 'fila-actual' : ''}" onclick="seleccionarBancoDesdeTabla('${r.nombre}', ${r.tasaMV})">
+                        <td style="text-align:left; font-weight:bold;">${r.nombre}</td>
+                        <td>${r.tasaMV.toFixed(2)}%</td>
+                        <td colspan="3" style="color:var(--accent-danger); font-size:10px;">Cuota muy baja (mín. ${formatMonedaCorta(r.sim.interesMinimo + 1000)})</td>
+                    </tr>`;
+                }
+                const txtTiempo = r.simulado12 ? `12m (${formatMonedaCorta(r.cuotaUsar)}/m)` : formatearMesesTexto(r.sim.meses);
+                return `<tr class="fila-banco-click ${esActual ? 'fila-actual' : ''}" onclick="seleccionarBancoDesdeTabla('${r.nombre}', ${r.tasaMV})">
+                    <td style="text-align:left; font-weight:bold;">${esActual ? '⭐ ' : ''}${r.nombre}</td>
+                    <td style="color:var(--accent-warning);">${r.tasaMV.toFixed(2)}%</td>
+                    <td style="color:var(--accent-lima);">${txtTiempo}</td>
+                    <td style="color:var(--accent-danger);">+${formatMonedaCorta(r.sim.interesTotal)}</td>
+                    <td style="font-weight:bold;">${formatMonedaCorta(r.sim.totalPagar)}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function toggleDesgloseBancos() {
+            const cont = document.getElementById("contenedor-tabla-bancos");
+            const btn = document.getElementById("btn-toggle-bancos");
+            if (cont.style.display === "none") {
+                cont.style.display = "block";
+                btn.innerText = "Ocultar ▴";
+            } else {
+                cont.style.display = "none";
+                btn.innerText = "Mostrar todos ▾";
+            }
+        }
+
+        function actualizarProyeccionesDeudasActivas() {
+            document.querySelectorAll(".deuda-card").forEach(card => {
+                const monto = parseFloat(card.dataset.monto) || 0;
+                const abonado = parseFloat(card.dataset.abonado) || 0;
+                const interes = parseFloat(card.dataset.interes) || 0;
+                const cuota = parseFloat(card.dataset.cuota) || 0;
+                const restante = Math.max(0, monto - abonado);
+                const lbl = card.querySelector(".deuda-proyeccion-texto");
+
+                if (restante <= 0) {
+                    lbl.innerHTML = `<span style="color:var(--accent-success);">🎉 Deuda saldada por completo.</span>`;
+                    return;
+                }
+                const sim = simularAmortizacion(restante, interes, cuota);
+                if (sim.sinCuota) {
+                    lbl.innerHTML = `<span style="color:#a1a9bd;">Sin cuota mensual definida.</span>`;
+                } else if (!sim.cubreInteres) {
+                    lbl.innerHTML = `<span style="color:var(--accent-danger);">⚠️ Cuota insuficiente: intereses del mes son ${formatMonedaCorta(sim.interesMinimo)}.</span>`;
+                } else {
+                    lbl.innerHTML = `⏱️ Faltan <strong>${formatearMesesTexto(sim.meses)}</strong> (${calcularFechaMeta(sim.meses)}) · Interés est.: <strong style="color:var(--accent-danger);">+${formatMonedaCorta(sim.interesTotal)}</strong>`;
+                }
+            });
+        }
+
+        async function guardarDeuda() {
+            const nombre = document.getElementById("deuda-nombre").value.trim();
+            const banco = document.getElementById("deuda-banco").value;
+            const monto = parseFloat(document.getElementById("deuda-monto").value) || 0;
+            const abonado = parseFloat(document.getElementById("deuda-abonado").value) || 0;
+            const interes = parseFloat(document.getElementById("deuda-interes").value) || 0;
+            const cuota = parseFloat(document.getElementById("deuda-cuota").value) || 0;
+
+            if (!nombre || monto <= 0) {
+                mostrarAlerta("Ingresa el nombre y el valor del crédito.", "Campos incompletos", "var(--accent-warning)");
+                return;
+            }
+            await fetch('/api/actualizar-deuda', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre, banco, monto, abonado, interes, cuota })
+            });
+            location.reload();
+        }
+
+        function abrirModalAbonoDeuda(id, nombre, restante) {
+            deudaIdAbonoActual = id;
+            document.getElementById("lbl-abono-deuda-info").innerText = `${nombre} · Saldo pendiente: ${formatMonedaCorta(restante)}`;
+            document.getElementById("input-abono-deuda").value = "";
+            document.getElementById("abono-deuda-modal").style.display = "flex";
+            setTimeout(() => document.getElementById("input-abono-deuda").focus(), 100);
+        }
+        function cerrarModalAbonoDeuda() { document.getElementById("abono-deuda-modal").style.display = "none"; }
+
+        async function confirmarAbonoDeuda() {
+            const monto = parseFloat(document.getElementById("input-abono-deuda").value);
+            if (isNaN(monto) || monto <= 0) {
+                mostrarAlerta("Ingresa un valor válido para abonar.", "Error", "var(--accent-warning)");
+                return;
+            }
+            const res = await fetch('/api/abonar-deuda', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: deudaIdAbonoActual, monto })
+            });
+            if (res.ok) {
+                location.reload();
+            } else {
+                mostrarAlerta("No se pudo registrar el abono.", "Error", "var(--accent-danger)");
+            }
+        }
+
+        async function eliminarDeuda(id) {
+            await fetch('/api/eliminar-deuda', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
+            });
+            location.reload();
+        }
+
+        // ====== ALCANCÍA, INGRESOS EXTRAS Y MINI-RETOS ======
         function abrirModalTransaccion() { document.getElementById('input-transaccion-monto').value = ''; document.getElementById('transaccion-modal').style.display = 'flex'; }
         function cerrarModalTransaccion() { document.getElementById('transaccion-modal').style.display = 'none'; }
 
         async function procesarTransaccion(tipo) {
             let montoStr = document.getElementById('input-transaccion-monto').value;
-            if(!montoStr) return;
+            if (!montoStr) return;
             let monto = parseFloat(montoStr.replace(/\./g, '').replace(/,/g, ''));
-            if(isNaN(monto) || monto <= 0) { mostrarAlerta("Ingresa un monto válido.", "Error", "var(--accent-danger)"); return; }
+            if (isNaN(monto) || monto <= 0) { mostrarAlerta("Ingresa un monto válido.", "Error", "var(--accent-danger)"); return; }
             if (tipo === 'retirar') {
                 if (monto > ahorroAcumuladoLocal) { mostrarAlerta("No puedes retirar más de lo que tienes ahorrado.", "Fondos insuficientes", "var(--accent-danger)"); return; }
-                monto = -monto; 
+                monto = -monto;
             }
             const res = await fetch('/api/depositar-meta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ monto: monto }) });
             const data = await res.json();
-            if(data.status === 'ok') {
+            if (data.status === 'ok') {
                 ahorroAcumuladoLocal = data.nuevo_acumulado;
                 document.getElementById('lbl-ahorro-acumulado').innerText = formatMoneda(ahorroAcumuladoLocal);
                 recalcular(); cerrarModalTransaccion();
@@ -534,23 +1092,22 @@
         async function guardarIngresoExtra() {
             let concepto = document.getElementById('input-extra-concepto').value;
             let monto = parseFloat(document.getElementById('input-extra-monto').value);
-            if(!concepto || isNaN(monto) || monto <= 0) { mostrarAlerta("Rellena todos los campos.", "Error", "var(--accent-warning)"); return; }
-            await fetch('/api/agregar-ingreso-extra', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({concepto, monto}) });
+            if (!concepto || isNaN(monto) || monto <= 0) { mostrarAlerta("Rellena todos los campos.", "Error", "var(--accent-warning)"); return; }
+            await fetch('/api/agregar-ingreso-extra', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ concepto, monto }) });
             location.reload();
         }
         async function eliminarIngresoExtra(id) {
-            await fetch('/api/eliminar-ingreso-extra', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id}) });
+            await fetch('/api/eliminar-ingreso-extra', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
             location.reload();
         }
 
-        // Mini-Retos funciones
         function abrirModalMiniReto() { document.getElementById('input-reto-titulo').value = ''; document.getElementById('input-reto-monto').value = ''; document.getElementById('mini-reto-modal').style.display = 'flex'; }
         function cerrarModalMiniReto() { document.getElementById('mini-reto-modal').style.display = 'none'; }
         async function guardarMiniReto() {
             let titulo = document.getElementById('input-reto-titulo').value;
             let meta_monto = parseFloat(document.getElementById('input-reto-monto').value);
-            if(!titulo || isNaN(meta_monto) || meta_monto <= 0) { mostrarAlerta("Completa los datos del reto.", "Error", "var(--accent-warning)"); return; }
-            await fetch('/api/crear-mini-reto', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({titulo, meta_monto}) });
+            if (!titulo || isNaN(meta_monto) || meta_monto <= 0) { mostrarAlerta("Completa los datos del reto.", "Error", "var(--accent-warning)"); return; }
+            await fetch('/api/crear-mini-reto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ titulo, meta_monto }) });
             location.reload();
         }
         function abrirModalAbonoReto(id) {
@@ -562,76 +1119,88 @@
         function cerrarModalAbonoReto() { document.getElementById('abono-reto-modal').style.display = 'none'; }
         async function confirmarAbonoReto() {
             let monto = parseFloat(document.getElementById('input-abono-reto').value);
-            if(isNaN(monto) || monto <= 0) { mostrarAlerta("Ingresa un monto válido.", "Error", "var(--accent-warning)"); return; }
-            await fetch('/api/abonar-mini-reto', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: retoIdActual, monto}) });
+            if (isNaN(monto) || monto <= 0) { mostrarAlerta("Ingresa un monto válido.", "Error", "var(--accent-warning)"); return; }
+            await fetch('/api/abonar-mini-reto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: retoIdActual, monto }) });
             location.reload();
         }
         async function eliminarMiniReto(id) {
-            await fetch('/api/eliminar-mini-reto', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id}) });
+            await fetch('/api/eliminar-mini-reto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
             location.reload();
         }
 
+        // ====== TEMA, MONEDA, NAVEGACIÓN Y EMOJIS ======
         function inicializarBotonTema() { document.getElementById("btn-tema").innerText = modoOscuroActual ? "🌙" : "🔥"; }
-        function toggleTema() { modoOscuroActual = !modoOscuroActual; if(modoOscuroActual) { document.body.classList.remove("light-theme"); document.getElementById("btn-tema").innerText = "🌙"; } else { document.body.classList.add("light-theme"); document.getElementById("btn-tema").innerText = "🔥"; } fetch('/api/actualizar-inicio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modo_oscuro: modoOscuroActual }) }); }
-        function cambiarMoneda() { fetch('/api/actualizar-inicio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ moneda: document.getElementById("select-moneda").value }) }); recalcular(); }
-        
-        function switchTab(evt, name) { 
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); 
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); 
+        function toggleTema() {
+            modoOscuroActual = !modoOscuroActual;
+            if (modoOscuroActual) { document.body.classList.remove("light-theme"); document.getElementById("btn-tema").innerText = "🌙"; }
+            else { document.body.classList.add("light-theme"); document.getElementById("btn-tema").innerText = "🔥"; }
+            fetch('/api/actualizar-inicio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modo_oscuro: modoOscuroActual }) });
+        }
+        function cambiarMoneda() {
+            fetch('/api/actualizar-inicio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ moneda: document.getElementById("select-moneda").value }) });
+            recalcular();
+            simularCreditoEnVivo();
+            actualizarProyeccionesDeudasActivas();
+        }
+
+        function switchTab(evt, name) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             setTimeout(() => {
-                document.getElementById(name).classList.add('active'); 
-                evt.currentTarget.classList.add('active'); 
-                if(name === 'analitica') actualizarAnalitica();
+                document.getElementById(name).classList.add('active');
+                const btnObjetivo = evt && evt.currentTarget
+                    ? evt.currentTarget
+                    : document.querySelector(`.tab[data-tab="${name}"]`);
+                if (btnObjetivo) btnObjetivo.classList.add('active');
+                if (name === 'analitica') actualizarAnalitica();
+                if (name === 'deudas') actualizarProyeccionesDeudasActivas();
             }, 10);
         }
-        
+
         function abrirModalGasto(btn) { modoModal = 'gasto'; botonActual = btn; document.getElementById('emoji-modal').style.display = 'flex'; }
         function abrirModalMeta() { modoModal = 'meta'; document.getElementById('emoji-modal').style.display = 'flex'; }
         function cerrarModal() { document.getElementById('emoji-modal').style.display = 'none'; }
-        
-        function seleccionarEmoji(icono) { 
-            if (modoModal === 'meta') { 
-                document.getElementById('meta-global-icono').innerText = icono; 
+
+        function seleccionarEmoji(icono) {
+            if (modoModal === 'meta') {
+                document.getElementById('meta-global-icono').innerText = icono;
                 recalcular(); marcarModificado('inicio');
-            } else if (botonActual) { 
-                botonActual.innerText = icono; 
+            } else if (botonActual) {
+                botonActual.innerText = icono;
                 recalcular(); marcarFilaModificada(botonActual);
-            } 
-            cerrarModal(); 
+            }
+            cerrarModal();
         }
 
-        async function guardarDeuda() { const nombre = document.getElementById("deuda-nombre").value; const monto = parseFloat(document.getElementById("deuda-monto").value) || 0; const interes = parseFloat(document.getElementById("deuda-interes").value) || 0; const cuota = parseFloat(document.getElementById("deuda-cuota").value) || 0; if(!nombre) return; await fetch('/api/actualizar-deuda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre, monto, interes, cuota }) }); location.reload(); }
-        async function eliminarDeuda(nombre) { await fetch('/api/eliminar-deuda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre }) }); location.reload(); }
-        
-        function agregarFila() { 
-            const tbody = document.getElementById("tabla-body"); 
-            const tr = document.createElement("tr"); 
+        // ====== CARTERA ======
+        function agregarFila() {
+            const tbody = document.getElementById("tabla-body");
+            const tr = document.createElement("tr");
             tr.innerHTML = `<td><input type="text" class="input-cat" value="Nuevo" oninput="recalcular(); marcarFilaModificada(this)"></td>
                             <td><input type="number" class="limite" value="0" oninput="recalcular(); marcarFilaModificada(this)"></td>
                             <td><input type="number" class="gasto" value="0" oninput="recalcular(); marcarFilaModificada(this)"></td>
                             <td><select class="select-tipo" onchange="recalcular(); marcarFilaModificada(this)" style="font-size:10px; padding:3px; width:68px;"><option value="Fijo" selected>🏠 Fijo</option><option value="Hormiga">🐜 Hormiga</option><option value="Ocasional">🚀 Ocasional</option></select></td>
                             <td style="white-space: nowrap;"><button class="save-row-btn" onclick="guardarFilaUnica(this)">💾</button><button class="emoji-btn" onclick="abrirModalGasto(this)">🔘</button><button class="del-btn" onclick="eliminarFila(this)">✕</button></td>`;
-            tbody.appendChild(tr); 
+            tbody.appendChild(tr);
             recalcular(); marcarFilaModificada(tr.querySelector(".input-cat"));
         }
-        
-        async function eliminarFila(btn) { 
-            const tr = btn.closest("tr"); 
-            const cat = tr.querySelector(".input-cat").value; 
-            tr.remove(); 
-            recalcular(); 
-            await fetch('/api/eliminar-presupuesto', { 
-                method: 'POST', 
-                headers: { 'Content-Type': 'application/json' }, 
-                body: JSON.stringify({ categoria: cat }) 
-            }); 
+
+        async function eliminarFila(btn) {
+            const tr = btn.closest("tr");
+            const cat = tr.querySelector(".input-cat").value;
+            tr.remove();
+            recalcular();
+            await fetch('/api/eliminar-presupuesto', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ categoria: cat })
+            });
         }
 
         function marcarFilaModificada(element) {
             const tr = element.closest("tr");
-            if(tr) {
+            if (tr) {
                 const btnSave = tr.querySelector(".save-row-btn");
-                if(btnSave) {
+                if (btnSave) {
                     btnSave.innerText = "💾";
                     btnSave.style.background = "rgba(254, 202, 87, 0.2)";
                     btnSave.style.color = "var(--accent-warning)";
@@ -650,7 +1219,7 @@
 
             if (cat.trim() === "") { mostrarAlerta("La categoría no puede estar vacía.", "Error", "var(--accent-warning)"); return; }
             btn.innerText = "⏳";
-            
+
             const res = await fetch('/api/actualizar-presupuesto', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ categoria: cat, limite: lim, gasto_actual: gas, tipo_gasto: tipo, meta: meta })
@@ -670,7 +1239,7 @@
         }
 
         function marcarModificado(panel) {
-            if(panel === 'inicio') {
+            if (panel === 'inicio') {
                 const btn = document.getElementById("btn-save-inicio");
                 btn.innerText = "💾 Guardar";
                 btn.style.background = "transparent";
@@ -680,7 +1249,7 @@
         }
 
         function confirmarGuardadoVisual(panel) {
-            if(panel === 'inicio') {
+            if (panel === 'inicio') {
                 const btn = document.getElementById("btn-save-inicio");
                 btn.innerText = "✅ Guardado";
                 btn.style.background = "var(--accent-success)";
@@ -701,8 +1270,38 @@
                         meta_objetivo: parseFloat(document.getElementById("meta-objetivo").value) || 0
                     })
                 });
-                if(res.ok) { confirmarGuardadoVisual('inicio'); }
+                if (res.ok) { confirmarGuardadoVisual('inicio'); }
             } catch (e) { console.error(e); }
+        }
+
+        async function guardarYCerrarSesion() {
+            const btn = document.getElementById("btn-cerrar-sesion");
+            btn.disabled = true;
+            btn.innerText = "⏳ Guardando tus cambios...";
+            try {
+                await guardarInicioManual();
+                const filas = document.querySelectorAll("#tabla-body tr");
+                for (const tr of filas) {
+                    const cat = tr.querySelector(".input-cat").value.trim();
+                    if (!cat) continue;
+                    await fetch('/api/actualizar-presupuesto', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            categoria: cat,
+                            limite: parseFloat(tr.querySelector(".limite").value) || 0,
+                            gasto_actual: parseFloat(tr.querySelector(".gasto").value) || 0,
+                            tipo_gasto: tr.querySelector(".select-tipo") ? tr.querySelector(".select-tipo").value : "Fijo",
+                            meta: tr.querySelector(".emoji-btn").innerText
+                        })
+                    });
+                }
+                const res = await fetch('/api/logout', { method: 'POST' });
+                const data = await res.json();
+                window.location.href = data.redirect || "/";
+            } catch (e) {
+                window.location.href = "/logout";
+            }
         }
 
         function toggleGastosExtras(btn) {
@@ -741,14 +1340,11 @@
 
             tbody.innerHTML = escenarios.map(esc => {
                 let meses = Math.ceil(faltanteMeta / esc.monto);
-                let textoTiempo = meses >= 12
-                    ? `${Math.floor(meses / 12)}a ${meses % 12}m`
-                    : `${meses} mes${meses === 1 ? '' : 'es'}`;
                 let fechaEst = calcularFechaMeta(meses);
                 return `<tr class="${esc.destacar ? 'fila-actual' : ''}">
                     <td>${esc.nombre}</td>
                     <td style="color: var(--accent-success);">${formatMonedaCorta(esc.monto)}</td>
-                    <td style="color: var(--accent-lima); font-weight: bold;">${textoTiempo}</td>
+                    <td style="color: var(--accent-lima); font-weight: bold;">${formatearMesesTexto(meses)}</td>
                     <td style="color: #a1a9bd;">${fechaEst}</td>
                 </tr>`;
             }).join('');
@@ -757,6 +1353,8 @@
         function recalcular() {
             let totalCarteraLiquidez = 0; let nombresCat = []; let gastosCat = []; let rankingItems = []; let alertaActiva = false; let totalDeudas = 0;
             let totalHormiga = 0;
+
+            document.getElementById('lbl-ahorro-acumulado').innerText = formatMoneda(ahorroAcumuladoLocal);
 
             const salarioBase = parseFloat(document.getElementById("input-salario").value) || 0;
             let sumaExtrasBD = 0;
@@ -771,15 +1369,15 @@
             const aporteMeta = parseFloat(document.getElementById("input-aporte-meta").value) || 0;
 
             document.querySelectorAll("#tabla-body tr").forEach(tr => {
-                let cat = tr.querySelector(".input-cat").value; 
-                let lim = parseFloat(tr.querySelector(".limite").value) || 0; 
-                let gas = parseFloat(tr.querySelector(".gasto").value) || 0; 
+                let cat = tr.querySelector(".input-cat").value;
+                let lim = parseFloat(tr.querySelector(".limite").value) || 0;
+                let gas = parseFloat(tr.querySelector(".gasto").value) || 0;
                 let tipoSelect = tr.querySelector(".select-tipo");
                 let tipoGasto = tipoSelect ? tipoSelect.value : "Fijo";
-                let meta = tr.querySelector(".emoji-btn").innerText; 
+                let meta = tr.querySelector(".emoji-btn").innerText;
 
                 if (lim > 0 && gas > 0 && (gas / lim) >= 0.90) { alertaActiva = true; }
-                totalCarteraLiquidez += Math.max(lim, gas); 
+                totalCarteraLiquidez += Math.max(lim, gas);
 
                 if (tipoGasto === 'Hormiga' && gas > 0) { totalHormiga += gas; }
                 nombresCat.push(cat); gastosCat.push(gas); rankingItems.push({ cat, gas, tipoGasto, meta });
@@ -788,22 +1386,22 @@
             document.getElementById("alerta-banner").style.display = alertaActiva ? "block" : "none";
             document.querySelectorAll(".deuda-cuota-oculta").forEach(el => { totalDeudas += parseFloat(el.innerText) || 0; });
 
-            const capacidadMaxima = salarioTotal - totalCarteraLiquidez - totalDeudas; 
+            const capacidadMaxima = salarioTotal - totalCarteraLiquidez - totalDeudas;
             const saldoLibre = capacidadMaxima - aporteMeta;
             saldoLibreGlobal = saldoLibre;
 
             let textoTiempo = "Fija un aporte para ver el tiempo estimado";
             let faltanteMeta = Math.max(0, objetivoMeta - ahorroAcumuladoLocal);
-            
+
             let porcentajeAvance = 0;
-            if(objetivoMeta > 0) { porcentajeAvance = Math.min(100, (ahorroAcumuladoLocal / objetivoMeta) * 100); }
-            
+            if (objetivoMeta > 0) { porcentajeAvance = Math.min(100, (ahorroAcumuladoLocal / objetivoMeta) * 100); }
+
             let fillBar = document.getElementById("meta-progress-fill");
             let textBar = document.getElementById("meta-progress-text");
-            
+
             fillBar.style.width = porcentajeAvance + "%";
-            if(porcentajeAvance > 0) { textBar.innerText = porcentajeAvance.toFixed(1) + "%"; } else { textBar.innerText = "0%"; }
-            if(porcentajeAvance > 50) { textBar.style.color = "#0b0f19"; } else { textBar.style.color = "var(--text-color)"; }
+            textBar.innerText = porcentajeAvance > 0 ? porcentajeAvance.toFixed(1) + "%" : "0%";
+            textBar.style.color = porcentajeAvance > 50 ? "#0b0f19" : "var(--text-color)";
 
             if (faltanteMeta === 0 && objetivoMeta > 1) {
                 textoTiempo = `¡Meta completada! 🎉`;
@@ -815,34 +1413,33 @@
             }
             document.getElementById("lbl-tiempo-meta").innerText = textoTiempo;
 
-            // ACTUALIZAR TABLA DE PROYECCIÓN DE AHORRO
             actualizarTablaProyeccion(faltanteMeta, aporteMeta, capacidadMaxima, objetivoMeta);
 
             let textoSugerencia = ""; let colorSugerencia = "#a1a9bd";
             if (faltanteMeta === 0 && objetivoMeta > 1) {
-                 textoSugerencia = "Excelente trabajo. Puedes retirar el dinero o fijarte una nueva meta."; colorSugerencia = "var(--accent-success)";
+                textoSugerencia = "Excelente trabajo. Puedes retirar el dinero o fijarte una nueva meta."; colorSugerencia = "var(--accent-success)";
             } else if (aporteMeta > 0) {
                 if (saldoLibre < 0) {
                     textoSugerencia = `⚠️ Tu aporte ahoga tu liquidez. Faltan ${formatMoneda(Math.abs(saldoLibre))}/mes.`; colorSugerencia = "var(--accent-danger)";
                 } else if (saldoLibre > 0 && aporteMeta < capacidadMaxima) {
-                    let aporteOptimo = aporteMeta + (saldoLibre * 0.5); 
+                    let aporteOptimo = aporteMeta + (saldoLibre * 0.5);
                     let mesesOptimos = Math.ceil(faltanteMeta / aporteOptimo);
                     let mesesRestantesCalculo = Math.ceil(faltanteMeta / aporteMeta);
-                    if (mesesOptimos < mesesRestantesCalculo) { 
-                        textoSugerencia = `💡 Aún tienes saldo libre. Aportando ${formatMoneda(aporteOptimo)} acabarías en ${mesesOptimos} meses.`; colorSugerencia = "var(--accent-success)"; 
-                    } else { 
-                        textoSugerencia = `Finanzas saludables. Sobran ${formatMoneda(saldoLibre)} totalmente libres al mes.`; colorSugerencia = "var(--accent-success)"; 
+                    if (mesesOptimos < mesesRestantesCalculo) {
+                        textoSugerencia = `💡 Aún tienes saldo libre. Aportando ${formatMoneda(aporteOptimo)} acabarías en ${mesesOptimos} meses.`; colorSugerencia = "var(--accent-success)";
+                    } else {
+                        textoSugerencia = `Finanzas saludables. Sobran ${formatMoneda(saldoLibre)} totalmente libres al mes.`; colorSugerencia = "var(--accent-success)";
                     }
-                } else if (saldoLibre === 0) { 
-                    textoSugerencia = `Al límite. Usas toda tu capacidad de ahorro.`; colorSugerencia = "var(--accent-warning)"; 
+                } else if (saldoLibre === 0) {
+                    textoSugerencia = `Al límite. Usas toda tu capacidad de ahorro.`; colorSugerencia = "var(--accent-warning)";
                 }
-            } else if (capacidadMaxima > 0) { 
+            } else if (capacidadMaxima > 0) {
                 textoSugerencia = `Podrías aportar hasta ${formatMoneda(capacidadMaxima)} al mes sin endeudarte.`;
-            } else { 
-                textoSugerencia = `Gastos y deudas superan tus ingresos. No hay espacio.`; colorSugerencia = "var(--accent-danger)"; 
+            } else {
+                textoSugerencia = `Gastos y deudas superan tus ingresos. No hay espacio.`; colorSugerencia = "var(--accent-danger)";
             }
             document.getElementById("lbl-feedback-meta").innerHTML = `<span style="color: ${colorSugerencia};">${textoSugerencia}</span>`;
-            
+
             document.getElementById("lbl-total-cartera").innerText = formatMoneda(totalCarteraLiquidez);
             document.getElementById("lbl-total-deudas").innerText = formatMoneda(totalDeudas);
             document.getElementById("lbl-libre").innerText = formatMoneda(saldoLibre);
@@ -876,11 +1473,11 @@
                 document.getElementById("card-desglose-gastos").style.display = "none";
                 document.getElementById("top-ahorro-lista").innerHTML = "";
             }
-            window.datosGrafico = { nombres: nombresCat, gastos: gastosCat }; 
+            window.datosGrafico = { nombres: nombresCat, gastos: gastosCat };
         }
 
         function actualizarAnalitica() {
-            const tbodyAnalitica = document.getElementById("tabla-analitica"); tbodyAnalitica.innerHTML = ""; 
+            const tbodyAnalitica = document.getElementById("tabla-analitica"); tbodyAnalitica.innerHTML = "";
             document.querySelectorAll("#tabla-body tr").forEach(tr => {
                 let cat = tr.querySelector(".input-cat").value; let lim = parseFloat(tr.querySelector(".limite").value) || 0; let gas = parseFloat(tr.querySelector(".gasto").value) || 0; let ah = lim - gas;
                 let estadoHTML = ah >= 0 ? `<span style="color:var(--accent-success);">✅ +${formatMoneda(ah)}</span>` : `<span style="color:var(--accent-danger);">⚠️ -${formatMoneda(Math.abs(ah))}</span>`;
@@ -892,12 +1489,19 @@
             miGraficoDona = new Chart(ctxDona, { type: 'doughnut', data: { labels: window.datosGrafico.nombres, datasets: [{ data: window.datosGrafico.gastos, backgroundColor: coloresTemas, borderWidth: 0 }] }, options: { responsive: true, plugins: { legend: { labels: { color: 'var(--text-color)', font: { size: 10 } }, position: 'bottom' } } } });
         }
 
+        function togglePassPerfil() {
+            const inp = document.getElementById("nuevo-pass");
+            const btn = document.getElementById("btn-eye-perfil");
+            if (inp.type === "password") { inp.type = "text"; btn.innerText = "🙈"; }
+            else { inp.type = "password"; btn.innerText = "👁️"; }
+        }
+
         async function guardarPerfil() {
             let u = document.getElementById("nuevo-user").value; let p = document.getElementById("nuevo-pass").value;
-            if(!u && !p) { mostrarAlerta("Debes ingresar un nuevo usuario o contraseña.", "Campos vacíos", "var(--accent-warning)"); return; }
-            let res = await fetch('/api/actualizar-perfil', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({nuevo_username: u, nuevo_password: p}) });
+            if (!u && !p) { mostrarAlerta("Debes ingresar un nuevo usuario o contraseña.", "Campos vacíos", "var(--accent-warning)"); return; }
+            let res = await fetch('/api/actualizar-perfil', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nuevo_username: u, nuevo_password: p }) });
             let data = await res.json();
-            if(res.ok && data.status === "ok") { 
+            if (res.ok && data.status === "ok") {
                 mostrarAlerta("Credenciales actualizadas correctamente. Inicia sesión nuevamente.", "Perfil Actualizado", "var(--accent-success)");
                 setTimeout(() => { if (data.redirect) window.location.href = data.redirect; }, 2500);
             } else { mostrarAlerta("Error al actualizar credenciales.", "Fallo", "var(--accent-danger)"); }
@@ -905,6 +1509,8 @@
 
         document.getElementById("inicio").addEventListener("input", () => marcarModificado('inicio'));
         inicializarBotonTema();
+        inicializarSelectBancos();
+        actualizarProyeccionesDeudasActivas();
         recalcular();
     </script>
 </body>
