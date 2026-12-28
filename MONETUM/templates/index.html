@@ -14,17 +14,17 @@
             --bg-body: #0b0f19; --bg-shell: #121824; --bg-header: #1a1e29; --bg-nav: #161c28; --bg-card: #1a1e29;
             --text-color: #fff; --border-color: #2d3342; --input-bg: #0b0f19;
             --accent-primary: #8a7cfb; --accent-button: #6c5ce7; --accent-success: #4CAF50; --accent-warning: #feca57; --accent-danger: #ff5252;
-            --accent-lima: #a3e635; --accent-hormiga: #ff9f43;
+            --accent-lima: #a3e635; --accent-hormiga: #ff9f43; --excel-green: #1d6f42;
         }
         body.light-theme {
             --bg-body: #1a0505; --bg-shell: #2b0808; --bg-header: #3d0c0c; --bg-nav: #2b0808; --bg-card: #3d0c0c;
             --text-color: #ffcccc; --border-color: #7a1f1f; --input-bg: #1a0505;
             --accent-primary: #ff5252; --accent-button: #c23616; --accent-success: #e1b12c; --accent-warning: #d35400; --accent-danger: #ff5252;
-            --accent-lima: #a3e635; --accent-hormiga: #ff9f43;
+            --accent-lima: #a3e635; --accent-hormiga: #ff9f43; --excel-green: #166534;
         }
 
         body { background-color: var(--bg-body); color: var(--text-color); font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 15px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; transition: background 0.3s ease; }
-        .app-shell { width: 100%; max-width: 440px; background: var(--bg-shell); border-radius: 20px; overflow: hidden; border: 1px solid var(--border-color); box-shadow: 0 12px 35px rgba(0,0,0,0.3); margin-top: 10px; display: flex; flex-direction: column; min-height: 90vh; }
+        .app-shell { width: 100%; max-width: 440px; background: var(--bg-shell); border-radius: 20px; overflow: hidden; border: 1px solid var(--border-color); box-shadow: 0 12px 35px rgba(0,0,0,0.3); margin-top: 10px; display: flex; flex-direction: column; min-height: 90vh; position: relative; }
         .header { background: var(--bg-header); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); }
 
         .nav { display: flex; background: var(--bg-nav); border-bottom: 1px solid var(--border-color); overflow-x: auto; }
@@ -116,6 +116,48 @@
         .app-footer { background: var(--bg-header); padding: 12px; border-top: 1px solid var(--border-color); text-align: center; margin-top: auto; }
         .btn-logout { background: rgba(255, 82, 82, 0.15); border: 1px solid var(--accent-danger); color: var(--accent-danger); padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.2s; }
         .btn-logout:active { transform: scale(0.97); background: var(--accent-danger); color: white; }
+
+        /* ====== MINI-PESTAÑA EXCEL FLOTANTE EN ANALÍTICA ====== */
+        .btn-open-excel { width: 100%; background: linear-gradient(135deg, #1d6f42, #15803d); color: #fff; border: 1px solid #4ade80; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(29, 111, 66, 0.35); transition: 0.2s; }
+        .btn-open-excel:active { transform: scale(0.97); }
+
+        .excel-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 60; justify-content: center; align-items: center; padding: 12px; backdrop-filter: blur(2px); }
+        .excel-window { width: 100%; max-width: 428px; max-height: 82vh; background: var(--bg-shell); border: 1.5px solid #22c55e; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.7); animation: popModal 0.25s ease; }
+
+        .excel-titlebar { background: var(--excel-green); color: #fff; padding: 9px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; user-select: none; }
+        .excel-title { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .excel-win-controls { display: flex; gap: 6px; }
+        .excel-ctrl-btn { width: 28px; height: 26px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.28); background: rgba(0,0,0,0.22); color: #fff; font-weight: bold; font-size: 15px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
+        .excel-ctrl-btn:hover { background: rgba(255,255,255,0.2); }
+        .excel-ctrl-close:hover { background: #dc2626; border-color: #fca5a5; }
+
+        .excel-toolbar { background: var(--bg-header); padding: 8px 10px; border-bottom: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 6px; }
+        .excel-toolbar-row { display: flex; gap: 6px; align-items: center; }
+        .excel-toolbar input, .excel-toolbar select { padding: 5px 7px; font-size: 11px; border-radius: 6px; }
+        .excel-formula-bar { background: var(--input-bg); border-bottom: 1px solid var(--border-color); padding: 5px 10px; font-size: 10.5px; color: #a1a9bd; display: flex; align-items: center; gap: 8px; font-family: Consolas, monospace; }
+        .excel-fx { color: #4ade80; font-weight: bold; font-style: italic; }
+
+        .excel-grid-wrap { flex: 1; overflow: auto; background: var(--input-bg); }
+        .excel-grid { width: 100%; border-collapse: collapse; min-width: 390px; }
+        .excel-grid th { background: var(--bg-header); color: #cbd5e1; font-size: 10px; font-weight: 700; padding: 6px 5px; border: 1px solid var(--border-color); position: sticky; top: 0; z-index: 2; white-space: nowrap; }
+        .excel-grid td { font-size: 10.5px; padding: 6px 5px; border: 1px solid var(--border-color); text-align: center; white-space: nowrap; }
+        .excel-col-num { background: var(--bg-header); color: #94a3b8; font-weight: bold; width: 24px; }
+        .excel-total-row td { background: rgba(29, 111, 66, 0.22); font-weight: bold; border-top: 2px solid #22c55e; }
+
+        /* Semáforo condicional */
+        .sem-verde { background: rgba(34, 197, 94, 0.2) !important; color: #4ade80 !important; font-weight: bold; }
+        .sem-amarillo { background: rgba(250, 204, 21, 0.2) !important; color: #facc15 !important; font-weight: bold; }
+        .sem-rojo { background: rgba(239, 68, 68, 0.22) !important; color: #f87171 !important; font-weight: bold; }
+
+        .excel-sheets-bar { background: var(--bg-header); border-top: 1px solid var(--border-color); padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .excel-sheet-tabs { display: flex; gap: 4px; overflow-x: auto; }
+        .excel-sheet-tab { background: var(--input-bg); color: #a1a9bd; border: 1px solid var(--border-color); padding: 5px 8px; border-radius: 6px; font-size: 10.5px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+        .excel-sheet-tab.active { background: var(--excel-green); color: #fff; border-color: #4ade80; }
+        .excel-dl-btn { background: #16a34a; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 10.5px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+
+        /* Barra minimizada flotante */
+        .excel-minimized-dock { display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 36px); max-width: 404px; background: var(--excel-green); color: #fff; border: 1.5px solid #4ade80; border-radius: 12px; padding: 8px 12px; z-index: 65; box-shadow: 0 10px 25px rgba(0,0,0,0.55); justify-content: space-between; align-items: center; gap: 8px; animation: slideFadeIn 0.25s ease; }
+        .excel-dock-info { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: bold; cursor: pointer; flex: 1; }
     </style>
 </head>
 <body class="{% if not usuario.modo_oscuro %}light-theme{% endif %}">
@@ -189,7 +231,6 @@
                         Calculando análisis financiero...
                     </div>
 
-                    <!-- TABLA DE TIEMPO ESTIMADO DE AHORRO -->
                     <div style="margin-bottom: 10px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                             <span style="font-size: 11px; color: var(--accent-lima); font-weight: bold; text-transform: uppercase;">📅 Tabla de Tiempo para tu Meta</span>
@@ -204,7 +245,6 @@
                             </tbody>
                         </table>
 
-                        <!-- BOTÓN PARA COMPARAR AHORRAR VS SACAR A CRÉDITO -->
                         <button type="button" class="btn-comparar-credito" onclick="simularMetaComoCredito()">
                             💳 ¿Y si lo saco a crédito? Comparar con Bancos
                         </button>
@@ -218,7 +258,6 @@
                         <input type="number" id="input-salario" value="{{ usuario.salario_mensual | default(0) | int }}" style="width: 120px; padding: 5px; text-align: right; font-weight: bold;" oninput="recalcular(); marcarModificado('inicio');">
                     </div>
 
-                    <!-- INGRESOS EXTRAS -->
                     <div style="margin: 10px 0; background: var(--bg-header); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                             <span style="font-size: 12px; color: var(--accent-success); font-weight: bold;">➕ Ingresos Extras:</span>
@@ -254,14 +293,12 @@
                     </div>
                 </div>
 
-                <!-- DESGLOSE DE GASTOS Y GASTOS HORMIGA -->
                 <div class="card" id="card-desglose-gastos" style="display: none;">
                     <h4 style="color: var(--accent-warning);">💸 Desglose de Gastos & Hormiga</h4>
                     <div id="resumen-hormiga" style="margin-bottom: 10px; font-size: 11.5px; background: rgba(255, 159, 67, 0.1); border: 1px dashed var(--accent-hormiga); padding: 8px; border-radius: 6px; display: none;"></div>
                     <div id="top-ahorro-lista"><div style="font-size: 12px; color: #a1a9bd; text-align: center;">Calculando...</div></div>
                 </div>
 
-                <!-- MINI-RETOS -->
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                         <h4 style="color: var(--accent-success); margin:0;">🎮 Mini-Retos de Ahorro</h4>
@@ -270,7 +307,11 @@
                     <div id="lista-mini-retos" style="display: flex; flex-direction: column; gap: 8px;">
                         {% if mini_retos %}
                             {% for mr in mini_retos %}
-                            <div style="background: var(--bg-header); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
+                            <div class="mini-reto-item"
+                                 data-titulo="{{ mr.titulo }}"
+                                 data-meta="{{ mr.meta_monto }}"
+                                 data-ahorrado="{{ mr.ahorrado_monto }}"
+                                 style="background: var(--bg-header); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
                                 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 4px;">
                                     <strong>{{ mr.titulo }}</strong>
                                     <span>${{ mr.ahorrado_monto | int }} / ${{ mr.meta_monto | int }}</span>
@@ -353,7 +394,6 @@
 
             <!-- PANEL 3: CRÉDITOS Y DEUDAS BANCARIAS -->
             <div id="deudas" class="section">
-                <!-- COMPARATIVA AHORRAR VS CRÉDITO (SE ACTIVA DESDE INICIO) -->
                 <div id="comparativa-ahorro-credito" class="comparativa-card" style="display: none;"></div>
 
                 <div class="card">
@@ -392,14 +432,12 @@
                             </div>
                         </div>
 
-                        <!-- RESULTADO EN VIVO DEL CRÉDITO -->
                         <div id="resultado-credito-vivo" class="credito-box" style="display: none;"></div>
 
                         <button class="add-btn" onclick="guardarDeuda()" style="margin-top: 4px;">💾 Guardar Crédito / Deuda</button>
                     </div>
                 </div>
 
-                <!-- DESGLOSE COMPARATIVO DE TODOS LOS BANCOS -->
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                         <h4 style="color: var(--accent-lima); margin: 0;">📊 Desglose de Todos los Bancos</h4>
@@ -411,13 +449,7 @@
                     <div id="contenedor-tabla-bancos" style="max-height: 270px; overflow-y: auto;">
                         <table class="tabla-meta">
                             <thead>
-                                <tr>
-                                    <th>Banco</th>
-                                    <th>% M.V.</th>
-                                    <th>Tiempo</th>
-                                    <th>Intereses</th>
-                                    <th>Total</th>
-                                </tr>
+                                <tr><th>Banco</th><th>% M.V.</th><th>Tiempo</th><th>Intereses</th><th>Total</th></tr>
                             </thead>
                             <tbody id="tabla-comparador-bancos">
                                 <tr><td colspan="5" style="color:#a1a9bd; padding: 10px;">Escribe el <strong>Valor del Crédito</strong> arriba para comparar todos los bancos.</td></tr>
@@ -427,7 +459,6 @@
                     <small style="display:block; margin-top: 6px; font-size: 9.5px; color: #a1a9bd; text-align: center;">* Tasas referenciales de consumo/tarjeta en Colombia. Puedes editar el % exacto arriba.</small>
                 </div>
 
-                <!-- CRÉDITOS Y DEUDAS ACTIVAS -->
                 <div class="card">
                     <h4 style="color: var(--accent-warning);">💳 Mis Créditos Activos</h4>
                     <div id="lista-deudas">
@@ -438,6 +469,8 @@
                             {% set pct_pagado = (abonado / d.monto_total * 100) if d.monto_total > 0 else 0 %}
                             <div class="deuda-card"
                                  data-id="{{ d.id }}"
+                                 data-nombre="{{ d.nombre_deuda }}"
+                                 data-banco="{{ d.banco or 'Personalizado' }}"
                                  data-monto="{{ d.monto_total }}"
                                  data-abonado="{{ abonado }}"
                                  data-interes="{{ d.tasa_interes }}"
@@ -487,10 +520,27 @@
                 </div>
             </div>
 
-            <!-- PANEL 4: ANALÍTICA -->
+            <!-- PANEL 4: ANALÍTICA CON MINI-PESTAÑA DE EXCEL -->
             <div id="analitica" class="section">
-                <div class="card" style="text-align: center;"><h4>Distribución de Gastos</h4><div class="chart-container"><canvas id="graficoGastos"></canvas></div></div>
-                <table><thead><tr><th>Categoría</th><th>Balance</th></tr></thead><tbody id="tabla-analitica"></tbody></table>
+                <div class="card" style="border-color: #22c55e;">
+                    <h4 style="color: #4ade80; margin-bottom: 6px;">📗 Hoja de Cálculo Integrada (Excel)</h4>
+                    <p style="font-size: 11px; color: #a1a9bd; margin: 0 0 10px 0;">
+                        Abre tu Excel en una mini pestaña aquí mismo con filtros, semáforo de control, brecha contra el 100 % y descarga directa.
+                    </p>
+                    <button type="button" class="btn-open-excel" onclick="abrirMiniExcel('cartera')">
+                        📗 Abrir Excel en Mini Pestaña
+                    </button>
+                </div>
+
+                <div class="card" style="text-align: center;">
+                    <h4>Distribución de Gastos</h4>
+                    <div class="chart-container"><canvas id="graficoGastos"></canvas></div>
+                </div>
+
+                <table>
+                    <thead><tr><th>Categoría</th><th>% Uso</th><th>Balance</th></tr></thead>
+                    <tbody id="tabla-analitica"></tbody>
+                </table>
             </div>
 
             <!-- PANEL 5: PERFIL -->
@@ -515,6 +565,74 @@
             <button onclick="guardarYCerrarSesion()" id="btn-cerrar-sesion" class="btn-logout">
                 💾 Guardar y Cerrar Sesión 🚪
             </button>
+        </div>
+    </div>
+
+    <!-- MINI-PESTAÑA FLOTANTE DE EXCEL -->
+    <div id="excel-backdrop" class="excel-backdrop">
+        <div class="excel-window">
+            <div class="excel-titlebar">
+                <div class="excel-title">
+                    <span>📗</span>
+                    <span id="excel-window-title">MONETUM_Analitica.xlsx</span>
+                </div>
+                <div class="excel-win-controls">
+                    <button type="button" class="excel-ctrl-btn" onclick="minimizarMiniExcel()" title="Minimizar">−</button>
+                    <button type="button" class="excel-ctrl-btn excel-ctrl-close" onclick="cerrarMiniExcel()" title="Cerrar">✕</button>
+                </div>
+            </div>
+
+            <div class="excel-toolbar" id="excel-toolbar-filtros">
+                <div class="excel-toolbar-row">
+                    <input type="text" id="excel-search" placeholder="🔍 Filtrar fila..." oninput="renderizarMiniExcel()" style="flex: 1.3;">
+                    <select id="excel-filter-tipo" onchange="renderizarMiniExcel()" style="flex: 1;">
+                        <option value="Todos">Tipo: Todos</option>
+                        <option value="Fijo">🏠 Fijo</option>
+                        <option value="Hormiga">🐜 Hormiga</option>
+                        <option value="Ocasional">🚀 Ocasional</option>
+                    </select>
+                    <select id="excel-filter-sem" onchange="renderizarMiniExcel()" style="flex: 1;">
+                        <option value="Todos">Semáforo</option>
+                        <option value="Verde">🟢 Verde</option>
+                        <option value="Amarillo">🟡 Amarillo</option>
+                        <option value="Rojo">🔴 Rojo</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="excel-formula-bar">
+                <span class="excel-fx">fx</span>
+                <span id="excel-formula-text">=SUMA(Cartera) | Cumplimiento vs 100%</span>
+            </div>
+
+            <div class="excel-grid-wrap">
+                <table class="excel-grid">
+                    <thead id="excel-thead"></thead>
+                    <tbody id="excel-tbody"></tbody>
+                </table>
+            </div>
+
+            <div class="excel-sheets-bar">
+                <div class="excel-sheet-tabs">
+                    <button type="button" class="excel-sheet-tab active" data-sheet="cartera" onclick="cambiarHojaExcel('cartera')">Cartera</button>
+                    <button type="button" class="excel-sheet-tab" data-sheet="resumen" onclick="cambiarHojaExcel('resumen')">Resumen</button>
+                    <button type="button" class="excel-sheet-tab" data-sheet="creditos" onclick="cambiarHojaExcel('creditos')">Créditos</button>
+                    <button type="button" class="excel-sheet-tab" data-sheet="metas" onclick="cambiarHojaExcel('metas')">Metas</button>
+                </div>
+                <button type="button" class="excel-dl-btn" id="btn-descargar-excel" onclick="descargarExcelServidor()">⬇️ Descargar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BARRA MINIMIZADA DE EXCEL (PERMANECE ACCESIBLE AL NAVEGAR) -->
+    <div id="excel-minimized-dock" class="excel-minimized-dock">
+        <div class="excel-dock-info" onclick="restaurarMiniExcel()">
+            <span>📗</span>
+            <span id="excel-dock-label">Excel Minimizado (Toca para abrir)</span>
+        </div>
+        <div class="excel-win-controls">
+            <button type="button" class="excel-ctrl-btn" onclick="restaurarMiniExcel()" title="Restaurar">▢</button>
+            <button type="button" class="excel-ctrl-btn excel-ctrl-close" onclick="cerrarMiniExcel()" title="Cerrar">✕</button>
         </div>
     </div>
 
@@ -625,7 +743,6 @@
     <script>
         if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/static/sw.js'); }
 
-        // CATÁLOGO DE BANCOS DE COLOMBIA (Tasas referenciales % Mes Vencido editables)
         const BANCOS_COLOMBIA = [
             { nombre: "Banco Agrario", tasaMV: 1.45 },
             { nombre: "Banco Caja Social", tasaMV: 1.55 },
@@ -654,6 +771,8 @@
         let modoCompararMeta = false;
         let miGraficoDona = null;
         let saldoLibreGlobal = 0;
+        let excelHojaActiva = 'cartera';
+        let excelAbierto = false;
         let ahorroAcumuladoLocal = {{ usuario.ahorro_acumulado | default(0) }};
         let modoOscuroActual = {{ 'true' if usuario.modo_oscuro else 'false' }};
 
@@ -693,6 +812,311 @@
             return `${meses} mes${meses === 1 ? '' : 'es'}`;
         }
 
+        function obtenerSumaExtras() {
+            let suma = 0;
+            {% if ingresos_extras %}
+                {% for ie in ingresos_extras %}
+                    suma += {{ ie.monto }};
+                {% endfor %}
+            {% endif %}
+            return suma;
+        }
+
+        // ====== MINI-PESTAÑA EXCEL INTEGRADA EN ANALÍTICA ======
+        function abrirMiniExcel(hoja = 'cartera') {
+            excelHojaActiva = hoja;
+            excelAbierto = true;
+            document.getElementById('excel-minimized-dock').style.display = 'none';
+            document.getElementById('excel-backdrop').style.display = 'flex';
+            actualizarTabsExcel();
+            renderizarMiniExcel();
+        }
+
+        function minimizarMiniExcel() {
+            document.getElementById('excel-backdrop').style.display = 'none';
+            const nombresHoja = { cartera: 'Cartera', resumen: 'Resumen', creditos: 'Créditos', metas: 'Metas' };
+            document.getElementById('excel-dock-label').innerText = `Excel: ${nombresHoja[excelHojaActiva]} (Minimizado)`;
+            document.getElementById('excel-minimized-dock').style.display = 'flex';
+        }
+
+        function restaurarMiniExcel() {
+            document.getElementById('excel-minimized-dock').style.display = 'none';
+            document.getElementById('excel-backdrop').style.display = 'flex';
+            renderizarMiniExcel();
+        }
+
+        function cerrarMiniExcel() {
+            excelAbierto = false;
+            document.getElementById('excel-backdrop').style.display = 'none';
+            document.getElementById('excel-minimized-dock').style.display = 'none';
+        }
+
+        function cambiarHojaExcel(hoja) {
+            excelHojaActiva = hoja;
+            actualizarTabsExcel();
+            renderizarMiniExcel();
+        }
+
+        function actualizarTabsExcel() {
+            document.querySelectorAll('.excel-sheet-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.sheet === excelHojaActiva);
+            });
+            document.getElementById('excel-filter-tipo').style.display = excelHojaActiva === 'cartera' ? 'block' : 'none';
+            document.getElementById('excel-filter-sem').style.display = (excelHojaActiva === 'cartera' || excelHojaActiva === 'metas') ? 'block' : 'none';
+        }
+
+        function renderizarMiniExcel() {
+            const thead = document.getElementById('excel-thead');
+            const tbody = document.getElementById('excel-tbody');
+            const formula = document.getElementById('excel-formula-text');
+            const txtFiltro = (document.getElementById('excel-search').value || '').trim().toLowerCase();
+            const tipoFiltro = document.getElementById('excel-filter-tipo').value;
+            const semFiltro = document.getElementById('excel-filter-sem').value;
+
+            if (excelHojaActiva === 'cartera') {
+                thead.innerHTML = `<tr>
+                    <th class="excel-col-num">#</th>
+                    <th>A · Categoría</th>
+                    <th>B · Tipo</th>
+                    <th>C · Límite</th>
+                    <th>D · Gasto</th>
+                    <th>E · % Uso</th>
+                    <th>F · Brecha 100%</th>
+                </tr>`;
+
+                let rows = [];
+                let sumLim = 0, sumGas = 0;
+
+                document.querySelectorAll("#tabla-body tr").forEach(tr => {
+                    const cat = tr.querySelector(".input-cat").value.trim() || "Sin nombre";
+                    const lim = parseFloat(tr.querySelector(".limite").value) || 0;
+                    const gas = parseFloat(tr.querySelector(".gasto").value) || 0;
+                    const tipo = tr.querySelector(".select-tipo") ? tr.querySelector(".select-tipo").value : "Fijo";
+                    const pct = lim > 0 ? (gas / lim) * 100 : (gas > 0 ? 100 : 0);
+                    const brecha = 100 - pct;
+                    const semNombre = pct >= 90 ? 'Rojo' : (pct >= 70 ? 'Amarillo' : 'Verde');
+                    const semClass = pct >= 90 ? 'sem-rojo' : (pct >= 70 ? 'sem-amarillo' : 'sem-verde');
+
+                    if (txtFiltro && !cat.toLowerCase().includes(txtFiltro) && !tipo.toLowerCase().includes(txtFiltro)) return;
+                    if (tipoFiltro !== 'Todos' && tipo !== tipoFiltro) return;
+                    if (semFiltro !== 'Todos' && semNombre !== semFiltro) return;
+
+                    sumLim += lim;
+                    sumGas += gas;
+                    rows.push({ cat, tipo, lim, gas, pct, brecha, semClass });
+                });
+
+                const pctTotal = sumLim > 0 ? (sumGas / sumLim) * 100 : 0;
+                const brechaTotal = 100 - pctTotal;
+                const semTotClass = pctTotal >= 90 ? 'sem-rojo' : (pctTotal >= 70 ? 'sem-amarillo' : 'sem-verde');
+                formula.innerText = `=SUMA(D2:D${rows.length + 1}) → ${formatMonedaCorta(sumGas)} (${pctTotal.toFixed(1)}% del límite)`;
+
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="color:#a1a9bd; padding:14px;">Sin filas para este filtro.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = rows.map((r, i) => `<tr>
+                    <td class="excel-col-num">${i + 1}</td>
+                    <td style="text-align:left; font-weight:bold;">${r.cat}</td>
+                    <td>${r.tipo}</td>
+                    <td>${formatMonedaCorta(r.lim)}</td>
+                    <td>${formatMonedaCorta(r.gas)}</td>
+                    <td class="${r.semClass}">${r.pct.toFixed(1)}%</td>
+                    <td class="${r.semClass}">${r.brecha >= 0 ? '+' : ''}${r.brecha.toFixed(1)}%</td>
+                </tr>`).join('') + `<tr class="excel-total-row">
+                    <td class="excel-col-num">Σ</td>
+                    <td style="text-align:left;">TOTAL (${rows.length})</td>
+                    <td>—</td>
+                    <td>${formatMonedaCorta(sumLim)}</td>
+                    <td>${formatMonedaCorta(sumGas)}</td>
+                    <td class="${semTotClass}">${pctTotal.toFixed(1)}%</td>
+                    <td class="${semTotClass}">${brechaTotal >= 0 ? '+' : ''}${brechaTotal.toFixed(1)}%</td>
+                </tr>`;
+
+            } else if (excelHojaActiva === 'resumen') {
+                const salarioBase = parseFloat(document.getElementById("input-salario").value) || 0;
+                const extras = obtenerSumaExtras();
+                const ingresosTotales = salarioBase + extras;
+                const aporteMeta = parseFloat(document.getElementById("input-aporte-meta").value) || 0;
+                let totalCartera = 0, totalGastado = 0, totalHormiga = 0, totalDeudas = 0;
+
+                document.querySelectorAll("#tabla-body tr").forEach(tr => {
+                    const lim = parseFloat(tr.querySelector(".limite").value) || 0;
+                    const gas = parseFloat(tr.querySelector(".gasto").value) || 0;
+                    const tipo = tr.querySelector(".select-tipo") ? tr.querySelector(".select-tipo").value : "Fijo";
+                    totalCartera += Math.max(lim, gas);
+                    totalGastado += gas;
+                    if (tipo === 'Hormiga') totalHormiga += gas;
+                });
+                document.querySelectorAll(".deuda-cuota-oculta").forEach(el => { totalDeudas += parseFloat(el.innerText) || 0; });
+                const saldoLibre = ingresosTotales - totalCartera - totalDeudas - aporteMeta;
+
+                const items = [
+                    { k: "Salario Base", v: salarioBase, pct: ingresosTotales > 0 ? (salarioBase / ingresosTotales * 100) : 0, cls: "" },
+                    { k: "Ingresos Extras", v: extras, pct: ingresosTotales > 0 ? (extras / ingresosTotales * 100) : 0, cls: "sem-verde" },
+                    { k: "Presupuesto Cartera", v: totalCartera, pct: ingresosTotales > 0 ? (totalCartera / ingresosTotales * 100) : 0, cls: "" },
+                    { k: "Gasto Real Ejecutado", v: totalGastado, pct: ingresosTotales > 0 ? (totalGastado / ingresosTotales * 100) : 0, cls: "" },
+                    { k: "Gastos Hormiga", v: totalHormiga, pct: ingresosTotales > 0 ? (totalHormiga / ingresosTotales * 100) : 0, cls: totalHormiga > 0 ? "sem-amarillo" : "sem-verde" },
+                    { k: "Cuotas Créditos Activos", v: totalDeudas, pct: ingresosTotales > 0 ? (totalDeudas / ingresosTotales * 100) : 0, cls: totalDeudas > 0 ? "sem-rojo" : "sem-verde" },
+                    { k: "Aporte Mensual Meta", v: aporteMeta, pct: ingresosTotales > 0 ? (aporteMeta / ingresosTotales * 100) : 0, cls: "sem-verde" },
+                    { k: "SALDO LIBRE REAL", v: saldoLibre, pct: ingresosTotales > 0 ? (saldoLibre / ingresosTotales * 100) : 0, cls: saldoLibre >= 0 ? "sem-verde" : "sem-rojo" }
+                ].filter(it => !txtFiltro || it.k.toLowerCase().includes(txtFiltro));
+
+                formula.innerText = `=INGRESOS(${formatMonedaCorta(ingresosTotales)}) - COMPROMISOS`;
+                thead.innerHTML = `<tr><th class="excel-col-num">#</th><th>A · Concepto</th><th>B · Monto</th><th>C · % Ingreso</th></tr>`;
+                tbody.innerHTML = items.map((it, idx) => `<tr class="${it.k === 'SALDO LIBRE REAL' ? 'excel-total-row' : ''}">
+                    <td class="excel-col-num">${idx + 1}</td>
+                    <td style="text-align:left; font-weight:bold;">${it.k}</td>
+                    <td class="${it.cls}">${formatMonedaCorta(it.v)}</td>
+                    <td class="${it.cls}">${it.pct.toFixed(1)}%</td>
+                </tr>`).join('');
+
+            } else if (excelHojaActiva === 'creditos') {
+                thead.innerHTML = `<tr>
+                    <th class="excel-col-num">#</th>
+                    <th>A · Crédito</th>
+                    <th>B · Banco</th>
+                    <th>C · Pendiente</th>
+                    <th>D · Cuota</th>
+                    <th>E · % Pagado</th>
+                </tr>`;
+
+                let rows = [];
+                let sumPend = 0, sumCuota = 0;
+                document.querySelectorAll(".deuda-card").forEach(card => {
+                    const nom = card.dataset.nombre || "Crédito";
+                    const banco = card.dataset.banco || "Personalizado";
+                    const monto = parseFloat(card.dataset.monto) || 0;
+                    const ab = parseFloat(card.dataset.abonado) || 0;
+                    const cuota = parseFloat(card.dataset.cuota) || 0;
+                    const pend = Math.max(0, monto - ab);
+                    const pctP = monto > 0 ? (ab / monto * 100) : 0;
+                    const cls = pctP >= 75 ? 'sem-verde' : (pctP >= 35 ? 'sem-amarillo' : 'sem-rojo');
+
+                    if (txtFiltro && !nom.toLowerCase().includes(txtFiltro) && !banco.toLowerCase().includes(txtFiltro)) return;
+                    sumPend += pend;
+                    if (pend > 0) sumCuota += cuota;
+                    rows.push({ nom, banco, pend, cuota, pctP, cls });
+                });
+
+                formula.innerText = `=SUMA(Pendiente) → ${formatMonedaCorta(sumPend)} | Cuotas: ${formatMonedaCorta(sumCuota)}/mes`;
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="color:#a1a9bd; padding:14px;">Sin créditos registrados.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = rows.map((r, i) => `<tr>
+                    <td class="excel-col-num">${i + 1}</td>
+                    <td style="text-align:left; font-weight:bold;">${r.nom}</td>
+                    <td>${r.banco}</td>
+                    <td>${formatMonedaCorta(r.pend)}</td>
+                    <td>${formatMonedaCorta(r.cuota)}</td>
+                    <td class="${r.cls}">${r.pctP.toFixed(1)}%</td>
+                </tr>`).join('') + `<tr class="excel-total-row">
+                    <td class="excel-col-num">Σ</td>
+                    <td style="text-align:left;">TOTAL (${rows.length})</td>
+                    <td>—</td>
+                    <td>${formatMonedaCorta(sumPend)}</td>
+                    <td>${formatMonedaCorta(sumCuota)}</td>
+                    <td>—</td>
+                </tr>`;
+
+            } else if (excelHojaActiva === 'metas') {
+                thead.innerHTML = `<tr>
+                    <th class="excel-col-num">#</th>
+                    <th>A · Meta / Reto</th>
+                    <th>B · Objetivo</th>
+                    <th>C · Ahorrado</th>
+                    <th>D · % Logro</th>
+                    <th>E · Brecha 100%</th>
+                </tr>`;
+
+                const rows = [];
+                const nomMeta = document.getElementById("meta-nombre").value || "Meta Principal";
+                const objMeta = parseFloat(document.getElementById("meta-objetivo").value) || 0;
+                const ahoMeta = ahorroAcumuladoLocal || 0;
+                rows.push({ nom: `🎯 ${nomMeta}`, obj: objMeta, aho: ahoMeta });
+
+                document.querySelectorAll(".mini-reto-item").forEach(el => {
+                    rows.push({
+                        nom: `🎮 ${el.dataset.titulo || 'Reto'}`,
+                        obj: parseFloat(el.dataset.meta) || 0,
+                        aho: parseFloat(el.dataset.ahorrado) || 0
+                    });
+                });
+
+                let sumObj = 0, sumAho = 0;
+                const filtradas = rows.map(r => {
+                    const pct = r.obj > 0 ? Math.min(100, (r.aho / r.obj) * 100) : 0;
+                    const brecha = Math.max(0, 100 - pct);
+                    const semNom = pct >= 75 ? 'Verde' : (pct >= 35 ? 'Amarillo' : 'Rojo');
+                    const cls = pct >= 75 ? 'sem-verde' : (pct >= 35 ? 'sem-amarillo' : 'sem-rojo');
+                    return { ...r, pct, brecha, semNom, cls };
+                }).filter(r => {
+                    if (txtFiltro && !r.nom.toLowerCase().includes(txtFiltro)) return false;
+                    if (semFiltro !== 'Todos' && r.semNom !== semFiltro) return false;
+                    return true;
+                });
+
+                filtradas.forEach(r => { sumObj += r.obj; sumAho += r.aho; });
+                const pctTot = sumObj > 0 ? Math.min(100, (sumAho / sumObj) * 100) : 0;
+                const clsTot = pctTot >= 75 ? 'sem-verde' : (pctTot >= 35 ? 'sem-amarillo' : 'sem-rojo');
+                formula.innerText = `=PROGRESO_GLOBAL(${formatMonedaCorta(sumAho)} / ${formatMonedaCorta(sumObj)}) → ${pctTot.toFixed(1)}%`;
+
+                if (filtradas.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="color:#a1a9bd; padding:14px;">Sin metas para este filtro.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = filtradas.map((r, i) => `<tr>
+                    <td class="excel-col-num">${i + 1}</td>
+                    <td style="text-align:left; font-weight:bold;">${r.nom}</td>
+                    <td>${formatMonedaCorta(r.obj)}</td>
+                    <td>${formatMonedaCorta(r.aho)}</td>
+                    <td class="${r.cls}">${r.pct.toFixed(1)}%</td>
+                    <td class="${r.cls}">-${r.brecha.toFixed(1)}%</td>
+                </tr>`).join('') + `<tr class="excel-total-row">
+                    <td class="excel-col-num">Σ</td>
+                    <td style="text-align:left;">TOTAL (${filtradas.length})</td>
+                    <td>${formatMonedaCorta(sumObj)}</td>
+                    <td>${formatMonedaCorta(sumAho)}</td>
+                    <td class="${clsTot}">${pctTot.toFixed(1)}%</td>
+                    <td class="${clsTot}">-${Math.max(0, 100 - pctTot).toFixed(1)}%</td>
+                </tr>`;
+            }
+        }
+
+        async function descargarExcelServidor() {
+            const btn = document.getElementById("btn-descargar-excel");
+            btn.disabled = true;
+            btn.innerText = "⏳ Generando...";
+            try {
+                await guardarInicioManual();
+                const filas = document.querySelectorAll("#tabla-body tr");
+                for (const tr of filas) {
+                    const cat = tr.querySelector(".input-cat").value.trim();
+                    if (!cat) continue;
+                    await fetch('/api/actualizar-presupuesto', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            categoria: cat,
+                            limite: parseFloat(tr.querySelector(".limite").value) || 0,
+                            gasto_actual: parseFloat(tr.querySelector(".gasto").value) || 0,
+                            tipo_gasto: tr.querySelector(".select-tipo") ? tr.querySelector(".select-tipo").value : "Fijo",
+                            meta: tr.querySelector(".emoji-btn").innerText
+                        })
+                    });
+                }
+                window.location.href = '/api/exportar-excel';
+            } finally {
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerText = "⬇️ Descargar";
+                }, 1500);
+            }
+        }
+
         // ====== CONVERTIR META DE INICIO EN SIMULACIÓN DE CRÉDITO ======
         function simularMetaComoCredito() {
             const nombreMeta = document.getElementById("meta-nombre").value.trim() || "Mi Proyecto";
@@ -715,7 +1139,6 @@
             if (aporteMeta > 0) {
                 document.getElementById("deuda-cuota").value = Math.round(aporteMeta);
             } else if (saldoFinanciar > 0) {
-                // Si no ha puesto aporte mensual, sugiere automáticamente la cuota a 12 meses
                 document.getElementById("deuda-cuota").value = Math.ceil(calcularCuotaFija(saldoFinanciar, tasaActual, 12));
             } else {
                 document.getElementById("deuda-cuota").value = "";
@@ -747,10 +1170,7 @@
             const mesesAhorrando = cuota > 0 ? Math.ceil(saldoPendiente / cuota) : null;
             const fechaAhorrando = mesesAhorrando ? calcularFechaMeta(mesesAhorrando) : "--";
 
-            let creditoTiempoTxt = "--";
-            let creditoInteresTxt = "--";
-            let creditoTotalTxt = "--";
-            let veredictoHtml = "";
+            let creditoTiempoTxt = "--", creditoInteresTxt = "--", creditoTotalTxt = "--", veredictoHtml = "";
 
             if (sim.sinCuota) {
                 veredictoHtml = `Escribe tu <strong>Abono / Cuota Mensual</strong> abajo para comparar el tiempo y los intereses reales.`;
@@ -835,15 +1255,11 @@
             if (tasa > 0 && cuotaMensual <= interesPrimerMes) {
                 return { completado: false, meses: Infinity, interesTotal: Infinity, totalPagar: Infinity, cubreInteres: false, interesMinimo: interesPrimerMes };
             }
-            let saldo = saldoPendiente;
-            let meses = 0;
-            let interesTotal = 0;
-            let totalPagar = 0;
+            let saldo = saldoPendiente, meses = 0, interesTotal = 0, totalPagar = 0;
             while (saldo > 0.5 && meses < 600) {
                 let interesMes = saldo * tasa;
                 let pagoMes = Math.min(cuotaMensual, saldo + interesMes);
-                let abonoCapital = pagoMes - interesMes;
-                saldo -= abonoCapital;
+                saldo -= (pagoMes - interesMes);
                 interesTotal += interesMes;
                 totalPagar += pagoMes;
                 meses++;
@@ -880,7 +1296,6 @@
 
             box.style.display = "block";
             const sim = simularAmortizacion(saldoPendiente, tasaMV, cuota);
-
             renderizarComparativaAhorroVsCredito(nombre, saldoPendiente, abonado, cuota, tasaMV, bancoActual, sim);
 
             if (sim.completado) {
@@ -943,13 +1358,7 @@
             const resultados = bancosEvaluables.map(b => {
                 let cuotaUsar = cuotaMensual > 0 ? cuotaMensual : calcularCuotaFija(saldoPendiente, b.tasaMV, 12);
                 let sim = simularAmortizacion(saldoPendiente, b.tasaMV, cuotaUsar);
-                return {
-                    nombre: b.nombre,
-                    tasaMV: b.tasaMV,
-                    sim,
-                    cuotaUsar,
-                    simulado12: !(cuotaMensual > 0)
-                };
+                return { nombre: b.nombre, tasaMV: b.tasaMV, sim, cuotaUsar, simulado12: !(cuotaMensual > 0) };
             }).sort((a, b) => a.sim.interesTotal - b.sim.interesTotal);
 
             tbody.innerHTML = resultados.map(r => {
@@ -975,13 +1384,8 @@
         function toggleDesgloseBancos() {
             const cont = document.getElementById("contenedor-tabla-bancos");
             const btn = document.getElementById("btn-toggle-bancos");
-            if (cont.style.display === "none") {
-                cont.style.display = "block";
-                btn.innerText = "Ocultar ▴";
-            } else {
-                cont.style.display = "none";
-                btn.innerText = "Mostrar todos ▾";
-            }
+            if (cont.style.display === "none") { cont.style.display = "block"; btn.innerText = "Ocultar ▴"; }
+            else { cont.style.display = "none"; btn.innerText = "Mostrar todos ▾"; }
         }
 
         function actualizarProyeccionesDeudasActivas() {
@@ -993,18 +1397,11 @@
                 const restante = Math.max(0, monto - abonado);
                 const lbl = card.querySelector(".deuda-proyeccion-texto");
 
-                if (restante <= 0) {
-                    lbl.innerHTML = `<span style="color:var(--accent-success);">🎉 Deuda saldada por completo.</span>`;
-                    return;
-                }
+                if (restante <= 0) { lbl.innerHTML = `<span style="color:var(--accent-success);">🎉 Deuda saldada por completo.</span>`; return; }
                 const sim = simularAmortizacion(restante, interes, cuota);
-                if (sim.sinCuota) {
-                    lbl.innerHTML = `<span style="color:#a1a9bd;">Sin cuota mensual definida.</span>`;
-                } else if (!sim.cubreInteres) {
-                    lbl.innerHTML = `<span style="color:var(--accent-danger);">⚠️ Cuota insuficiente: intereses del mes son ${formatMonedaCorta(sim.interesMinimo)}.</span>`;
-                } else {
-                    lbl.innerHTML = `⏱️ Faltan <strong>${formatearMesesTexto(sim.meses)}</strong> (${calcularFechaMeta(sim.meses)}) · Interés est.: <strong style="color:var(--accent-danger);">+${formatMonedaCorta(sim.interesTotal)}</strong>`;
-                }
+                if (sim.sinCuota) { lbl.innerHTML = `<span style="color:#a1a9bd;">Sin cuota mensual definida.</span>`; }
+                else if (!sim.cubreInteres) { lbl.innerHTML = `<span style="color:var(--accent-danger);">⚠️ Cuota insuficiente: intereses del mes son ${formatMonedaCorta(sim.interesMinimo)}.</span>`; }
+                else { lbl.innerHTML = `⏱️ Faltan <strong>${formatearMesesTexto(sim.meses)}</strong> (${calcularFechaMeta(sim.meses)}) · Interés est.: <strong style="color:var(--accent-danger);">+${formatMonedaCorta(sim.interesTotal)}</strong>`; }
             });
         }
 
@@ -1021,8 +1418,7 @@
                 return;
             }
             await fetch('/api/actualizar-deuda', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ nombre, banco, monto, abonado, interes, cuota })
             });
             location.reload();
@@ -1039,26 +1435,18 @@
 
         async function confirmarAbonoDeuda() {
             const monto = parseFloat(document.getElementById("input-abono-deuda").value);
-            if (isNaN(monto) || monto <= 0) {
-                mostrarAlerta("Ingresa un valor válido para abonar.", "Error", "var(--accent-warning)");
-                return;
-            }
+            if (isNaN(monto) || monto <= 0) { mostrarAlerta("Ingresa un valor válido para abonar.", "Error", "var(--accent-warning)"); return; }
             const res = await fetch('/api/abonar-deuda', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: deudaIdAbonoActual, monto })
             });
-            if (res.ok) {
-                location.reload();
-            } else {
-                mostrarAlerta("No se pudo registrar el abono.", "Error", "var(--accent-danger)");
-            }
+            if (res.ok) { location.reload(); }
+            else { mostrarAlerta("No se pudo registrar el abono.", "Error", "var(--accent-danger)"); }
         }
 
         async function eliminarDeuda(id) {
             await fetch('/api/eliminar-deuda', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id })
             });
             location.reload();
@@ -1077,7 +1465,7 @@
                 if (monto > ahorroAcumuladoLocal) { mostrarAlerta("No puedes retirar más de lo que tienes ahorrado.", "Fondos insuficientes", "var(--accent-danger)"); return; }
                 monto = -monto;
             }
-            const res = await fetch('/api/depositar-meta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ monto: monto }) });
+            const res = await fetch('/api/depositar-meta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ monto }) });
             const data = await res.json();
             if (data.status === 'ok') {
                 ahorroAcumuladoLocal = data.nuevo_acumulado;
@@ -1128,7 +1516,7 @@
             location.reload();
         }
 
-        // ====== TEMA, MONEDA, NAVEGACIÓN Y EMOJIS ======
+        // ====== TEMA, MONEDA, NAVEGACIÓN PERSISTENTE Y EMOJIS ======
         function inicializarBotonTema() { document.getElementById("btn-tema").innerText = modoOscuroActual ? "🌙" : "🔥"; }
         function toggleTema() {
             modoOscuroActual = !modoOscuroActual;
@@ -1141,20 +1529,38 @@
             recalcular();
             simularCreditoEnVivo();
             actualizarProyeccionesDeudasActivas();
+            if (excelAbierto) renderizarMiniExcel();
         }
 
-        function switchTab(evt, name) {
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            setTimeout(() => {
-                document.getElementById(name).classList.add('active');
+        function switchTab(evt, name, sinAnimacion = false) {
+            const pestanasValidas = ['inicio', 'cartera', 'deudas', 'analitica', 'perfil'];
+            if (!pestanasValidas.includes(name)) name = 'inicio';
+
+            localStorage.setItem('monetum_active_tab', name);
+
+            const aplicar = () => {
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+
+                const seccion = document.getElementById(name);
                 const btnObjetivo = evt && evt.currentTarget
                     ? evt.currentTarget
                     : document.querySelector(`.tab[data-tab="${name}"]`);
+
+                if (seccion) seccion.classList.add('active');
                 if (btnObjetivo) btnObjetivo.classList.add('active');
+
                 if (name === 'analitica') actualizarAnalitica();
                 if (name === 'deudas') actualizarProyeccionesDeudasActivas();
-            }, 10);
+            };
+
+            if (sinAnimacion) {
+                aplicar();
+            } else {
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                setTimeout(aplicar, 10);
+            }
         }
 
         function abrirModalGasto(btn) { modoModal = 'gasto'; botonActual = btn; document.getElementById('emoji-modal').style.display = 'flex'; }
@@ -1285,8 +1691,7 @@
                     const cat = tr.querySelector(".input-cat").value.trim();
                     if (!cat) continue;
                     await fetch('/api/actualizar-presupuesto', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             categoria: cat,
                             limite: parseFloat(tr.querySelector(".limite").value) || 0,
@@ -1296,10 +1701,12 @@
                         })
                     });
                 }
+                localStorage.removeItem('monetum_active_tab');
                 const res = await fetch('/api/logout', { method: 'POST' });
                 const data = await res.json();
                 window.location.href = data.redirect || "/";
             } catch (e) {
+                localStorage.removeItem('monetum_active_tab');
                 window.location.href = "/logout";
             }
         }
@@ -1351,20 +1758,12 @@
         }
 
         function recalcular() {
-            let totalCarteraLiquidez = 0; let nombresCat = []; let gastosCat = []; let rankingItems = []; let alertaActiva = false; let totalDeudas = 0;
-            let totalHormiga = 0;
+            let totalCarteraLiquidez = 0, nombresCat = [], gastosCat = [], rankingItems = [], alertaActiva = false, totalDeudas = 0, totalHormiga = 0;
 
             document.getElementById('lbl-ahorro-acumulado').innerText = formatMoneda(ahorroAcumuladoLocal);
 
             const salarioBase = parseFloat(document.getElementById("input-salario").value) || 0;
-            let sumaExtrasBD = 0;
-            {% if ingresos_extras %}
-                {% for ie in ingresos_extras %}
-                    sumaExtrasBD += {{ ie.monto }};
-                {% endfor %}
-            {% endif %}
-            const salarioTotal = salarioBase + sumaExtrasBD;
-
+            const salarioTotal = salarioBase + obtenerSumaExtras();
             const objetivoMeta = parseFloat(document.getElementById("meta-objetivo").value) || 1;
             const aporteMeta = parseFloat(document.getElementById("input-aporte-meta").value) || 0;
 
@@ -1378,7 +1777,6 @@
 
                 if (lim > 0 && gas > 0 && (gas / lim) >= 0.90) { alertaActiva = true; }
                 totalCarteraLiquidez += Math.max(lim, gas);
-
                 if (tipoGasto === 'Hormiga' && gas > 0) { totalHormiga += gas; }
                 nombresCat.push(cat); gastosCat.push(gas); rankingItems.push({ cat, gas, tipoGasto, meta });
             });
@@ -1392,13 +1790,10 @@
 
             let textoTiempo = "Fija un aporte para ver el tiempo estimado";
             let faltanteMeta = Math.max(0, objetivoMeta - ahorroAcumuladoLocal);
-
-            let porcentajeAvance = 0;
-            if (objetivoMeta > 0) { porcentajeAvance = Math.min(100, (ahorroAcumuladoLocal / objetivoMeta) * 100); }
+            let porcentajeAvance = objetivoMeta > 0 ? Math.min(100, (ahorroAcumuladoLocal / objetivoMeta) * 100) : 0;
 
             let fillBar = document.getElementById("meta-progress-fill");
             let textBar = document.getElementById("meta-progress-text");
-
             fillBar.style.width = porcentajeAvance + "%";
             textBar.innerText = porcentajeAvance > 0 ? porcentajeAvance.toFixed(1) + "%" : "0%";
             textBar.style.color = porcentajeAvance > 50 ? "#0b0f19" : "var(--text-color)";
@@ -1415,7 +1810,7 @@
 
             actualizarTablaProyeccion(faltanteMeta, aporteMeta, capacidadMaxima, objetivoMeta);
 
-            let textoSugerencia = ""; let colorSugerencia = "#a1a9bd";
+            let textoSugerencia = "", colorSugerencia = "#a1a9bd";
             if (faltanteMeta === 0 && objetivoMeta > 1) {
                 textoSugerencia = "Excelente trabajo. Puedes retirar el dinero o fijarte una nueva meta."; colorSugerencia = "var(--accent-success)";
             } else if (aporteMeta > 0) {
@@ -1474,14 +1869,21 @@
                 document.getElementById("top-ahorro-lista").innerHTML = "";
             }
             window.datosGrafico = { nombres: nombresCat, gastos: gastosCat };
+            if (excelAbierto) renderizarMiniExcel();
         }
 
         function actualizarAnalitica() {
-            const tbodyAnalitica = document.getElementById("tabla-analitica"); tbodyAnalitica.innerHTML = "";
+            const tbodyAnalitica = document.getElementById("tabla-analitica");
+            tbodyAnalitica.innerHTML = "";
             document.querySelectorAll("#tabla-body tr").forEach(tr => {
-                let cat = tr.querySelector(".input-cat").value; let lim = parseFloat(tr.querySelector(".limite").value) || 0; let gas = parseFloat(tr.querySelector(".gasto").value) || 0; let ah = lim - gas;
+                let cat = tr.querySelector(".input-cat").value;
+                let lim = parseFloat(tr.querySelector(".limite").value) || 0;
+                let gas = parseFloat(tr.querySelector(".gasto").value) || 0;
+                let ah = lim - gas;
+                let pct = lim > 0 ? (gas / lim * 100) : (gas > 0 ? 100 : 0);
+                let semClass = pct >= 90 ? 'sem-rojo' : (pct >= 70 ? 'sem-amarillo' : 'sem-verde');
                 let estadoHTML = ah >= 0 ? `<span style="color:var(--accent-success);">✅ +${formatMoneda(ah)}</span>` : `<span style="color:var(--accent-danger);">⚠️ -${formatMoneda(Math.abs(ah))}</span>`;
-                tbodyAnalitica.innerHTML += `<tr><td>${cat}</td><td>${estadoHTML}</td></tr>`;
+                tbodyAnalitica.innerHTML += `<tr><td>${cat}</td><td class="${semClass}">${pct.toFixed(0)}%</td><td>${estadoHTML}</td></tr>`;
             });
             const coloresTemas = modoOscuroActual ? ['#8a7cfb', '#4CAF50', '#ff5252', '#feca57', '#54a0ff', '#ff9ff3'] : ['#ff5252', '#c23616', '#e1b12c', '#d35400', '#c0392b', '#7f8c8d'];
             const ctxDona = document.getElementById('graficoGastos').getContext('2d');
@@ -1507,11 +1909,30 @@
             } else { mostrarAlerta("Error al actualizar credenciales.", "Fallo", "var(--accent-danger)"); }
         }
 
+        // Guardar scroll antes de recargar para no perder posición
+        window.addEventListener("beforeunload", () => {
+            const area = document.querySelector(".content-area");
+            sessionStorage.setItem("monetum_scroll_window", window.scrollY || 0);
+            if (area) sessionStorage.setItem("monetum_scroll_area", area.scrollTop || 0);
+        });
+
         document.getElementById("inicio").addEventListener("input", () => marcarModificado('inicio'));
         inicializarBotonTema();
         inicializarSelectBancos();
         actualizarProyeccionesDeudasActivas();
         recalcular();
+
+        // Restaurar la última pestaña y altura de scroll (evita devolver a Inicio)
+        const tabGuardada = localStorage.getItem('monetum_active_tab') || 'inicio';
+        switchTab(null, tabGuardada, true);
+
+        requestAnimationFrame(() => {
+            const area = document.querySelector(".content-area");
+            const scrollWin = parseFloat(sessionStorage.getItem("monetum_scroll_window")) || 0;
+            const scrollArea = parseFloat(sessionStorage.getItem("monetum_scroll_area")) || 0;
+            window.scrollTo(0, scrollWin);
+            if (area) area.scrollTop = scrollArea;
+        });
     </script>
 </body>
 </html>
