@@ -1,6 +1,7 @@
 import os
-from datetime import timedelta
-from flask import Flask, jsonify, redirect, render_template, request, session, url_for
+from datetime import datetime, timedelta
+from xml.sax.saxutils import escape
+from flask import Flask, Response, jsonify, redirect, render_template, request, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import inspect, text
@@ -155,6 +156,182 @@ def panel_principal():
         deudas=deudas,
         ingresos_extras=ingresos_extras,
         mini_retos=mini_retos,
+    )
+
+
+@app.route("/api/exportar-excel")
+def exportar_excel():
+    if "usuario" not in session:
+        return redirect(url_for("login"))
+    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
+    if not usuario:
+        return redirect(url_for("login"))
+
+    presupuestos = Presupuesto.query.filter_by(usuario_id=usuario.id).all()
+    deudas = Deuda.query.filter_by(usuario_id=usuario.id).all()
+    ingresos_extras = IngresoExtra.query.filter_by(usuario_id=usuario.id).all()
+    mini_retos = MiniReto.query.filter_by(usuario_id=usuario.id).all()
+
+    total_extras = sum(ie.monto for ie in ingresos_extras)
+    ingresos_totales = (usuario.salario_mensual or 0.0) + total_extras
+    total_cartera = sum(max(p.limite_sugerido or 0.0, p.gasto_actual or 0.0) for p in presupuestos)
+    total_gastado = sum(p.gasto_actual or 0.0 for p in presupuestos)
+    total_cuotas = sum(
+        (d.cuota_mensual or 0.0) for d in deudas if (d.monto_total - (d.abono_acumulado or 0.0)) > 0
+    )
+    aporte_meta = usuario.meta_aporte_mensual or 0.0
+    saldo_libre = ingresos_totales - total_cartera - total_cuotas - aporte_meta
+
+    def celda_txt(val, style="Default"):
+        return f'<Cell ss:StyleID="{style}"><Data ss:Type="String">{escape(str(val))}</Data></Cell>'
+
+    def celda_num(val, style="Num"):
+        return f'<Cell ss:StyleID="{style}"><Data ss:Type="Number">{round(float(val or 0), 2)}</Data></Cell>'
+
+    # Hoja 1: Cartera con semáforo y brecha vs 100%
+    filas_cartera = [
+        "<Row>"
+        + celda_txt("Categoría", "Header")
+        + celda_txt("Tipo", "Header")
+        + celda_txt("Límite", "Header")
+        + celda_txt("Gasto Actual", "Header")
+        + celda_txt("Balance", "Header")
+        + celda_txt("% Uso", "Header")
+        + celda_txt("Brecha vs 100%", "Header")
+        + celda_txt("Semáforo", "Header")
+        + "</Row>"
+    ]
+    for p in presupuestos:
+        lim = p.limite_sugerido or 0.0
+        gas = p.gasto_actual or 0.0
+        bal = lim - gas
+        pct = (gas / lim * 100.0) if lim > 0 else (100.0 if gas > 0 else 0.0)
+        brecha = 100.0 - pct
+        if pct >= 90:
+            est, st = "ROJO", "Rojo"
+        elif pct >= 70:
+            est, st = "AMARILLO", "Amarillo"
+        else:
+            est, st = "VERDE", "Verde"
+        filas_cartera.append(
+            "<Row>"
+            + celda_txt(p.categoria)
+            + celda_txt(p.tipo_gasto or "Fijo")
+            + celda_num(lim)
+            + celda_num(gas)
+            + celda_num(bal)
+            + celda_txt(f"{pct:.1f}%", st)
+            + celda_txt(f"{brecha:+.1f}%", st)
+            + celda_txt(est, st)
+            + "</Row>"
+        )
+
+    # Hoja 2: Resumen Financiero
+    filas_resumen = [
+        "<Row>" + celda_txt("Concepto", "Header") + celda_txt("Valor", "Header") + "</Row>",
+        "<Row>" + celda_txt("Salario Base") + celda_num(usuario.salario_mensual) + "</Row>",
+        "<Row>" + celda_txt("Ingresos Extras") + celda_num(total_extras) + "</Row>",
+        "<Row>" + celda_txt("Total Ingresos", "Header") + celda_num(ingresos_totales, "Header") + "</Row>",
+        "<Row>" + celda_txt("Presupuesto Asignado (Cartera)") + celda_num(total_cartera) + "</Row>",
+        "<Row>" + celda_txt("Gasto Real Ejecutado") + celda_num(total_gastado) + "</Row>",
+        "<Row>" + celda_txt("Cuotas de Créditos Activos") + celda_num(total_cuotas) + "</Row>",
+        "<Row>" + celda_txt("Aporte Mensual a Meta") + celda_num(aporte_meta) + "</Row>",
+        "<Row>"
+        + celda_txt("Saldo Libre Mensual", "Verde" if saldo_libre >= 0 else "Rojo")
+        + celda_num(saldo_libre, "Verde" if saldo_libre >= 0 else "Rojo")
+        + "</Row>",
+    ]
+
+    # Hoja 3: Créditos
+    filas_creditos = [
+        "<Row>"
+        + celda_txt("Crédito", "Header")
+        + celda_txt("Banco", "Header")
+        + celda_txt("Valor Total", "Header")
+        + celda_txt("Abonado", "Header")
+        + celda_txt("Saldo Pendiente", "Header")
+        + celda_txt("Interés % M.V.", "Header")
+        + celda_txt("Cuota Mensual", "Header")
+        + celda_txt("% Pagado", "Header")
+        + "</Row>"
+    ]
+    for d in deudas:
+        ab = d.abono_acumulado or 0.0
+        rest = max(0.0, (d.monto_total or 0.0) - ab)
+        pct_p = (ab / d.monto_total * 100.0) if d.monto_total > 0 else 0.0
+        st = "Verde" if pct_p >= 75 else ("Amarillo" if pct_p >= 35 else "Rojo")
+        filas_creditos.append(
+            "<Row>"
+            + celda_txt(d.nombre_deuda)
+            + celda_txt(d.banco or "Personalizado")
+            + celda_num(d.monto_total)
+            + celda_num(ab)
+            + celda_num(rest)
+            + celda_num(d.tasa_interes)
+            + celda_num(d.cuota_mensual)
+            + celda_txt(f"{pct_p:.1f}%", st)
+            + "</Row>"
+        )
+
+    # Hoja 4: Meta y Mini-Retos
+    meta_obj = usuario.meta_global_objetivo or 0.0
+    meta_aho = usuario.ahorro_acumulado or 0.0
+    meta_pct = (meta_aho / meta_obj * 100.0) if meta_obj > 0 else 0.0
+    filas_metas = [
+        "<Row>"
+        + celda_txt("Meta / Reto", "Header")
+        + celda_txt("Objetivo", "Header")
+        + celda_txt("Ahorrado", "Header")
+        + celda_txt("Faltante", "Header")
+        + celda_txt("% Avance", "Header")
+        + celda_txt("Brecha vs 100%", "Header")
+        + "</Row>",
+        "<Row>"
+        + celda_txt(f"PRINCIPAL: {usuario.meta_global_nombre or 'Mi Proyecto'}")
+        + celda_num(meta_obj)
+        + celda_num(meta_aho)
+        + celda_num(max(0.0, meta_obj - meta_aho))
+        + celda_txt(f"{meta_pct:.1f}%", "Verde" if meta_pct >= 75 else ("Amarillo" if meta_pct >= 35 else "Rojo"))
+        + celda_txt(f"{max(0.0, 100.0 - meta_pct):.1f}%")
+        + "</Row>",
+    ]
+    for mr in mini_retos:
+        pct_r = (mr.ahorrado_monto / mr.meta_monto * 100.0) if mr.meta_monto > 0 else 0.0
+        st_r = "Verde" if pct_r >= 75 else ("Amarillo" if pct_r >= 35 else "Rojo")
+        filas_metas.append(
+            "<Row>"
+            + celda_txt(mr.titulo)
+            + celda_num(mr.meta_monto)
+            + celda_num(mr.ahorrado_monto)
+            + celda_num(max(0.0, mr.meta_monto - mr.ahorrado_monto))
+            + celda_txt(f"{pct_r:.1f}%", st_r)
+            + celda_txt(f"{max(0.0, 100.0 - pct_r):.1f}%")
+            + "</Row>"
+        )
+
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Default"><Font ss:FontName="Calibri" ss:Size="11"/></Style>
+  <Style ss:ID="Header"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1F2937" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="Num"><NumberFormat ss:Format="#,##0"/></Style>
+  <Style ss:ID="Verde"><Font ss:Bold="1" ss:Color="#14532D"/><Interior ss:Color="#BBF7D0" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="Amarillo"><Font ss:Bold="1" ss:Color="#713F12"/><Interior ss:Color="#FEF08A" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="Rojo"><Font ss:Bold="1" ss:Color="#7F1D1D"/><Interior ss:Color="#FECACA" ss:Pattern="Solid"/></Style>
+ </Styles>
+ <Worksheet ss:Name="Cartera"><Table>{''.join(filas_cartera)}</Table></Worksheet>
+ <Worksheet ss:Name="Resumen"><Table>{''.join(filas_resumen)}</Table></Worksheet>
+ <Worksheet ss:Name="Creditos"><Table>{''.join(filas_creditos)}</Table></Worksheet>
+ <Worksheet ss:Name="Metas"><Table>{''.join(filas_metas)}</Table></Worksheet>
+</Workbook>"""
+
+    fecha_str = datetime.now().strftime("%Y%m%d")
+    return Response(
+        xml,
+        mimetype="application/vnd.ms-excel",
+        headers={"Content-Disposition": f"attachment; filename=MONETUM_Reporte_{fecha_str}.xls"},
     )
 
 
