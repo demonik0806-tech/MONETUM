@@ -23,6 +23,23 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db = SQLAlchemy(app)
 
 
+def parse_int(val):
+    try:
+        s = str(val).strip()
+        return int(s) if s else None
+    except (ValueError, TypeError):
+        return None
+
+
+def parse_float(val, default=0.0):
+    try:
+        if val is None or str(val).strip() == "":
+            return default
+        return float(val)
+    except (ValueError, TypeError):
+        return default
+
+
 class Usuario(db.Model):
     __tablename__ = "usuarios"
     id = db.Column(db.Integer, primary_key=True)
@@ -133,7 +150,7 @@ def obtener_usuario_actual():
     if "usuario" not in session:
         return None
     u = Usuario.query.filter_by(username=session["usuario"]).first()
-    if not u or not u.activo:
+    if not u or u.activo is False:
         session.pop("usuario", None)
         return None
     return u
@@ -285,7 +302,8 @@ def admin_actualizar_usuario():
     if not es_superadmin(usuario):
         return jsonify({"error": "Acceso denegado"}), 403
     datos = request.get_json(silent=True) or {}
-    target = Usuario.query.filter_by(id=datos.get("id")).first()
+    uid = parse_int(datos.get("id"))
+    target = Usuario.query.filter_by(id=uid).first() if uid else None
     if not target or target.username == "demonik":
         return jsonify({"error": "Usuario no válido"}), 404
 
@@ -304,18 +322,18 @@ def admin_eliminar_usuario():
     if not es_superadmin(usuario):
         return jsonify({"error": "Acceso denegado"}), 403
     datos = request.get_json(silent=True) or {}
-    target = Usuario.query.filter_by(id=datos.get("id")).first()
+    uid = parse_int(datos.get("id"))
+    target = Usuario.query.filter_by(id=uid).first() if uid else None
     if not target or target.username == "demonik":
         return jsonify({"error": "Usuario no válido"}), 404
 
-    uid = target.id
-    GastoDiario.query.filter_by(usuario_id=uid).delete()
-    HistorialMensual.query.filter_by(usuario_id=uid).delete()
-    MiniReto.query.filter_by(usuario_id=uid).delete()
-    IngresoExtra.query.filter_by(usuario_id=uid).delete()
-    Deuda.query.filter_by(usuario_id=uid).delete()
-    Presupuesto.query.filter_by(usuario_id=uid).delete()
-    Cuenta.query.filter_by(usuario_id=uid).delete()
+    GastoDiario.query.filter_by(usuario_id=target.id).delete()
+    HistorialMensual.query.filter_by(usuario_id=target.id).delete()
+    MiniReto.query.filter_by(usuario_id=target.id).delete()
+    IngresoExtra.query.filter_by(usuario_id=target.id).delete()
+    Deuda.query.filter_by(usuario_id=target.id).delete()
+    Presupuesto.query.filter_by(usuario_id=target.id).delete()
+    Cuenta.query.filter_by(usuario_id=target.id).delete()
     db.session.delete(target)
     db.session.commit()
     return jsonify({"status": "ok"})
@@ -354,13 +372,13 @@ def guardar_cuenta():
     nombre = (datos.get("nombre") or "").strip()
     tipo = (datos.get("tipo") or "Banco").strip()
     icono = (datos.get("icono") or "🏦").strip()
-    saldo = float(datos.get("saldo", 0))
-    cuenta_id = datos.get("id")
+    saldo = parse_float(datos.get("saldo"), 0.0)
+    cuenta_id = parse_int(datos.get("id"))
 
     if not nombre:
         return jsonify({"error": "Nombre requerido"}), 400
 
-    c = Cuenta.query.filter_by(usuario_id=usuario.id, id=int(cuenta_id)).first() if cuenta_id else None
+    c = Cuenta.query.filter_by(usuario_id=usuario.id, id=cuenta_id).first() if cuenta_id else None
     if c:
         c.nombre = nombre
         c.tipo = tipo
@@ -379,7 +397,8 @@ def eliminar_cuenta():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    c = Cuenta.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
+    cid = parse_int(datos.get("id"))
+    c = Cuenta.query.filter_by(usuario_id=usuario.id, id=cid).first() if cid else None
     if c:
         db.session.delete(c)
         db.session.commit()
@@ -393,15 +412,15 @@ def transferir_cuenta():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    origen_id = datos.get("origen_id")
-    destino_id = datos.get("destino_id")
-    monto = float(datos.get("monto", 0))
+    origen_id = parse_int(datos.get("origen_id"))
+    destino_id = parse_int(datos.get("destino_id"))
+    monto = parse_float(datos.get("monto"), 0.0)
 
-    if not origen_id or not destino_id or str(origen_id) == str(destino_id) or monto <= 0:
+    if not origen_id or not destino_id or origen_id == destino_id or monto <= 0:
         return jsonify({"error": "Selecciona dos cuentas distintas y un monto válido"}), 400
 
-    origen = Cuenta.query.filter_by(usuario_id=usuario.id, id=int(origen_id)).first()
-    destino = Cuenta.query.filter_by(usuario_id=usuario.id, id=int(destino_id)).first()
+    origen = Cuenta.query.filter_by(usuario_id=usuario.id, id=origen_id).first()
+    destino = Cuenta.query.filter_by(usuario_id=usuario.id, id=destino_id).first()
     if not origen or not destino:
         return jsonify({"error": "Cuenta no encontrada"}), 404
 
@@ -435,9 +454,9 @@ def toggle_pagado_deuda():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    deuda_id = datos.get("id")
+    deuda_id = parse_int(datos.get("id"))
     pagado = bool(datos.get("pagado", False))
-    d = Deuda.query.filter_by(usuario_id=usuario.id, id=deuda_id).first()
+    d = Deuda.query.filter_by(usuario_id=usuario.id, id=deuda_id).first() if deuda_id else None
     if d:
         d.pagado_mes = pagado
         db.session.commit()
@@ -455,10 +474,9 @@ def registrar_gasto_rapido():
 
     categoria = (datos.get("categoria") or "").strip()
     descripcion = (datos.get("descripcion") or "").strip()
-    monto = float(datos.get("monto", 0))
+    monto = parse_float(datos.get("monto"), 0.0)
     fecha = (datos.get("fecha") or datetime.now().strftime("%Y-%m-%d")).strip()
-    cuenta_raw = datos.get("cuenta_id")
-    cuenta_id = int(cuenta_raw) if str(cuenta_raw or "").strip().isdigit() else None
+    cuenta_id = parse_int(datos.get("cuenta_id"))
 
     if not categoria or not descripcion or monto <= 0:
         return jsonify({"error": "Completa categoría, descripción y monto válido"}), 400
@@ -507,7 +525,8 @@ def eliminar_gasto_rapido():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    gd = GastoDiario.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
+    gid = parse_int(datos.get("id"))
+    gd = GastoDiario.query.filter_by(usuario_id=usuario.id, id=gid).first() if gid else None
     if gd:
         p = Presupuesto.query.filter_by(usuario_id=usuario.id, categoria=gd.categoria).first()
         if p:
@@ -580,7 +599,8 @@ def eliminar_historial():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    h = HistorialMensual.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
+    hid = parse_int(datos.get("id"))
+    h = HistorialMensual.query.filter_by(usuario_id=usuario.id, id=hid).first() if hid else None
     if h:
         db.session.delete(h)
         db.session.commit()
@@ -597,16 +617,15 @@ def exportar_excel():
     presupuestos = Presupuesto.query.filter_by(usuario_id=usuario.id).all()
     deudas = Deuda.query.filter_by(usuario_id=usuario.id).all()
     ingresos_extras = IngresoExtra.query.filter_by(usuario_id=usuario.id).all()
-    mini_retos = MiniReto.query.filter_by(usuario_id=usuario.id).all()
     historial = HistorialMensual.query.filter_by(usuario_id=usuario.id).order_by(HistorialMensual.id.desc()).all()
     gastos_diarios = GastoDiario.query.filter_by(usuario_id=usuario.id).order_by(GastoDiario.id.desc()).all()
 
-    total_extras = sum(ie.monto for ie in ingresos_extras)
+    total_extras = sum(ie.monto or 0.0 for ie in ingresos_extras)
     ingresos_totales = (usuario.salario_mensual or 0.0) + total_extras
     total_cartera = sum(max(p.limite_sugerido or 0.0, p.gasto_actual or 0.0) for p in presupuestos)
     total_gastado = sum(p.gasto_actual or 0.0 for p in presupuestos)
     total_cuotas = sum(
-        (d.cuota_mensual or 0.0) for d in deudas if (d.monto_total - (d.abono_acumulado or 0.0)) > 0
+        (d.cuota_mensual or 0.0) for d in deudas if ((d.monto_total or 0.0) - (d.abono_acumulado or 0.0)) > 0
     )
     aporte_meta = usuario.meta_aporte_mensual or 0.0
     saldo_libre = ingresos_totales - total_cartera - total_cuotas - aporte_meta
@@ -650,7 +669,11 @@ def exportar_excel():
     ]
     for c in cuentas:
         filas_cuentas.append(
-            "<Row>" + celda_txt(c.nombre) + celda_txt(c.tipo) + celda_num(c.saldo, "Verde" if (c.saldo or 0) >= 0 else "Rojo") + "</Row>"
+            "<Row>"
+            + celda_txt(c.nombre)
+            + celda_txt(c.tipo)
+            + celda_num(c.saldo, "Verde" if (c.saldo or 0) >= 0 else "Rojo")
+            + "</Row>"
         )
 
     filas_resumen = [
@@ -662,27 +685,72 @@ def exportar_excel():
         "<Row>" + celda_txt("Gasto Real Ejecutado") + celda_num(total_gastado) + "</Row>",
         "<Row>" + celda_txt("Cuotas de Créditos") + celda_num(total_cuotas) + "</Row>",
         "<Row>" + celda_txt("Aporte Meta") + celda_num(aporte_meta) + "</Row>",
-        "<Row>" + celda_txt("Saldo Libre", "Verde" if saldo_libre >= 0 else "Rojo") + celda_num(saldo_libre, "Verde" if saldo_libre >= 0 else "Rojo") + "</Row>",
+        "<Row>"
+        + celda_txt("Saldo Libre", "Verde" if saldo_libre >= 0 else "Rojo")
+        + celda_num(saldo_libre, "Verde" if saldo_libre >= 0 else "Rojo")
+        + "</Row>",
     ]
 
     filas_creditos = [
-        "<Row>" + celda_txt("Crédito", "Header") + celda_txt("Banco", "Header") + celda_txt("Total", "Header") + celda_txt("Pendiente", "Header") + celda_txt("Cuota", "Header") + celda_txt("Pagado", "Header") + "</Row>"
+        "<Row>"
+        + celda_txt("Crédito", "Header")
+        + celda_txt("Banco", "Header")
+        + celda_txt("Total", "Header")
+        + celda_txt("Pendiente", "Header")
+        + celda_txt("Cuota", "Header")
+        + celda_txt("Pagado", "Header")
+        + "</Row>"
     ]
     for d in deudas:
         rest = max(0.0, (d.monto_total or 0.0) - (d.abono_acumulado or 0.0))
-        filas_creditos.append("<Row>" + celda_txt(d.nombre_deuda) + celda_txt(d.banco or "Personalizado") + celda_num(d.monto_total) + celda_num(rest) + celda_num(d.cuota_mensual) + celda_txt("SÍ" if d.pagado_mes else "NO") + "</Row>")
+        filas_creditos.append(
+            "<Row>"
+            + celda_txt(d.nombre_deuda)
+            + celda_txt(d.banco or "Personalizado")
+            + celda_num(d.monto_total)
+            + celda_num(rest)
+            + celda_num(d.cuota_mensual)
+            + celda_txt("SÍ" if d.pagado_mes else "NO")
+            + "</Row>"
+        )
 
     filas_historial = [
-        "<Row>" + celda_txt("Periodo", "Header") + celda_txt("Fecha", "Header") + celda_txt("Ingresos", "Header") + celda_txt("Gastado", "Header") + celda_txt("Saldo Libre", "Header") + "</Row>"
+        "<Row>"
+        + celda_txt("Periodo", "Header")
+        + celda_txt("Fecha", "Header")
+        + celda_txt("Ingresos", "Header")
+        + celda_txt("Gastado", "Header")
+        + celda_txt("Saldo Libre", "Header")
+        + "</Row>"
     ]
     for h in historial:
-        filas_historial.append("<Row>" + celda_txt(h.periodo) + celda_txt(h.fecha_cierre) + celda_num(h.ingresos_totales) + celda_num(h.total_gastado) + celda_num(h.saldo_libre) + "</Row>")
+        filas_historial.append(
+            "<Row>"
+            + celda_txt(h.periodo)
+            + celda_txt(h.fecha_cierre)
+            + celda_num(h.ingresos_totales)
+            + celda_num(h.total_gastado)
+            + celda_num(h.saldo_libre)
+            + "</Row>"
+        )
 
     filas_bitacora = [
-        "<Row>" + celda_txt("Fecha", "Header") + celda_txt("Categoría", "Header") + celda_txt("Descripción", "Header") + celda_txt("Monto", "Header") + "</Row>"
+        "<Row>"
+        + celda_txt("Fecha", "Header")
+        + celda_txt("Categoría", "Header")
+        + celda_txt("Descripción", "Header")
+        + celda_txt("Monto", "Header")
+        + "</Row>"
     ]
     for gd in gastos_diarios:
-        filas_bitacora.append("<Row>" + celda_txt(gd.fecha) + celda_txt(gd.categoria) + celda_txt(gd.descripcion) + celda_num(gd.monto) + "</Row>")
+        filas_bitacora.append(
+            "<Row>"
+            + celda_txt(gd.fecha)
+            + celda_txt(gd.categoria)
+            + celda_txt(gd.descripcion)
+            + celda_num(gd.monto)
+            + "</Row>"
+        )
 
     xml = f"""<?xml version="1.0" encoding="UTF-8"?>
 <?mso-application progid="Excel.Sheet"?>
@@ -719,13 +787,17 @@ def actualizar_presupuesto():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    dia_pago_raw = datos.get("dia_pago")
-    dia_pago = int(dia_pago_raw) if str(dia_pago_raw).strip().isdigit() and 1 <= int(dia_pago_raw) <= 31 else None
+    categoria = (datos.get("categoria") or "").strip()
+    if not categoria:
+        return jsonify({"error": "Categoría requerida"}), 400
 
-    p = Presupuesto.query.filter_by(usuario_id=usuario.id, categoria=datos["categoria"]).first()
+    dia_num = parse_int(datos.get("dia_pago"))
+    dia_pago = dia_num if dia_num and 1 <= dia_num <= 31 else None
+
+    p = Presupuesto.query.filter_by(usuario_id=usuario.id, categoria=categoria).first()
     if p:
-        p.limite_sugerido = float(datos["limite"])
-        p.gasto_actual = float(datos["gasto_actual"])
+        p.limite_sugerido = parse_float(datos.get("limite"), 0.0)
+        p.gasto_actual = parse_float(datos.get("gasto_actual"), 0.0)
         p.meta_asignada = datos.get("meta", p.meta_asignada)
         if "tipo_gasto" in datos:
             p.tipo_gasto = datos["tipo_gasto"]
@@ -737,9 +809,9 @@ def actualizar_presupuesto():
         db.session.add(
             Presupuesto(
                 usuario_id=usuario.id,
-                categoria=datos["categoria"],
-                limite_sugerido=float(datos["limite"]),
-                gasto_actual=float(datos["gasto_actual"]),
+                categoria=categoria,
+                limite_sugerido=parse_float(datos.get("limite"), 0.0),
+                gasto_actual=parse_float(datos.get("gasto_actual"), 0.0),
                 meta_asignada=datos.get("meta", "🔘"),
                 tipo_gasto=datos.get("tipo_gasto", "Fijo"),
                 dia_pago=dia_pago,
@@ -757,7 +829,7 @@ def eliminar_presupuesto():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    p = Presupuesto.query.filter_by(usuario_id=usuario.id, categoria=datos["categoria"]).first()
+    p = Presupuesto.query.filter_by(usuario_id=usuario.id, categoria=(datos.get("categoria") or "").strip()).first()
     if p:
         db.session.delete(p)
         db.session.commit()
@@ -775,16 +847,16 @@ def actualizar_deuda():
     if not nombre:
         return jsonify({"error": "Nombre requerido"}), 400
 
-    deuda_id = datos.get("id")
+    deuda_id = parse_int(datos.get("id"))
     banco = (datos.get("banco") or "Personalizado").strip() or "Personalizado"
-    monto = float(datos.get("monto", 0))
-    abono_inicial = float(datos.get("abonado", 0))
-    interes = float(datos.get("interes", 0))
-    cuota = float(datos.get("cuota", 0))
-    dia_pago_raw = datos.get("dia_pago")
-    dia_pago = int(dia_pago_raw) if str(dia_pago_raw).strip().isdigit() and 1 <= int(dia_pago_raw) <= 31 else None
+    monto = parse_float(datos.get("monto"), 0.0)
+    abono_inicial = parse_float(datos.get("abonado"), 0.0)
+    interes = parse_float(datos.get("interes"), 0.0)
+    cuota = parse_float(datos.get("cuota"), 0.0)
+    dia_num = parse_int(datos.get("dia_pago"))
+    dia_pago = dia_num if dia_num and 1 <= dia_num <= 31 else None
 
-    d = Deuda.query.filter_by(usuario_id=usuario.id, id=int(deuda_id)).first() if deuda_id else None
+    d = Deuda.query.filter_by(usuario_id=usuario.id, id=deuda_id).first() if deuda_id else None
     if not d:
         d = Deuda.query.filter_by(usuario_id=usuario.id, nombre_deuda=nombre).first()
 
@@ -820,8 +892,9 @@ def abonar_deuda():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    d = Deuda.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
-    monto = float(datos.get("monto", 0))
+    did = parse_int(datos.get("id"))
+    d = Deuda.query.filter_by(usuario_id=usuario.id, id=did).first() if did else None
+    monto = parse_float(datos.get("monto"), 0.0)
     if d and monto > 0:
         d.abono_acumulado = min(d.monto_total, (d.abono_acumulado or 0.0) + monto)
         db.session.commit()
@@ -836,7 +909,8 @@ def eliminar_deuda():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    d = Deuda.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
+    did = parse_int(datos.get("id"))
+    d = Deuda.query.filter_by(usuario_id=usuario.id, id=did).first() if did else None
     if d:
         db.session.delete(d)
         db.session.commit()
@@ -851,9 +925,8 @@ def agregar_ingreso_extra():
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
     concepto = (datos.get("concepto") or "").strip()
-    monto = float(datos.get("monto", 0))
-    cuenta_raw = datos.get("cuenta_id")
-    cuenta_id = int(cuenta_raw) if str(cuenta_raw or "").strip().isdigit() else None
+    monto = parse_float(datos.get("monto"), 0.0)
+    cuenta_id = parse_int(datos.get("cuenta_id"))
 
     if concepto and monto > 0:
         if cuenta_id:
@@ -874,10 +947,11 @@ def editar_ingreso_extra():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    ie = IngresoExtra.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
+    eid = parse_int(datos.get("id"))
+    ie = IngresoExtra.query.filter_by(usuario_id=usuario.id, id=eid).first() if eid else None
     if ie:
         concepto = (datos.get("concepto") or "").strip()
-        monto = float(datos.get("monto", 0))
+        monto = parse_float(datos.get("monto"), 0.0)
         if concepto and monto > 0:
             if ie.cuenta_id:
                 c = Cuenta.query.filter_by(usuario_id=usuario.id, id=ie.cuenta_id).first()
@@ -896,7 +970,8 @@ def eliminar_ingreso_extra():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    ie = IngresoExtra.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
+    eid = parse_int(datos.get("id"))
+    ie = IngresoExtra.query.filter_by(usuario_id=usuario.id, id=eid).first() if eid else None
     if ie:
         if ie.cuenta_id:
             c = Cuenta.query.filter_by(usuario_id=usuario.id, id=ie.cuenta_id).first()
@@ -915,7 +990,7 @@ def crear_mini_reto():
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
     titulo = (datos.get("titulo") or "").strip()
-    meta_monto = float(datos.get("meta_monto", 0))
+    meta_monto = parse_float(datos.get("meta_monto"), 0.0)
     if titulo and meta_monto > 0:
         db.session.add(MiniReto(usuario_id=usuario.id, titulo=titulo, meta_monto=meta_monto))
         db.session.commit()
@@ -929,11 +1004,12 @@ def editar_mini_reto():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    reto = MiniReto.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
+    rid = parse_int(datos.get("id"))
+    reto = MiniReto.query.filter_by(usuario_id=usuario.id, id=rid).first() if rid else None
     if reto:
         titulo = (datos.get("titulo") or "").strip()
-        meta_monto = float(datos.get("meta_monto", 0))
-        ahorrado = float(datos.get("ahorrado_monto", reto.ahorrado_monto))
+        meta_monto = parse_float(datos.get("meta_monto"), 0.0)
+        ahorrado = parse_float(datos.get("ahorrado_monto"), reto.ahorrado_monto)
         if titulo and meta_monto > 0:
             reto.titulo = titulo
             reto.meta_monto = meta_monto
@@ -950,10 +1026,11 @@ def abonar_mini_reto():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    reto = MiniReto.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
-    monto = float(datos.get("monto", 0))
+    rid = parse_int(datos.get("id"))
+    reto = MiniReto.query.filter_by(usuario_id=usuario.id, id=rid).first() if rid else None
+    monto = parse_float(datos.get("monto"), 0.0)
     if reto and monto > 0:
-        reto.ahorrado_monto += monto
+        reto.ahorrado_monto = (reto.ahorrado_monto or 0.0) + monto
         if reto.ahorrado_monto >= reto.meta_monto:
             reto.completado = True
         db.session.commit()
@@ -967,7 +1044,8 @@ def eliminar_mini_reto():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    reto = MiniReto.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
+    rid = parse_int(datos.get("id"))
+    reto = MiniReto.query.filter_by(usuario_id=usuario.id, id=rid).first() if rid else None
     if reto:
         db.session.delete(reto)
         db.session.commit()
@@ -982,7 +1060,7 @@ def depositar_meta():
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
     if "monto" in datos:
-        usuario.ahorro_acumulado = max(0.0, (usuario.ahorro_acumulado or 0.0) + float(datos["monto"]))
+        usuario.ahorro_acumulado = max(0.0, (usuario.ahorro_acumulado or 0.0) + parse_float(datos["monto"], 0.0))
         db.session.commit()
     return jsonify({"status": "ok", "nuevo_acumulado": usuario.ahorro_acumulado})
 
@@ -995,17 +1073,17 @@ def actualizar_inicio():
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
     if "salario" in datos:
-        usuario.salario_mensual = float(datos["salario"])
+        usuario.salario_mensual = parse_float(datos["salario"], 0.0)
     if "meta_icono" in datos:
         usuario.meta_global_icono = datos["meta_icono"]
     if "meta_nombre" in datos:
         usuario.meta_global_nombre = datos["meta_nombre"]
     if "meta_objetivo" in datos:
-        usuario.meta_global_objetivo = float(datos["meta_objetivo"])
+        usuario.meta_global_objetivo = parse_float(datos["meta_objetivo"], 0.0)
     if "meta_aporte" in datos:
-        usuario.meta_aporte_mensual = float(datos["meta_aporte"])
+        usuario.meta_aporte_mensual = parse_float(datos["meta_aporte"], 0.0)
     if "ahorro_acumulado" in datos:
-        usuario.ahorro_acumulado = max(0.0, float(datos["ahorro_acumulado"]))
+        usuario.ahorro_acumulado = max(0.0, parse_float(datos["ahorro_acumulado"], 0.0))
     if "moneda" in datos:
         usuario.moneda_activa = datos["moneda"]
     if "idioma" in datos:
