@@ -6,24 +6,33 @@
     <link rel="manifest" href="/static/manifest.json">
     <link rel="icon" type="image/png" href="/static/logo.png">
     <link rel="apple-touch-icon" href="/static/logo.png">
-    <meta name="theme-color" content="#0b0f19">
+    <meta name="theme-color" content="{{ usuario.tema_fondo or '#0b0f19' }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg-body: #0b0f19; --bg-shell: #121824; --bg-header: #1a1e29; --bg-nav: #161c28; --bg-card: #1a1e29;
-            --text-color: #fff; --border-color: #2d3342; --input-bg: #0b0f19;
-            --accent-primary: #8a7cfb; --accent-button: #6c5ce7; --accent-success: #4CAF50; --accent-warning: #feca57; --accent-danger: #ff5252;
-            --accent-lima: #a3e635; --accent-hormiga: #ff9f43; --excel-green: #1d6f42;
+            --bg-body: {{ usuario.tema_fondo or '#0b0f19' }};
+            --bg-shell: #121824;
+            --bg-header: #1a1e29;
+            --bg-nav: #161c28;
+            --bg-card: #1a1e29;
+            --text-color: #ffffff;
+            --border-color: #2d3342;
+            --input-bg: #0b0f19;
+            --accent-primary: {{ usuario.tema_color_1 or '#8a7cfb' }};
+            --accent-secondary: {{ usuario.tema_color_2 or '#6c5ce7' }};
+            --accent-button: {{ usuario.tema_color_1 or '#6c5ce7' }};
+            --accent-gradient: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            --accent-success: #4CAF50;
+            --accent-warning: #feca57;
+            --accent-danger: #ff5252;
+            --accent-lima: #a3e635;
+            --accent-hormiga: #ff9f43;
+            --excel-green: #1d6f42;
         }
-        body.light-theme {
-            --bg-body: #1a0505; --bg-shell: #2b0808; --bg-header: #3d0c0c; --bg-nav: #2b0808; --bg-card: #3d0c0c;
-            --text-color: #ffcccc; --border-color: #7a1f1f; --input-bg: #1a0505;
-            --accent-primary: #ff5252; --accent-button: #c23616; --accent-success: #e1b12c; --accent-warning: #d35400; --accent-danger: #ff5252;
-            --accent-lima: #a3e635; --accent-hormiga: #ff9f43; --excel-green: #166534;
-        }
-        body { background-color: var(--bg-body); color: var(--text-color); font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 15px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
-        .app-shell { width: 100%; max-width: 440px; background: var(--bg-shell); border-radius: 20px; overflow: hidden; border: 1px solid var(--border-color); box-shadow: 0 12px 35px rgba(0,0,0,0.3); margin-top: 10px; display: flex; flex-direction: column; min-height: 90vh; }
+
+        body { background-color: var(--bg-body); color: var(--text-color); font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 15px; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; transition: background 0.25s ease; }
+        .app-shell { width: 100%; max-width: 440px; background: var(--bg-shell); border-radius: 20px; overflow: hidden; border: 1px solid var(--border-color); box-shadow: 0 12px 35px rgba(0,0,0,0.4); margin-top: 8px; display: flex; flex-direction: column; min-height: 90vh; position: relative; }
         .header { background: var(--bg-header); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-color); }
         .header-controls { display: flex; align-items: center; gap: 6px; }
         .header-save-btn { background: rgba(76, 175, 80, 0.16); color: var(--accent-success); border: 1px solid var(--accent-success); padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; }
@@ -50,19 +59,29 @@
         .card.collapsed { padding-top: 11px; padding-bottom: 11px; }
 
         .inicio-top-actions { display: flex; gap: 8px; margin-bottom: 12px; }
-        .btn-gasto-rapido { flex: 1; background: linear-gradient(135deg, var(--accent-button), #e67e22); color: #fff; border: none; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: bold; cursor: pointer; }
+        .btn-gasto-rapido { flex: 1; background: var(--accent-gradient); color: #fff; border: none; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: bold; cursor: pointer; }
         .btn-min-all { background: var(--bg-card); color: var(--text-color); border: 1px solid var(--border-color); padding: 10px 11px; border-radius: 10px; font-size: 11px; font-weight: bold; cursor: pointer; }
+
+        .cuenta-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; font-size: 11.5px; }
+        .fila-pagada { opacity: 0.55; }
+        .fila-pagada .input-cat { text-decoration: line-through; }
+        .chk-pagado-cat { width: 16px; height: 16px; accent-color: var(--accent-success); cursor: pointer; }
+        .btn-pagado-deuda { border: 1px solid var(--border-color); background: var(--input-bg); color: #a1a9bd; padding: 4px 8px; border-radius: 6px; font-size: 10.5px; font-weight: bold; cursor: pointer; }
+        .btn-pagado-deuda.done { border-color: var(--accent-success); background: rgba(76, 175, 80, 0.18); color: var(--accent-success); }
+        .pendientes-bar { background: rgba(254, 202, 87, 0.1); border: 1px dashed var(--accent-warning); border-radius: 8px; padding: 8px 10px; font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 
         .meta-summary-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-bottom: 7px; }
         .meta-title-pill { display: flex; align-items: center; gap: 8px; background: var(--input-bg); border: 1px solid var(--border-color); padding: 8px 10px; border-radius: 9px; margin-bottom: 10px; }
 
         input[type="number"], input[type="text"], input[type="password"], input[type="date"], input[type="month"], select { background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-color); padding: 8px; border-radius: 8px; font-size: 13px; box-sizing: border-box; width: 100%; }
+        input:focus, select:focus { border-color: var(--accent-primary); outline: none; }
+
         table { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: 10px; overflow: hidden; }
-        th, td { padding: 7px 3px; border-bottom: 1px solid var(--border-color); text-align: center; font-size: 11px; }
-        th { background: var(--bg-header); color: var(--text-color); font-size: 10px; }
-        .input-cat { background: transparent !important; border: 1px dashed var(--border-color) !important; width: 68px; font-weight: bold; text-align: center; padding: 4px !important; font-size: 11px !important; }
-        .limite, .gasto { width: 58px; text-align: center; padding: 4px !important; font-size: 11px !important; }
-        .dia-pago-input { width: 38px !important; text-align: center; padding: 4px 2px !important; font-size: 11px !important; }
+        th, td { padding: 6px 2px; border-bottom: 1px solid var(--border-color); text-align: center; font-size: 10.5px; }
+        th { background: var(--bg-header); color: var(--text-color); font-size: 9.5px; }
+        .input-cat { background: transparent !important; border: 1px dashed var(--border-color) !important; width: 62px; font-weight: bold; text-align: center; padding: 4px !important; font-size: 10.5px !important; }
+        .limite, .gasto { width: 54px; text-align: center; padding: 4px !important; font-size: 10.5px !important; }
+        .dia-pago-input { width: 34px !important; text-align: center; padding: 4px 2px !important; font-size: 10.5px !important; }
 
         .tabla-meta { width: 100%; border-collapse: collapse; margin-top: 8px; background: var(--input-bg); border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); }
         .tabla-meta th { background: var(--bg-header); color: var(--accent-primary); font-size: 10px; padding: 6px 4px; text-transform: uppercase; }
@@ -74,12 +93,18 @@
         .alerta-roja { background: rgba(255, 82, 82, 0.18); border: 1px solid var(--accent-danger); color: var(--accent-danger); }
         .alerta-amarilla { background: rgba(254, 202, 87, 0.14); border: 1px solid var(--accent-warning); color: var(--accent-warning); }
 
-        .btn-comparar-credito { width: 100%; background: linear-gradient(135deg, rgba(138, 124, 251, 0.22), rgba(255, 82, 82, 0.2)); color: var(--text-color); border: 1px solid var(--accent-primary); padding: 9px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+        .btn-comparar-credito { width: 100%; background: var(--accent-gradient); color: #fff; border: none; padding: 9px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; cursor: pointer; margin-top: 8px; }
         .comparativa-card { background: linear-gradient(145deg, var(--bg-header), var(--input-bg)); border: 1.5px solid var(--accent-lima); border-radius: 12px; padding: 13px; margin-bottom: 12px; }
         .comparativa-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
         .comparativa-col { background: var(--bg-shell); border: 1px solid var(--border-color); border-radius: 8px; padding: 9px; font-size: 11px; }
         .comparativa-col h5 { margin: 0 0 6px 0; font-size: 11px; text-transform: uppercase; text-align: center; }
-        .comparativa-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+        .comparativa-row { display: flex; justify-content: space-between; margin-bottom: 4px; gap: 4px; }
+
+        .score-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .score-circle { width: 54px; height: 54px; border-radius: 50%; border: 3px solid var(--accent-lima); display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; background: var(--input-bg); }
+        .diag-bar-row { margin-bottom: 8px; font-size: 11px; }
+        .diag-bar-track { width: 100%; height: 9px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; margin-top: 3px; }
+        .diag-bar-fill { height: 100%; }
 
         .credito-box { background: var(--input-bg); border: 1px dashed var(--accent-primary); border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 11.5px; }
         .credito-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
@@ -91,12 +116,12 @@
         .badge-banco { background: rgba(138, 124, 251, 0.18); color: var(--accent-primary); border: 1px solid var(--accent-primary); padding: 2px 6px; border-radius: 5px; font-size: 9.5px; font-weight: bold; }
         .badge-dia { background: rgba(254, 202, 87, 0.15); color: var(--accent-warning); border: 1px solid var(--accent-warning); padding: 2px 5px; border-radius: 5px; font-size: 9.5px; font-weight: bold; }
 
-        .emoji-btn { background: var(--bg-header); border: 1px solid var(--border-color); color: var(--text-color); padding: 4px 5px; border-radius: 6px; cursor: pointer; font-size: 10.5px; }
-        .edit-btn { background: rgba(138, 124, 251, 0.2); color: var(--accent-primary); border: 1px solid var(--accent-primary); padding: 4px 7px; border-radius: 6px; cursor: pointer; font-size: 10.5px; font-weight: bold; }
-        .save-row-btn { background: rgba(76, 175, 80, 0.2); color: var(--accent-success); border: 1px solid var(--accent-success); padding: 4px 5px; border-radius: 6px; cursor: pointer; font-size: 10.5px; }
-        .del-btn { background: rgba(255, 82, 82, 0.2); color: var(--accent-danger); border: 1px solid var(--accent-danger); padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 10.5px; }
+        .emoji-btn { background: var(--bg-header); border: 1px solid var(--border-color); color: var(--text-color); padding: 4px 5px; border-radius: 6px; cursor: pointer; font-size: 10px; }
+        .edit-btn { background: rgba(138, 124, 251, 0.2); color: var(--accent-primary); border: 1px solid var(--accent-primary); padding: 4px 7px; border-radius: 6px; cursor: pointer; font-size: 10px; font-weight: bold; }
+        .save-row-btn { background: rgba(76, 175, 80, 0.2); color: var(--accent-success); border: 1px solid var(--accent-success); padding: 4px 5px; border-radius: 6px; cursor: pointer; font-size: 10px; }
+        .del-btn { background: rgba(255, 82, 82, 0.2); color: var(--accent-danger); border: 1px solid var(--accent-danger); padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 10px; }
 
-        .add-btn { background: var(--accent-button); color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 10px; width: 100%; font-size: 13px; }
+        .add-btn { background: var(--accent-gradient); color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 10px; width: 100%; font-size: 13px; }
         .save-btn-small { background: transparent; color: var(--accent-success); border: 1px solid var(--accent-success); padding: 5px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px; }
         .top-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; background: var(--bg-header); border-radius: 8px; margin-bottom: 6px; font-size: 12px; border: 1px solid var(--border-color); }
 
@@ -107,12 +132,22 @@
         .chart-bar-container { width: 100%; height: 210px; position: relative; }
 
         .progress-bar-container { width: 100%; background-color: var(--input-bg); border: 1px solid var(--border-color); border-radius: 8px; height: 12px; margin-top: 8px; overflow: hidden; position: relative; }
-        .progress-bar-fill { height: 100%; background-color: var(--accent-lima); width: 0%; }
-        .progress-bar-text { position: absolute; width: 100%; text-align: center; top: -1px; font-size: 9px; font-weight: bold; color: var(--bg-shell); }
+        .progress-bar-fill { height: 100%; background: var(--accent-gradient); width: 0%; }
+        .progress-bar-text { position: absolute; width: 100%; text-align: center; top: -1px; font-size: 9px; font-weight: bold; color: #fff; text-shadow: 0 1px 2px #000; }
 
-        .input-pass-wrap { position: relative; display: flex; align-items: center; margin-bottom: 14px; }
+        .input-pass-wrap { position: relative; display: flex; align-items: center; margin-bottom: 12px; }
         .toggle-pass-btn { position: absolute; right: 8px; background: none; border: none; color: #a1a9bd; cursor: pointer; font-size: 16px; }
 
+        /* ====== PERSONALIZADOR DE COLORES CON BUSCADOR Y COMBINACIÓN ====== */
+        .color-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 180px; overflow-y: auto; margin: 8px 0; padding: 2px; }
+        .color-chip { display: flex; align-items: center; gap: 6px; padding: 6px 7px; border-radius: 8px; background: var(--input-bg); border: 1.5px solid var(--border-color); color: var(--text-color); font-size: 10.5px; font-weight: bold; cursor: pointer; text-align: left; }
+        .color-chip.selected { border-color: #ffffff; box-shadow: 0 0 8px rgba(255,255,255,0.35); }
+        .color-dot { width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.4); }
+        .preview-tema-box { border-radius: 10px; padding: 10px; margin: 10px 0; border: 1.5px solid var(--border-color); text-align: center; }
+        .preview-tema-btn { display: inline-block; padding: 7px 14px; border-radius: 8px; color: #fff; font-weight: bold; font-size: 11.5px; margin-top: 6px; }
+        .user-admin-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 9px; font-size: 11.5px; }
+
+        /* ====== MINI-EXCEL ====== */
         .btn-open-excel { width: 100%; background: linear-gradient(135deg, #1d6f42, #15803d); color: #fff; border: 1px solid #4ade80; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; }
         .excel-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 60; justify-content: center; align-items: center; padding: 12px; }
         .excel-window { width: 100%; max-width: 428px; max-height: 84vh; background: var(--bg-shell); border: 1.5px solid #22c55e; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; }
@@ -139,7 +174,7 @@
         .excel-minimized-dock { display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 36px); max-width: 404px; background: var(--excel-green); color: #fff; border: 1.5px solid #4ade80; border-radius: 12px; padding: 8px 12px; z-index: 65; justify-content: space-between; align-items: center; }
     </style>
 </head>
-<body class="{% if not usuario.modo_oscuro %}light-theme{% endif %}">
+<body>
     <div class="app-shell">
         <div class="header">
             <h3 style="color: var(--accent-primary); margin:0; letter-spacing: 1px; display: flex; align-items: center; gap: 7px; font-size: 16px;">
@@ -157,16 +192,16 @@
         </div>
 
         <div class="nav">
-            <button class="tab active" data-tab="inicio" onclick="switchTab(event, 'inicio')"><span class="ico">🏠</span>Inicio</button>
-            <button class="tab" data-tab="cartera" onclick="switchTab(event, 'cartera')"><span class="ico">📊</span>Cartera</button>
-            <button class="tab" data-tab="deudas" onclick="switchTab(event, 'deudas')"><span class="ico">💳</span>Créditos</button>
-            <button class="tab" data-tab="analitica" onclick="switchTab(event, 'analitica')"><span class="ico">📈</span>Analítica</button>
-            <button class="tab" data-tab="perfil" onclick="switchTab(event, 'perfil')"><span class="ico">⚙️</span>Perfil</button>
-            <button class="tab tab-logout" id="btn-cerrar-sesion" onclick="confirmarCerrarSesion()"><span class="ico">🚪</span>Salir</button>
+            <button type="button" class="tab active" data-tab="inicio" onclick="switchTab(event, 'inicio')"><span class="ico">🏠</span>Inicio</button>
+            <button type="button" class="tab" data-tab="cartera" onclick="switchTab(event, 'cartera')"><span class="ico">📊</span>Cartera</button>
+            <button type="button" class="tab" data-tab="deudas" onclick="switchTab(event, 'deudas')"><span class="ico">💳</span>Créditos</button>
+            <button type="button" class="tab" data-tab="analitica" onclick="switchTab(event, 'analitica')"><span class="ico">📈</span>Analítica</button>
+            <button type="button" class="tab" data-tab="perfil" onclick="switchTab(event, 'perfil')"><span class="ico">⚙️</span>Perfil</button>
+            <button type="button" class="tab tab-logout" id="btn-cerrar-sesion" onclick="confirmarCerrarSesion()"><span class="ico">🚪</span>Salir</button>
         </div>
 
         <div class="content-area">
-            <!-- INICIO -->
+            <!-- ==================== PANEL 1: INICIO ==================== -->
             <div id="inicio" class="section active">
                 <div id="alerta-vencimientos" class="alerta-box alerta-amarilla"></div>
                 <div id="alerta-banner" class="alerta-box alerta-roja">⚠️ Alerta: Tienes categorías superando el 90% de su límite mensual.</div>
@@ -176,15 +211,59 @@
                     <button type="button" id="btn-toggle-all-inicio" class="btn-min-all" onclick="toggleTodasTarjetasInicio()">− Minimizar</button>
                 </div>
 
+                <!-- CUENTAS Y BILLETERAS -->
+                <div class="card inicio-collapsible" data-card-id="cuentas">
+                    <div class="card-head-row">
+                        <h4 style="color: #38bdf8; margin: 0;">🏦 Mis Cuentas y Billeteras</h4>
+                        <div class="card-head-actions">
+                            <span id="lbl-total-cuentas" style="font-size: 11px; font-weight: bold; color: var(--accent-success);">$0</span>
+                            <button type="button" class="min-btn" onclick="toggleTarjetaInicio('cuentas')">−</button>
+                        </div>
+                    </div>
+                    <div class="card-body-wrap">
+                        <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                            <button type="button" onclick="abrirModalCuenta()" style="flex:1; background: var(--accent-gradient); color:#fff; border:none; padding:7px; border-radius:7px; font-size:11px; font-weight:bold; cursor:pointer;">+ Nueva Cuenta</button>
+                            <button type="button" onclick="abrirModalTransferir()" style="flex:1; background: rgba(56, 189, 248, 0.16); color:#38bdf8; border:1px solid #38bdf8; padding:7px; border-radius:7px; font-size:11px; font-weight:bold; cursor:pointer;">⇄ Transferir</button>
+                        </div>
+                        <div id="lista-cuentas" style="display: flex; flex-direction: column; gap: 6px;">
+                            {% if cuentas %}
+                                {% for c in cuentas %}
+                                <div class="cuenta-item" data-id="{{ c.id }}" data-nombre="{{ c.nombre }}" data-tipo="{{ c.tipo }}" data-saldo="{{ c.saldo }}" data-icono="{{ c.icono or '🏦' }}">
+                                    <div style="display:flex; align-items:center; gap:7px;">
+                                        <span style="font-size: 17px;">{{ c.icono or '🏦' }}</span>
+                                        <div>
+                                            <div style="font-weight:bold;">{{ c.nombre }}</div>
+                                            <div style="font-size: 9.5px; color: #a1a9bd;">{{ c.tipo }}</div>
+                                        </div>
+                                    </div>
+                                    <div style="display:flex; align-items:center; gap:5px;">
+                                        <strong style="color: {% if c.saldo >= 0 %}var(--accent-success){% else %}var(--accent-danger){% endif %};">${{ c.saldo | int }}</strong>
+                                        <button type="button" class="edit-btn" onclick="abrirModalEditarCuenta({{ c.id }})">✏️</button>
+                                        <button type="button" class="del-btn" data-id="{{ c.id }}" data-nombre="{{ c.nombre }}" onclick="confirmarEliminarCuenta(this)">✕</button>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div style="font-size: 11px; color: #a1a9bd; text-align: center; padding: 6px;">Agrega tu <strong>Efectivo, Banco, Nequi o Nu</strong> para descontar gastos automáticamente.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LÍMITE MENSUAL & PAGOS -->
                 <div class="card inicio-collapsible" data-card-id="ciclo">
                     <div class="card-head-row">
-                        <h4 style="color: var(--accent-lima); margin: 0;">📅 Límite Mensual del Ciclo</h4>
+                        <h4 style="color: var(--accent-lima); margin: 0;">📅 Límite Mensual & Pagos</h4>
                         <div class="card-head-actions">
                             <span id="lbl-dias-cierre" style="font-size: 10px; font-weight: bold;"></span>
                             <button type="button" class="min-btn" onclick="toggleTarjetaInicio('ciclo')">−</button>
                         </div>
                     </div>
                     <div class="card-body-wrap">
+                        <div class="pendientes-bar">
+                            <span>📌 Falta por pagar este mes:</span>
+                            <strong id="lbl-pendiente-mes" style="color: var(--accent-warning);">$0 (0)</strong>
+                        </div>
                         <div style="display: flex; gap: 8px; align-items: center;">
                             <input type="date" id="input-fecha-limite-mes" value="{{ usuario.fecha_limite_mes or '' }}" onchange="guardarFechaLimiteMes()" style="flex: 1; padding: 6px 8px; font-size: 12px;">
                             <button type="button" onclick="abrirModalCerrarMes()" style="background: rgba(163, 230, 53, 0.16); color: var(--accent-lima); border: 1px solid var(--accent-lima); padding: 7px 10px; border-radius: 8px; font-size: 11px; font-weight: bold; cursor: pointer;">🗓️ Cerrar Mes</button>
@@ -192,6 +271,7 @@
                     </div>
                 </div>
 
+                <!-- PROYECTO O META -->
                 <div class="card inicio-collapsible" data-card-id="meta">
                     <div class="card-head-row">
                         <h4 style="color: var(--accent-primary); margin: 0;">🎯 Proyecto o Meta</h4>
@@ -209,7 +289,7 @@
                             <span id="meta-global-icono" style="font-size: 22px;">{{ usuario.meta_global_icono or '🗼' }}</span>
                             <div style="flex: 1;">
                                 <div id="lbl-meta-nombre" style="font-size: 14px; font-weight: bold;">{{ usuario.meta_global_nombre or 'Mi Proyecto' }}</div>
-                                <div style="font-size: 10.5px; color: #a1a9bd;">Toca <strong>✏️ Editar</strong> para modificar</div>
+                                <div style="font-size: 10.5px; color: #a1a9bd;">Toca <strong>✏️ Editar</strong> para cambiar meta o aporte</div>
                             </div>
                         </div>
                         <div class="meta-summary-row"><span style="color: #a1a9bd;">Valor Total:</span><strong id="lbl-meta-objetivo">${{ usuario.meta_global_objetivo | int }}</strong></div>
@@ -219,7 +299,7 @@
                                 <span style="font-size: 11px; color: #a1a9bd; display: block;">Ya ahorrado:</span>
                                 <span id="lbl-ahorro-acumulado" style="font-size: 16px; font-weight: bold; color: var(--accent-primary);">${{ usuario.ahorro_acumulado | default(0) | int }}</span>
                             </div>
-                            <button onclick="abrirModalTransaccion()" style="background: var(--accent-success); color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px;">💰 Mover</button>
+                            <button type="button" onclick="abrirModalTransaccion()" style="background: var(--accent-success); color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px;">💰 Mover</button>
                         </div>
                         <div id="lbl-tiempo-meta" style="font-size: 13px; font-weight: bold; color: var(--accent-primary); text-align: center; margin-bottom: 6px; background: var(--input-bg); padding: 8px; border-radius: 6px; border: 1px dashed var(--border-color);">Tiempo estimado: --</div>
                         <div class="progress-bar-container"><div id="meta-progress-fill" class="progress-bar-fill"></div><div id="meta-progress-text" class="progress-bar-text">0%</div></div>
@@ -235,6 +315,7 @@
                     </div>
                 </div>
 
+                <!-- ANÁLISIS DE LIQUIDEZ REAL -->
                 <div class="card inicio-collapsible" data-card-id="liquidez">
                     <div class="card-head-row">
                         <h4 style="color: var(--accent-primary); margin: 0;">💵 Análisis de Liquidez Real</h4>
@@ -251,16 +332,16 @@
                         <div style="margin: 10px 0; background: var(--bg-header); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                                 <span style="font-size: 12px; color: var(--accent-success); font-weight: bold;">➕ Ingresos Extras:</span>
-                                <button onclick="abrirModalIngresoExtra()" style="background: var(--accent-button); color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 10px; cursor: pointer;">+ Agregar</button>
+                                <button type="button" onclick="abrirModalIngresoExtra()" style="background: var(--accent-gradient); color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 10px; cursor: pointer;">+ Agregar</button>
                             </div>
                             <div id="lista-ingresos-extras" style="font-size: 11px; display: flex; flex-direction: column; gap: 4px;">
                                 {% if ingresos_extras %}
                                     {% for ie in ingresos_extras %}
                                     <div style="display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); padding: 4px 8px; border-radius: 4px; gap: 6px;">
-                                        <span>{{ ie.concepto }}: +${{ ie.monto | int }}</span>
+                                        <span>{{ ie.concepto }}: +${{ ie.monto | int }}{% if ie.cuenta_id and cuentas_map.get(ie.cuenta_id) %} <small style="color:#38bdf8;">({{ cuentas_map.get(ie.cuenta_id) }})</small>{% endif %}</span>
                                         <div style="display: flex; gap: 4px;">
-                                            <button onclick="abrirModalEditarExtra({{ ie.id }}, '{{ ie.concepto | replace("'", "") }}', {{ ie.monto }})" class="edit-btn">✏️</button>
-                                            <button onclick="pedirConfirmacion('¿Eliminar ingreso extra?', function(){ eliminarIngresoExtra({{ ie.id }}); })" class="del-btn">✕</button>
+                                            <button type="button" class="edit-btn" data-id="{{ ie.id }}" data-concepto="{{ ie.concepto }}" data-monto="{{ ie.monto }}" onclick="abrirModalEditarExtraBtn(this)">✏️</button>
+                                            <button type="button" class="del-btn" data-id="{{ ie.id }}" onclick="confirmarEliminarExtra(this)">✕</button>
                                         </div>
                                     </div>
                                     {% endfor %}
@@ -275,6 +356,7 @@
                     </div>
                 </div>
 
+                <!-- DESGLOSE DE GASTOS & HORMIGA -->
                 <div class="card inicio-collapsible" id="card-desglose-gastos" data-card-id="desglose" style="display: none;">
                     <div class="card-head-row">
                         <h4 style="color: var(--accent-warning); margin: 0;">💸 Desglose de Gastos & Hormiga</h4>
@@ -286,11 +368,12 @@
                     </div>
                 </div>
 
+                <!-- MINI-RETOS -->
                 <div class="card inicio-collapsible" data-card-id="retos">
                     <div class="card-head-row">
                         <h4 style="color: var(--accent-success); margin: 0;">🎮 Mini-Retos de Ahorro</h4>
                         <div class="card-head-actions">
-                            <button onclick="abrirModalMiniReto()" style="background: var(--accent-success); color: white; border: none; padding: 4px 8px; border-radius: 5px; font-size: 10px; cursor: pointer; font-weight: bold;">+ Nuevo</button>
+                            <button type="button" onclick="abrirModalMiniReto()" style="background: var(--accent-success); color: white; border: none; padding: 4px 8px; border-radius: 5px; font-size: 10px; cursor: pointer; font-weight: bold;">+ Nuevo</button>
                             <button type="button" class="min-btn" onclick="toggleTarjetaInicio('retos')">−</button>
                         </div>
                     </div>
@@ -307,10 +390,10 @@
                                         <div style="height: 100%; background: {% if mr.completado %}var(--accent-success){% else %}var(--accent-primary){% endif %}; width: {{ pct if pct <= 100 else 100 }}%;"></div>
                                     </div>
                                     <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px;">
-                                        {% if mr.completado %}<span style="color: var(--accent-success); font-weight: bold;">¡Completado! 🎉</span>{% else %}<button onclick="abrirModalAbonoReto({{ mr.id }})" style="background: var(--accent-button); color: white; border: none; padding: 3px 8px; border-radius: 4px; cursor: pointer;">+ Abonar</button>{% endif %}
+                                        {% if mr.completado %}<span style="color: var(--accent-success); font-weight: bold;">¡Completado! 🎉</span>{% else %}<button type="button" onclick="abrirModalAbonoReto({{ mr.id }})" style="background: var(--accent-gradient); color: white; border: none; padding: 3px 8px; border-radius: 4px; cursor: pointer;">+ Abonar</button>{% endif %}
                                         <div style="display: flex; gap: 5px;">
-                                            <button onclick="abrirModalEditarReto({{ mr.id }}, '{{ mr.titulo | replace("'", "") }}', {{ mr.meta_monto }}, {{ mr.ahorrado_monto }})" class="edit-btn">✏️</button>
-                                            <button onclick="pedirConfirmacion('¿Eliminar mini-reto?', function(){ eliminarMiniReto({{ mr.id }}); })" class="del-btn">✕</button>
+                                            <button type="button" class="edit-btn" data-id="{{ mr.id }}" data-titulo="{{ mr.titulo }}" data-meta="{{ mr.meta_monto }}" data-ahorrado="{{ mr.ahorrado_monto }}" onclick="abrirModalEditarRetoBtn(this)">✏️</button>
+                                            <button type="button" class="del-btn" data-id="{{ mr.id }}" onclick="confirmarEliminarReto(this)">✕</button>
                                         </div>
                                     </div>
                                 </div>
@@ -323,51 +406,57 @@
                 </div>
             </div>
 
-            <!-- CARTERA -->
+            <!-- ==================== PANEL 2: CARTERA ==================== -->
             <div id="cartera" class="section">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <h4 style="margin: 0; color: #a1a9bd; font-size: 11.5px;">LÍMITES MENSUALES & DÍA DE PAGO</h4>
-                    <button type="button" onclick="abrirModalGastoRapido()" style="background: var(--accent-button); color: #fff; border: none; padding: 5px 9px; border-radius: 6px; font-size: 10.5px; font-weight: bold; cursor: pointer;">⚡ + Gasto</button>
+                    <h4 style="margin: 0; color: #a1a9bd; font-size: 11px;">CHECKLIST PAGOS & LÍMITES</h4>
+                    <button type="button" onclick="abrirModalGastoRapido()" style="background: var(--accent-gradient); color: #fff; border: none; padding: 5px 9px; border-radius: 6px; font-size: 10.5px; font-weight: bold; cursor: pointer;">⚡ + Gasto</button>
+                </div>
+                <div class="pendientes-bar">
+                    <span>📌 Pendiente por pagar este mes:</span>
+                    <strong id="lbl-pendiente-cartera" style="color: var(--accent-warning);">$0</strong>
                 </div>
                 <div style="overflow-x: auto;">
                     <table>
-                        <thead><tr><th>Cat.</th><th>Lím.</th><th>Gasto</th><th>Día</th><th>Tipo</th><th>Acción</th></tr></thead>
+                        <thead><tr><th>✅</th><th>Cat.</th><th>Lím.</th><th>Gasto</th><th>Día</th><th>Tipo</th><th>Acción</th></tr></thead>
                         <tbody id="tabla-body">
                             {% if presupuestos %}
                                 {% for p in presupuestos %}
-                                <tr>
+                                <tr class="{% if p.pagado_mes %}fila-pagada{% endif %}">
+                                    <td><input type="checkbox" class="chk-pagado-cat" {% if p.pagado_mes %}checked{% endif %} onchange="togglePagadoPresupuesto(this)"></td>
                                     <td><input type="text" class="input-cat" value="{{ p.categoria }}" oninput="recalcular(); marcarFilaModificada(this)"></td>
                                     <td><input type="number" class="limite" value="{{ p.limite_sugerido | int }}" oninput="recalcular(); marcarFilaModificada(this)"></td>
                                     <td><input type="number" class="gasto" value="{{ p.gasto_actual | int }}" oninput="recalcular(); marcarFilaModificada(this)"></td>
                                     <td><input type="number" class="dia-pago-input" min="1" max="31" placeholder="—" value="{{ p.dia_pago or '' }}" oninput="recalcular(); marcarFilaModificada(this)"></td>
                                     <td>
-                                        <select class="select-tipo" onchange="recalcular(); marcarFilaModificada(this)" style="font-size: 9.5px; padding: 3px; width: 62px;">
+                                        <select class="select-tipo" onchange="recalcular(); marcarFilaModificada(this)" style="font-size: 9px; padding: 3px; width: 58px;">
                                             <option value="Fijo" {% if p.tipo_gasto == 'Fijo' %}selected{% endif %}>🏠 Fijo</option>
                                             <option value="Hormiga" {% if p.tipo_gasto == 'Hormiga' %}selected{% endif %}>🐜 Horm.</option>
                                             <option value="Ocasional" {% if p.tipo_gasto == 'Ocasional' %}selected{% endif %}>🚀 Ocas.</option>
                                         </select>
                                     </td>
                                     <td style="white-space: nowrap;">
-                                        <button class="save-row-btn" onclick="guardarFilaUnica(this)">💾</button>
-                                        <button class="emoji-btn" onclick="abrirModalGasto(this)">{{ p.meta_asignada or '🔘' }}</button>
-                                        <button class="del-btn" onclick="confirmarEliminarFila(this)">✕</button>
+                                        <button type="button" class="save-row-btn" onclick="guardarFilaUnica(this)">💾</button>
+                                        <button type="button" class="emoji-btn" onclick="abrirModalGasto(this)">{{ p.meta_asignada or '🔘' }}</button>
+                                        <button type="button" class="del-btn" onclick="confirmarEliminarFila(this)">✕</button>
                                     </td>
                                 </tr>
                                 {% endfor %}
                             {% else %}
                                 <tr>
+                                    <td><input type="checkbox" class="chk-pagado-cat" onchange="togglePagadoPresupuesto(this)"></td>
                                     <td><input type="text" class="input-cat" value="Mercado" oninput="recalcular(); marcarFilaModificada(this)"></td>
-                                    <td><input type="number" class="limite" value="1000000" oninput="recalcular(); marcarFilaModificada(this)"></td>
-                                    <td><input type="number" class="gasto" value="800000" oninput="recalcular(); marcarFilaModificada(this)"></td>
+                                    <td><input type="number" class="limite" value="500000" oninput="recalcular(); marcarFilaModificada(this)"></td>
+                                    <td><input type="number" class="gasto" value="0" oninput="recalcular(); marcarFilaModificada(this)"></td>
                                     <td><input type="number" class="dia-pago-input" min="1" max="31" placeholder="—" oninput="recalcular(); marcarFilaModificada(this)"></td>
-                                    <td><select class="select-tipo" onchange="recalcular(); marcarFilaModificada(this)" style="font-size: 9.5px; padding: 3px; width: 62px;"><option value="Fijo" selected>🏠 Fijo</option><option value="Hormiga">🐜 Horm.</option><option value="Ocasional">🚀 Ocas.</option></select></td>
-                                    <td style="white-space: nowrap;"><button class="save-row-btn" onclick="guardarFilaUnica(this)">💾</button><button class="emoji-btn" onclick="abrirModalGasto(this)">🚗</button><button class="del-btn" onclick="confirmarEliminarFila(this)">✕</button></td>
+                                    <td><select class="select-tipo" onchange="recalcular(); marcarFilaModificada(this)" style="font-size: 9px; padding: 3px; width: 58px;"><option value="Fijo" selected>🏠 Fijo</option><option value="Hormiga">🐜 Horm.</option><option value="Ocasional">🚀 Ocas.</option></select></td>
+                                    <td style="white-space: nowrap;"><button type="button" class="save-row-btn" onclick="guardarFilaUnica(this)">💾</button><button type="button" class="emoji-btn" onclick="abrirModalGasto(this)">🛒</button><button type="button" class="del-btn" onclick="confirmarEliminarFila(this)">✕</button></td>
                                 </tr>
                             {% endif %}
                         </tbody>
                     </table>
                 </div>
-                <button class="add-btn" onclick="agregarFila()">+ Agregar Categoría</button>
+                <button type="button" class="add-btn" onclick="agregarFila()">+ Agregar Categoría</button>
 
                 <div class="card" style="margin-top: 14px;">
                     <h4 style="color: var(--accent-hormiga); margin-bottom: 8px;">🧾 Bitácora de Gastos Diarios</h4>
@@ -377,10 +466,10 @@
                             <div class="bitacora-item" data-fecha="{{ gd.fecha }}" data-categoria="{{ gd.categoria }}" data-descripcion="{{ gd.descripcion }}" data-monto="{{ gd.monto }}" style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-header); border: 1px solid var(--border-color); border-radius: 8px; padding: 7px 9px; font-size: 11px; gap: 6px;">
                                 <div style="text-align: left; flex: 1;">
                                     <div style="font-weight: bold;">{{ gd.descripcion }}</div>
-                                    <div style="font-size: 10px; color: #a1a9bd;">{{ gd.fecha }} · <span style="color: var(--accent-primary);">{{ gd.categoria }}</span></div>
+                                    <div style="font-size: 10px; color: #a1a9bd;">{{ gd.fecha }} · <span style="color: var(--accent-primary);">{{ gd.categoria }}</span>{% if gd.cuenta_id and cuentas_map.get(gd.cuenta_id) %} · <span style="color:#38bdf8;">{{ cuentas_map.get(gd.cuenta_id) }}</span>{% endif %}</div>
                                 </div>
                                 <span style="color: var(--accent-danger); font-weight: bold;">-${{ gd.monto | int }}</span>
-                                <button onclick="pedirConfirmacion('¿Eliminar este gasto?', function(){ eliminarGastoRapido({{ gd.id }}); })" class="del-btn">✕</button>
+                                <button type="button" class="del-btn" data-id="{{ gd.id }}" onclick="confirmarEliminarGastoRapido(this)">✕</button>
                             </div>
                             {% endfor %}
                         {% else %}
@@ -390,9 +479,20 @@
                 </div>
             </div>
 
-            <!-- CRÉDITOS -->
+            <!-- ==================== PANEL 3: CRÉDITOS ==================== -->
             <div id="deudas" class="section">
                 <div id="comparativa-ahorro-credito" class="comparativa-card" style="display: none;"></div>
+
+                <!-- PLAN ACELERADO: BOLA DE NIEVE VS AVALANCHA -->
+                <div class="card" style="border-color: var(--accent-lima);">
+                    <h4 style="color: var(--accent-lima); margin-bottom: 6px;">🚀 Plan Bola de Nieve vs. Avalancha</h4>
+                    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 11.5px; white-space: nowrap;">Abono extra/mes:</span>
+                        <input type="number" id="input-abono-extra-plan" value="200000" min="0" oninput="calcularPlanDeudas()" style="text-align: right; font-weight: bold; color: var(--accent-lima);">
+                    </div>
+                    <div id="resultado-plan-deudas" style="font-size: 11px; color: #a1a9bd;">Registra al menos 1 crédito activo para simular.</div>
+                </div>
+
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <h4 id="titulo-form-deuda" style="color: var(--accent-primary); margin: 0;">🏦 Simulador y Registro de Crédito</h4>
@@ -415,14 +515,14 @@
                             <input type="number" min="1" max="31" id="deuda-dia-pago" placeholder="Día">
                         </div>
                         <div id="resultado-credito-vivo" class="credito-box" style="display: none;"></div>
-                        <button class="add-btn" id="btn-guardar-deuda" onclick="guardarDeuda()" style="margin-top: 4px;">💾 Guardar Crédito / Deuda</button>
+                        <button type="button" class="add-btn" id="btn-guardar-deuda" onclick="guardarDeuda()" style="margin-top: 4px;">💾 Guardar Crédito / Deuda</button>
                     </div>
                 </div>
 
                 <div class="card">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                         <h4 style="color: var(--accent-lima); margin: 0;">📊 Desglose de Todos los Bancos</h4>
-                        <button onclick="toggleDesgloseBancos()" id="btn-toggle-bancos" class="emoji-btn" style="font-size: 10px;">Ocultar ▴</button>
+                        <button type="button" onclick="toggleDesgloseBancos()" id="btn-toggle-bancos" class="emoji-btn" style="font-size: 10px;">Ocultar ▴</button>
                     </div>
                     <div id="contenedor-tabla-bancos" style="max-height: 230px; overflow-y: auto;">
                         <table class="tabla-meta"><thead><tr><th>Banco</th><th>% M.V.</th><th>Tiempo</th><th>Intereses</th><th>Total</th></tr></thead><tbody id="tabla-comparador-bancos"></tbody></table>
@@ -437,7 +537,7 @@
                             {% set abonado = d.abono_acumulado or 0 %}
                             {% set restante = [d.monto_total - abonado, 0] | max %}
                             {% set pct_pagado = (abonado / d.monto_total * 100) if d.monto_total > 0 else 0 %}
-                            <div class="deuda-card" data-id="{{ d.id }}" data-nombre="{{ d.nombre_deuda }}" data-banco="{{ d.banco or 'Personalizado' }}" data-monto="{{ d.monto_total }}" data-abonado="{{ abonado }}" data-interes="{{ d.tasa_interes }}" data-cuota="{{ d.cuota_mensual }}" data-dia="{{ d.dia_pago or '' }}">
+                            <div class="deuda-card" data-id="{{ d.id }}" data-nombre="{{ d.nombre_deuda }}" data-banco="{{ d.banco or 'Personalizado' }}" data-monto="{{ d.monto_total }}" data-abonado="{{ abonado }}" data-interes="{{ d.tasa_interes }}" data-cuota="{{ d.cuota_mensual }}" data-dia="{{ d.dia_pago or '' }}" data-pagado="{{ 'true' if d.pagado_mes else 'false' }}">
                                 <div class="deuda-header">
                                     <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px;">
                                         <strong style="font-size: 13px;">{{ d.nombre_deuda }}</strong>
@@ -445,8 +545,8 @@
                                         {% if d.dia_pago %}<span class="badge-dia">Día {{ d.dia_pago }}</span>{% endif %}
                                     </div>
                                     <div style="display:flex; gap:4px;">
-                                        <button class="edit-btn" onclick="cargarDeudaParaEditar({{ d.id }})">✏️</button>
-                                        <button class="del-btn" onclick="pedirConfirmacion('¿Eliminar crédito?', function(){ eliminarDeuda({{ d.id }}); })">✕</button>
+                                        <button type="button" class="edit-btn" onclick="cargarDeudaParaEditar({{ d.id }})">✏️</button>
+                                        <button type="button" class="del-btn" data-id="{{ d.id }}" onclick="confirmarEliminarDeuda(this)">✕</button>
                                     </div>
                                 </div>
                                 <div style="display: flex; justify-content: space-between; font-size: 11px; color: #a1a9bd; margin-bottom: 4px;">
@@ -460,9 +560,16 @@
                                 <div class="progress-bar-container" style="height: 9px; margin: 4px 0 6px 0;"><div class="progress-bar-fill" style="width: {{ pct_pagado if pct_pagado <= 100 else 100 }}%;"></div></div>
                                 <div class="deuda-proyeccion-texto" style="font-size: 10.5px; color: var(--accent-lima); margin-bottom: 8px;"></div>
                                 <span class="deuda-cuota-oculta" style="display:none;">{{ d.cuota_mensual if restante > 0 else 0 }}</span>
-                                <div style="display: flex; justify-content: space-between; align-items: center;">
-                                    <span style="font-size: 11px; color: #a1a9bd;">Cuota: <strong>${{ d.cuota_mensual | int }}/mes</strong></span>
-                                    {% if restante <= 0 %}<span style="color: var(--accent-success); font-size: 11px; font-weight: bold;">✅ ¡Pagado!</span>{% else %}<button onclick="abrirModalAbonoDeuda({{ d.id }}, '{{ d.nombre_deuda | replace("'", "") }}', {{ restante }})" style="background: var(--accent-success); color: white; border: none; padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer;">💵 Abonar</button>{% endif %}
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                    <span style="font-size: 11px; color: #a1a9bd;">Cuota: <strong>${{ d.cuota_mensual | int }}</strong></span>
+                                    <div style="display:flex; gap:5px; align-items:center;">
+                                        {% if restante > 0 %}
+                                            <button type="button" class="btn-pagado-deuda {% if d.pagado_mes %}done{% endif %}" onclick="togglePagadoDeuda({{ d.id }}, this)">{% if d.pagado_mes %}✅ Pagado{% else %}⬜ Pagar mes{% endif %}</button>
+                                            <button type="button" data-id="{{ d.id }}" data-nombre="{{ d.nombre_deuda }}" data-restante="{{ restante }}" onclick="abrirModalAbonoDeudaBtn(this)" style="background: var(--accent-success); color: white; border: none; padding: 5px 9px; border-radius: 6px; font-size: 10.5px; font-weight: bold; cursor: pointer;">💵 Abonar</button>
+                                        {% else %}
+                                            <span style="color: var(--accent-success); font-size: 11px; font-weight: bold;">✅ ¡Saldado!</span>
+                                        {% endif %}
+                                    </div>
                                 </div>
                             </div>
                             {% endfor %}
@@ -473,21 +580,39 @@
                 </div>
             </div>
 
-            <!-- ANALÍTICA -->
+            <!-- ==================== PANEL 4: ANALÍTICA ==================== -->
             <div id="analitica" class="section">
+                <div class="card" style="border-color: var(--accent-primary);">
+                    <div class="score-head">
+                        <div>
+                            <h4 style="color: var(--accent-primary); margin: 0;">🩺 Diagnóstico 50/30/20</h4>
+                            <div id="diag-estado-lbl" style="font-size: 11.5px; font-weight: bold; margin-top: 3px;">Evaluando...</div>
+                        </div>
+                        <div class="score-circle" id="diag-score-circle">
+                            <span id="diag-score-num" style="font-size: 16px;">0</span>
+                            <small style="font-size: 8.5px; color: #a1a9bd;">/100</small>
+                        </div>
+                    </div>
+                    <div id="diag-barras"></div>
+                    <div id="diag-consejo" style="font-size: 11px; background: var(--input-bg); border: 1px dashed var(--border-color); border-radius: 8px; padding: 8px; margin-top: 8px; line-height: 1.4;"></div>
+                </div>
+
                 <div class="card" style="border-color: #22c55e;">
                     <h4 style="color: #4ade80; margin-bottom: 6px;">📗 Hoja de Cálculo Integrada (Excel)</h4>
                     <button type="button" class="btn-open-excel" onclick="abrirMiniExcel('cartera')">📗 Abrir Excel en Mini Pestaña</button>
                 </div>
+
                 <div class="card">
                     <h4 style="color: var(--accent-lima); margin-bottom: 8px;">📊 Comparativa de Meses Cerrados</h4>
                     <div id="box-chart-historial" class="chart-bar-container"><canvas id="graficoHistorial"></canvas></div>
                     <div id="msg-sin-historial" style="display: none; font-size: 11.5px; color: #a1a9bd; text-align: center; padding: 14px 6px;">Cierra al menos 1 mes para ver la gráfica comparativa.</div>
                 </div>
+
                 <div class="card" style="text-align: center;">
                     <h4>Distribución de Gastos</h4>
                     <div class="chart-container"><canvas id="graficoGastos"></canvas></div>
                 </div>
+
                 <table><thead><tr><th>Categoría</th><th>% Uso</th><th>Balance</th></tr></thead><tbody id="tabla-analitica"></tbody></table>
 
                 <div class="card" style="margin-top: 12px;">
@@ -501,7 +626,7 @@
                             <div class="historial-item" data-periodo="{{ h.periodo }}" data-ingresos="{{ h.ingresos_totales }}" data-gastado="{{ h.total_gastado }}" data-libre="{{ h.saldo_libre }}" style="background: var(--bg-header); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; font-size: 11px;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                                     <strong>{{ h.periodo }}</strong>
-                                    <button onclick="pedirConfirmacion('¿Eliminar cierre?', function(){ eliminarHistorial({{ h.id }}); })" class="del-btn">✕</button>
+                                    <button type="button" class="del-btn" data-id="{{ h.id }}" onclick="confirmarEliminarHistorial(this)">✕</button>
                                 </div>
                                 <div style="display: flex; justify-content: space-between; color: #a1a9bd;">
                                     <span>Ing: ${{ h.ingresos_totales | int }}</span><span>Gas: ${{ h.total_gastado | int }}</span>
@@ -516,621 +641,60 @@
                 </div>
             </div>
 
-            <!-- PERFIL -->
+            <!-- ==================== PANEL 5: PERFIL, COLORES Y ADMIN DEMONIK ==================== -->
             <div id="perfil" class="section">
+                <!-- PERSONALIZADOR DE COLORES CON MINI BUSCADOR Y COMBINACIÓN -->
+                <div class="card" style="border-color: var(--accent-primary);">
+                    <h4 style="color: var(--accent-primary); margin-bottom: 8px;">🎨 Tema y Combinador de Colores</h4>
+
+                    <label style="font-size: 10.5px; color: #a1a9bd; display: block; margin-bottom: 4px;">🔍 Mini buscador de color principal:</label>
+                    <input type="text" id="buscar-color-1" placeholder="Escribe un color: rojo, azul, verde, dorado, neon..." oninput="renderizarColores1()">
+                    <div id="grid-colores-1" class="color-grid"></div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; background: var(--input-bg); padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: bold; cursor: pointer;">
+                            <input type="checkbox" id="chk-combinar-colores" {% if usuario.tema_combinar %}checked{% endif %} onchange="toggleCombinarColores()" style="width: 17px; height: 17px; accent-color: var(--accent-primary);">
+                            <span>✅ Combinar con otro color</span>
+                        </label>
+                        <input type="color" id="picker-color-1" value="{{ usuario.tema_color_1 or '#8a7cfb' }}" oninput="seleccionarColorCustom1(this.value)" title="Color 1 exacto" style="width: 34px; height: 26px; padding: 0; border: none; background: none; cursor: pointer;">
+                    </div>
+
+                    <div id="bloque-color-2" style="display: {% if usuario.tema_combinar %}block{% else %}none{% endif %}; margin-bottom: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <label style="font-size: 10.5px; color: var(--accent-lima);">🔍 Buscar segundo color para combinar:</label>
+                            <input type="color" id="picker-color-2" value="{{ usuario.tema_color_2 or '#6c5ce7' }}" oninput="seleccionarColorCustom2(this.value)" title="Color 2 exacto" style="width: 34px; height: 24px; padding: 0; border: none; background: none; cursor: pointer;">
+                        </div>
+                        <input type="text" id="buscar-color-2" placeholder="Buscar 2do color: naranja, rosa, cian, dorado..." oninput="renderizarColores2()">
+                        <div id="grid-colores-2" class="color-grid"></div>
+                    </div>
+
+                    <div id="preview-tema-box" class="preview-tema-box">
+                        <div style="font-size: 11px; color: #a1a9bd;">Vista previa de tu tema:</div>
+                        <div id="preview-tema-btn" class="preview-tema-btn">⚡ MONETUM Estilo</div>
+                    </div>
+
+                    <button type="button" id="btn-aceptar-tema" class="add-btn" onclick="aceptarCambioTema()" style="margin-top: 4px;">✅ Aceptar cambio de color</button>
+                </div>
+
+                <!-- CREDENCIALES PROPIAS -->
                 <div class="card">
-                    <h4>Credenciales de Acceso</h4>
-                    <input type="text" id="nuevo-user" placeholder="Nuevo Usuario" style="margin-bottom:10px;">
+                    <h4>🔐 Mi Cuenta ({{ usuario.username }})</h4>
+                    {% if not es_demonik %}
+                    <input type="text" id="nuevo-user" placeholder="Nuevo Nombre de Usuario" style="margin-bottom:10px;">
+                    {% else %}
+                    <input type="hidden" id="nuevo-user" value="">
+                    {% endif %}
                     <div class="input-pass-wrap">
                         <input type="password" id="nuevo-pass" placeholder="Nueva Contraseña" style="padding-right: 36px;">
                         <button type="button" class="toggle-pass-btn" id="btn-eye-perfil" onclick="togglePassPerfil()">👁️</button>
                     </div>
-                    <button onclick="guardarPerfil()" class="add-btn" style="margin-top:0;">Actualizar Datos</button>
+                    <button type="button" onclick="guardarPerfil()" class="add-btn" style="margin-top:0;">Actualizar Mi Contraseña</button>
                 </div>
-                <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
-                    <span>Cambiar Tema</span>
-                    <button class="emoji-btn" onclick="toggleTema()" id="btn-tema" style="font-size: 18px; padding: 8px 12px;">🌙</button>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- MODALES -->
-    <div id="editar-meta-modal" class="modal-overlay">
-        <div class="modal-content" style="max-width: 320px; border-color: var(--accent-primary);">
-            <h4 style="color: var(--accent-primary); margin: 0 0 12px 0;">✏️ Editar Proyecto o Meta</h4>
-            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 10px;">
-                <button type="button" class="emoji-btn" id="edit-meta-icono" onclick="abrirModalMeta()" style="font-size: 20px; padding: 7px 12px;">{{ usuario.meta_global_icono or '🗼' }}</button>
-                <input type="text" id="edit-meta-nombre" placeholder="Nombre" style="flex: 1; font-weight: bold;">
-            </div>
-            <input type="number" id="edit-meta-objetivo" placeholder="Valor Total" style="margin-bottom: 10px;">
-            <input type="number" id="edit-meta-aporte" placeholder="Aporte Mensual" style="margin-bottom: 10px;">
-            <input type="number" id="edit-meta-ahorrado" placeholder="Ya Ahorrado" style="margin-bottom: 15px;">
-            <div style="display: flex; gap: 8px;">
-                <button type="button" onclick="cerrarModalEditarMeta()" style="flex:1; background:var(--bg-header); color:var(--text-color); border:none; padding:10px; border-radius:8px; cursor:pointer;">Cancelar</button>
-                <button type="button" onclick="guardarEdicionMeta()" style="flex:1; background:var(--accent-success); color:white; border:none; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer;">💾 Guardar</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="excel-backdrop" class="excel-backdrop">
-        <div class="excel-window">
-            <div class="excel-titlebar">
-                <div style="font-size:12.5px; font-weight:bold;">📗 MONETUM_Analitica.xlsx</div>
-                <div class="excel-win-controls">
-                    <button type="button" class="excel-ctrl-btn" onclick="minimizarMiniExcel()">−</button>
-                    <button type="button" class="excel-ctrl-btn" onclick="cerrarMiniExcel()">✕</button>
-                </div>
-            </div>
-            <div class="excel-toolbar"><input type="text" id="excel-search" placeholder="🔍 Filtrar..." oninput="renderizarMiniExcel()" style="padding:5px 7px; font-size:11px;"></div>
-            <div class="excel-formula-bar"><span style="color:#4ade80;font-weight:bold;">fx</span> <span id="excel-formula-text">Edita celdas en Cartera</span></div>
-            <div class="excel-grid-wrap"><table class="excel-grid"><thead id="excel-thead"></thead><tbody id="excel-tbody"></tbody></table></div>
-            <div class="excel-sheets-bar">
-                <div class="excel-sheet-tabs">
-                    <button type="button" class="excel-sheet-tab active" data-sheet="cartera" onclick="cambiarHojaExcel('cartera')">Cartera</button>
-                    <button type="button" class="excel-sheet-tab" data-sheet="bitacora" onclick="cambiarHojaExcel('bitacora')">Bitácora</button>
-                    <button type="button" class="excel-sheet-tab" data-sheet="resumen" onclick="cambiarHojaExcel('resumen')">Resumen</button>
-                </div>
-                <button type="button" class="excel-dl-btn" onclick="descargarExcelServidor()">⬇️ Descargar</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="excel-minimized-dock" class="excel-minimized-dock">
-        <div onclick="restaurarMiniExcel()" style="cursor:pointer; font-size:12px; font-weight:bold;">📗 <span id="excel-dock-label">Excel Minimizado</span></div>
-        <div class="excel-win-controls"><button type="button" class="excel-ctrl-btn" onclick="restaurarMiniExcel()">▢</button><button type="button" class="excel-ctrl-btn" onclick="cerrarMiniExcel()">✕</button></div>
-    </div>
-
-    <div id="gasto-rapido-modal" class="modal-overlay">
-        <div class="modal-content" style="max-width: 310px;">
-            <h4 style="color: var(--accent-hormiga); margin: 0 0 10px 0;">⚡ Registrar Gasto Rápido</h4>
-            <select id="gr-categoria" style="margin-bottom: 8px;"></select>
-            <input type="text" id="gr-descripcion" placeholder="¿En qué gastaste?" style="margin-bottom: 8px;">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
-                <input type="number" id="gr-monto" placeholder="Valor">
-                <input type="date" id="gr-fecha">
-            </div>
-            <div style="display: flex; gap: 8px;">
-                <button onclick="el('gasto-rapido-modal').style.display='none'" style="flex:1; background:var(--bg-header); color:var(--text-color); border:none; padding:10px; border-radius:8px; cursor:pointer;">Cancelar</button>
-                <button onclick="guardarGastoRapido()" style="flex:1; background:var(--accent-success); color:white; border:none; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer;">Sumar</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="confirm-modal" class="modal-overlay" style="z-index: 950;">
-        <div class="modal-content" style="max-width: 295px; border-color: var(--accent-danger);">
-            <h4 id="confirm-modal-title" style="color: var(--accent-danger); margin: 0 0 10px 0;">⚠️ Confirmar</h4>
-            <p id="confirm-modal-text" style="font-size: 13px; margin: 0 0 18px 0;"></p>
-            <div style="display: flex; gap: 8px;">
-                <button onclick="cerrarConfirmacion()" style="flex: 1; background: var(--bg-header); color: var(--text-color); border: 1px solid var(--border-color); padding: 9px; border-radius: 8px; cursor: pointer;">Cancelar</button>
-                <button id="btn-confirm-ok" style="flex: 1; background: var(--accent-danger); color: white; border: none; padding: 9px; border-radius: 8px; font-weight: bold; cursor: pointer;">Sí</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="cerrar-mes-modal" class="modal-overlay">
-        <div class="modal-content" style="max-width: 300px;">
-            <h4 style="color: var(--accent-lima); margin: 0 0 10px 0;">🗓️ Cerrar Mes</h4>
-            <input type="month" id="input-cierre-periodo" style="margin-bottom: 10px;">
-            <input type="date" id="input-cierre-fecha" style="margin-bottom: 10px;">
-            <label style="display:flex; align-items:center; gap:8px; font-size:11.5px; color:#a1a9bd; margin-bottom:14px; text-align:left;"><input type="checkbox" id="chk-reiniciar-gastos" checked style="width:16px; height:16px;"><span>Reiniciar gastos actuales en $0</span></label>
-            <div style="display: flex; gap: 8px;">
-                <button onclick="el('cerrar-mes-modal').style.display='none'" style="flex:1; background:var(--bg-header); color:var(--text-color); border:none; padding:10px; border-radius:8px; cursor:pointer;">Cancelar</button>
-                <button onclick="confirmarCierreMes()" style="flex:1; background:var(--accent-success); color:white; border:none; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer;">Cerrar Mes</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="emoji-modal" class="modal-overlay" style="z-index: 95;">
-        <div class="modal-content">
-            <h4 style="color: var(--accent-primary); margin: 0 0 10px 0;">Elige un Icono</h4>
-            <div class="emoji-grid">
-                <span onclick="seleccionarEmoji('🚗')">🚗</span><span onclick="seleccionarEmoji('🏍️')">🏍️</span><span onclick="seleccionarEmoji('✈️')">✈️</span><span onclick="seleccionarEmoji('🗼')">🗼</span><span onclick="seleccionarEmoji('🏠')">🏠</span><span onclick="seleccionarEmoji('💻')">💻</span><span onclick="seleccionarEmoji('📱')">📱</span><span onclick="seleccionarEmoji('🎮')">🎮</span><span onclick="seleccionarEmoji('💰')">💰</span><span onclick="seleccionarEmoji('🏦')">🏦</span><span onclick="seleccionarEmoji('💳')">💳</span><span onclick="seleccionarEmoji('🍔')">🍔</span><span onclick="seleccionarEmoji('☕')">☕</span><span onclick="seleccionarEmoji('🛒')">🛒</span><span onclick="seleccionarEmoji('⚡')">⚡</span>
-            </div>
-            <button onclick="cerrarModal()" style="margin-top:12px; background:var(--border-color); color:var(--text-color); border:none; padding:8px; border-radius:6px; width:100%; cursor:pointer;">Cancelar</button>
-        </div>
-    </div>
-
-    <div id="transaccion-modal" class="modal-overlay">
-        <div class="modal-content" style="max-width: 300px;">
-            <h4 style="margin: 0 0 10px 0;">Mover Dinero de la Alcancía</h4>
-            <input type="number" id="input-transaccion-monto" placeholder="Ej: 50000" style="text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 15px;">
-            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-                <button onclick="procesarTransaccion('retirar')" style="flex: 1; background: var(--accent-danger); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold;">➖ Retirar</button>
-                <button onclick="procesarTransaccion('depositar')" style="flex: 1; background: var(--accent-success); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold;">➕ Depositar</button>
-            </div>
-            <button onclick="cerrarModalTransaccion()" style="width: 100%; background: var(--bg-header); color: var(--text-color); border: none; padding: 10px; border-radius: 8px;">Cancelar</button>
-        </div>
-    </div>
-
-    <div id="ingreso-extra-modal" class="modal-overlay">
-        <div class="modal-content" style="max-width: 300px;">
-            <h4 id="titulo-modal-extra" style="color: var(--accent-success); margin: 0 0 10px 0;">Ingreso Extra</h4>
-            <input type="hidden" id="extra-edit-id" value="">
-            <input type="text" id="input-extra-concepto" placeholder="Concepto" style="margin-bottom: 10px;">
-            <input type="number" id="input-extra-monto" placeholder="Monto" style="margin-bottom: 14px;">
-            <div style="display: flex; gap: 8px;">
-                <button onclick="cerrarModalIngresoExtra()" style="flex: 1; background: var(--bg-header); color: var(--text-color); border: none; padding: 10px; border-radius: 8px;">Cancelar</button>
-                <button onclick="guardarIngresoExtra()" style="flex: 1; background: var(--accent-success); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold;">Guardar</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="mini-reto-modal" class="modal-overlay">
-        <div class="modal-content" style="max-width: 300px;">
-            <h4 id="titulo-modal-reto" style="color: var(--accent-success); margin: 0 0 10px 0;">Mini-Reto</h4>
-            <input type="hidden" id="reto-edit-id" value="">
-            <input type="text" id="input-reto-titulo" placeholder="Título" style="margin-bottom: 10px;">
-            <input type="number" id="input-reto-monto" placeholder="Meta total" style="margin-bottom: 10px;">
-            <input type="number" id="input-reto-ahorrado" placeholder="Ahorrado" style="margin-bottom: 14px; display: none;">
-            <div style="display: flex; gap: 8px;">
-                <button onclick="cerrarModalMiniReto()" style="flex: 1; background: var(--bg-header); color: var(--text-color); border: none; padding: 10px; border-radius: 8px;">Cancelar</button>
-                <button onclick="guardarMiniReto()" style="flex: 1; background: var(--accent-success); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold;">Guardar</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="abono-reto-modal" class="modal-overlay">
-        <div class="modal-content" style="max-width: 300px;">
-            <h4 style="color: var(--accent-primary); margin: 0 0 10px 0;">Abonar al Mini-Reto</h4>
-            <input type="number" id="input-abono-reto" placeholder="Monto" style="text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 15px;">
-            <div style="display: flex; gap: 8px;">
-                <button onclick="cerrarModalAbonoReto()" style="flex: 1; background: var(--bg-header); color: var(--text-color); border: none; padding: 10px; border-radius: 8px;">Cancelar</button>
-                <button onclick="confirmarAbonoReto()" style="flex: 1; background: var(--accent-success); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold;">Abonar</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="abono-deuda-modal" class="modal-overlay">
-        <div class="modal-content" style="max-width: 300px;">
-            <h4 style="color: var(--accent-success); margin: 0 0 6px 0;">💵 Abonar al Crédito</h4>
-            <p id="lbl-abono-deuda-info" style="font-size: 11.5px; color: #a1a9bd; margin: 0 0 12px 0;"></p>
-            <input type="number" id="input-abono-deuda" placeholder="Monto" style="text-align: center; font-size: 16px; font-weight: bold; margin-bottom: 15px;">
-            <div style="display: flex; gap: 8px;">
-                <button onclick="cerrarModalAbonoDeuda()" style="flex: 1; background: var(--bg-header); color: var(--text-color); border: none; padding: 10px; border-radius: 8px;">Cancelar</button>
-                <button onclick="confirmarAbonoDeuda()" style="flex: 1; background: var(--accent-success); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold;">Confirmar</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="custom-alert" class="modal-overlay" style="z-index: 999;">
-        <div class="modal-content" style="max-width: 280px; padding: 25px;">
-            <h3 id="custom-alert-title" style="margin-top: 0; color: var(--accent-primary);">Mensaje</h3>
-            <p id="custom-alert-text" style="font-size: 14px; margin-bottom: 20px;"></p>
-            <button onclick="cerrarCustomAlerta()" style="background: var(--accent-success); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; width: 100%;">ACEPTAR</button>
-        </div>
-    </div>
-
-    <script>
-        var BANCOS_COLOMBIA = [
-            { nombre: "Banco Agrario", tasaMV: 1.45 }, { nombre: "Banco Caja Social", tasaMV: 1.55 },
-            { nombre: "Banco de Occidente", tasaMV: 1.60 }, { nombre: "Bancolombia", tasaMV: 1.65 },
-            { nombre: "BBVA Colombia", tasaMV: 1.68 }, { nombre: "Banco de Bogotá", tasaMV: 1.72 },
-            { nombre: "Davivienda", tasaMV: 1.75 }, { nombre: "Banco Popular", tasaMV: 1.78 },
-            { nombre: "Banco AV Villas", tasaMV: 1.82 }, { nombre: "Lulo Bank", tasaMV: 1.85 },
-            { nombre: "Scotiabank Colpatria", tasaMV: 1.92 }, { nombre: "Nu Colombia (Nubank)", tasaMV: 2.00 },
-            { nombre: "RappiCard", tasaMV: 2.02 }, { nombre: "Banco Falabella", tasaMV: 2.05 },
-            { nombre: "Banco Serfinanza", tasaMV: 2.08 }, { nombre: "Sistecrédito", tasaMV: 2.10 },
-            { nombre: "Addi", tasaMV: 2.15 }, { nombre: "Personalizado / Otro", tasaMV: 0.00 }
-        ];
-
-        var modoModal = 'gasto', botonActual = null, retoIdActual = null, deudaIdAbonoActual = null;
-        var miGraficoDona = null, miGraficoHistorial = null;
-        var excelHojaActiva = 'cartera', excelAbierto = false, accionConfirmar = null;
-        var ahorroAcumuladoLocal = Number({{ usuario.ahorro_acumulado or 0 }});
-        var modoOscuroActual = {{ 'true' if usuario.modo_oscuro else 'false' }};
-
-        function el(id) { return document.getElementById(id); }
-
-        function switchTab(evt, name) {
-            var validas = ['inicio', 'cartera', 'deudas', 'analitica', 'perfil'];
-            if (validas.indexOf(name) === -1) name = 'inicio';
-            try { localStorage.setItem('monetum_active_tab', name); } catch (e) {}
-            var secs = document.querySelectorAll('.section');
-            for (var i = 0; i < secs.length; i++) secs[i].classList.remove('active');
-            var tabs = document.querySelectorAll('.tab');
-            for (var j = 0; j < tabs.length; j++) tabs[j].classList.remove('active');
-            if (el(name)) el(name).classList.add('active');
-            var btn = document.querySelector('.tab[data-tab="' + name + '"]');
-            if (btn) btn.classList.add('active');
-            if (name === 'analitica') actualizarAnalitica();
-            if (name === 'deudas') actualizarProyeccionesDeudasActivas();
-        }
-
-        function mostrarAlerta(m, t) {
-            el('custom-alert-title').innerText = t || "Atención";
-            el('custom-alert-text').innerText = m;
-            el('custom-alert').style.display = 'flex';
-        }
-        function cerrarCustomAlerta() { el('custom-alert').style.display = 'none'; }
-        function pedirConfirmacion(m, cb, t, ok) {
-            accionConfirmar = cb;
-            el('confirm-modal-title').innerText = t || "⚠️ Confirmar";
-            el('confirm-modal-text').innerText = m;
-            el('btn-confirm-ok').innerText = ok || "Sí";
-            el('confirm-modal').style.display = 'flex';
-        }
-        function cerrarConfirmacion() { accionConfirmar = null; el('confirm-modal').style.display = 'none'; }
-        el('btn-confirm-ok').addEventListener('click', function() {
-            var cb = accionConfirmar; cerrarConfirmacion();
-            if (typeof cb === 'function') cb();
-        });
-
-        function formatMoneda(v) {
-            var mon = el("select-moneda").value;
-            return (mon === 'EUR' ? '€' : '$') + Math.round(v || 0).toLocaleString('es-CO') + ' ' + mon;
-        }
-        function formatMonedaCorta(v) {
-            var mon = el("select-moneda").value;
-            return (mon === 'EUR' ? '€' : '$') + Math.round(v || 0).toLocaleString('es-CO');
-        }
-        function calcularFechaMeta(m) {
-            var n = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-            var f = new Date(); f.setMonth(f.getMonth() + m);
-            return n[f.getMonth()] + ' ' + f.getFullYear();
-        }
-        function formatearMesesTexto(m) {
-            if (m >= 12) { var a = Math.floor(m / 12), r = m % 12; return r > 0 ? (a + 'a ' + r + 'm') : (a + ' años'); }
-            return m + ' mes(es)';
-        }
-        function obtenerSumaExtras() {
-            var s = 0;
-            {% if ingresos_extras %}{% for ie in ingresos_extras %}s += Number({{ ie.monto or 0 }});{% endfor %}{% endif %}
-            return s;
-        }
-
-        function obtenerEstadoMinInicio() { try { return JSON.parse(localStorage.getItem('monetum_inicio_collapsed') || '{}'); } catch (e) { return {}; } }
-        function aplicarEstadoTarjetasInicio() {
-            var est = obtenerEstadoMinInicio(), cards = document.querySelectorAll('.inicio-collapsible'), todasMin = true;
-            for (var i = 0; i < cards.length; i++) {
-                var c = cards[i], min = !!est[c.dataset.cardId];
-                c.classList.toggle('collapsed', min);
-                var b = c.querySelector('.min-btn'); if (b) b.innerText = min ? '+' : '−';
-                if (!min && c.style.display !== 'none') todasMin = false;
-            }
-            el('btn-toggle-all-inicio').innerText = todasMin ? '+ Expandir' : '− Minimizar';
-        }
-        function toggleTarjetaInicio(id) { var e = obtenerEstadoMinInicio(); e[id] = !e[id]; try { localStorage.setItem('monetum_inicio_collapsed', JSON.stringify(e)); } catch (err) {} aplicarEstadoTarjetasInicio(); }
-        function toggleTodasTarjetasInicio() {
-            var cards = document.querySelectorAll('.inicio-collapsible'), hayAbiertas = false, e = obtenerEstadoMinInicio();
-            for (var i = 0; i < cards.length; i++) { if (cards[i].style.display !== 'none' && !cards[i].classList.contains('collapsed')) hayAbiertas = true; }
-            for (var j = 0; j < cards.length; j++) { e[cards[j].dataset.cardId] = hayAbiertas; }
-            try { localStorage.setItem('monetum_inicio_collapsed', JSON.stringify(e)); } catch (err) {}
-            aplicarEstadoTarjetasInicio();
-        }
-
-        function marcarPendienteGuardar() { var b = el("btn-save-global"); b.classList.remove("saved"); b.classList.add("unsaved"); b.innerText = "💾 Guardar*"; }
-        function mostrarEstadoGuardadoHeader(st) {
-            var b = el("btn-save-global");
-            if (st === 'loading') { b.disabled = true; b.innerText = "⏳..."; }
-            else if (st === 'saved') { b.disabled = false; b.classList.remove("unsaved"); b.classList.add("saved"); b.innerText = "✅ Guardado"; setTimeout(function() { b.classList.remove("saved"); b.innerText = "💾 Guardar"; }, 2000); }
-            else { b.disabled = false; b.innerText = "⚠️ Error"; }
-        }
-        async function guardarTodoGlobal() {
-            mostrarEstadoGuardadoHeader('loading');
-            try {
-                var r1 = await fetch('/api/actualizar-inicio', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        salario: parseFloat(el("input-salario").value) || 0, meta_icono: el("meta-global-icono").innerText,
-                        meta_nombre: el("meta-nombre").value, meta_objetivo: parseFloat(el("meta-objetivo").value) || 0,
-                        meta_aporte: parseFloat(el("input-aporte-meta").value) || 0, ahorro_acumulado: ahorroAcumuladoLocal || 0,
-                        moneda: el("select-moneda").value, modo_oscuro: modoOscuroActual, fecha_limite_mes: el("input-fecha-limite-mes").value
-                    })
-                });
-                var filas = document.querySelectorAll("#tabla-body tr");
-                for (var i = 0; i < filas.length; i++) {
-                    var tr = filas[i], cat = tr.querySelector(".input-cat").value.trim();
-                    if (!cat) continue;
-                    await fetch('/api/actualizar-presupuesto', {
-                        method: 'POST', headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ categoria: cat, limite: parseFloat(tr.querySelector(".limite").value) || 0, gasto_actual: parseFloat(tr.querySelector(".gasto").value) || 0, dia_pago: tr.querySelector(".dia-pago-input").value, tipo_gasto: tr.querySelector(".select-tipo").value, meta: tr.querySelector(".emoji-btn").innerText })
-                    });
-                }
-                mostrarEstadoGuardadoHeader(r1.ok ? 'saved' : 'error');
-            } catch (e) { mostrarEstadoGuardadoHeader('error'); }
-        }
-        function confirmarCerrarSesion() { pedirConfirmacion("Se guardarán tus cambios y se cerrará tu sesión. ¿Salir?", function() { guardarYCerrarSesion(); }, "🚪 Cerrar Sesión", "💾 Guardar y Salir"); }
-        async function guardarYCerrarSesion() {
-            try { await guardarTodoGlobal(); } catch (e) {}
-            try { localStorage.removeItem('monetum_active_tab'); } catch (e) {}
-            window.location.href = "/logout";
-        }
-
-        function abrirModalEditarMeta() {
-            el("edit-meta-icono").innerText = el("meta-global-icono").innerText;
-            el("edit-meta-nombre").value = el("meta-nombre").value;
-            el("edit-meta-objetivo").value = Math.round(parseFloat(el("meta-objetivo").value) || 0);
-            el("edit-meta-aporte").value = Math.round(parseFloat(el("input-aporte-meta").value) || 0);
-            el("edit-meta-ahorrado").value = Math.round(ahorroAcumuladoLocal || 0);
-            el("editar-meta-modal").style.display = "flex";
-        }
-        function cerrarModalEditarMeta() { el("editar-meta-modal").style.display = "none"; }
-        async function guardarEdicionMeta() {
-            var ic = el("edit-meta-icono").innerText.trim() || "🗼", nom = el("edit-meta-nombre").value.trim() || "Mi Proyecto";
-            var obj = parseFloat(el("edit-meta-objetivo").value) || 0, ap = parseFloat(el("edit-meta-aporte").value) || 0, aho = Math.max(0, parseFloat(el("edit-meta-ahorrado").value) || 0);
-            if (obj <= 0) return;
-            el("meta-global-icono").innerText = ic; el("meta-nombre").value = nom; el("meta-objetivo").value = obj; el("input-aporte-meta").value = ap; ahorroAcumuladoLocal = aho;
-            var res = await fetch('/api/actualizar-inicio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ meta_icono: ic, meta_nombre: nom, meta_objetivo: obj, meta_aporte: ap, ahorro_acumulado: aho }) });
-            if (res.ok) { recalcular(); cerrarModalEditarMeta(); mostrarEstadoGuardadoHeader('saved'); }
-        }
-
-        function abrirModalGastoRapido() {
-            var cats = [], inps = document.querySelectorAll("#tabla-body tr .input-cat");
-            for (var i = 0; i < inps.length; i++) { var v = inps[i].value.trim(); if (v && cats.indexOf(v) === -1) cats.push(v); }
-            if (!cats.length) cats.push("Otros");
-            el("gr-categoria").innerHTML = cats.map(function(c) { return '<option value="' + c + '">' + c + '</option>'; }).join('');
-            el("gr-descripcion").value = ""; el("gr-monto").value = ""; el("gr-fecha").value = new Date().toISOString().slice(0, 10);
-            el("gasto-rapido-modal").style.display = "flex";
-        }
-        async function guardarGastoRapido() {
-            var d = el("gr-descripcion").value.trim(), m = parseFloat(el("gr-monto").value);
-            if (!d || isNaN(m) || m <= 0) return;
-            var res = await fetch('/api/registrar-gasto-rapido', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ categoria: el("gr-categoria").value, descripcion: d, monto: m, fecha: el("gr-fecha").value }) });
-            if (res.ok) location.reload();
-        }
-        async function eliminarGastoRapido(id) { await fetch('/api/eliminar-gasto-rapido', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) }); location.reload(); }
-
-        async function guardarFechaLimiteMes() { await fetch('/api/actualizar-inicio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fecha_limite_mes: el("input-fecha-limite-mes").value }) }); actualizarAlertasVencimiento(); mostrarEstadoGuardadoHeader('saved'); }
-        function actualizarAlertasVencimiento() {
-            var hoy = new Date(); hoy.setHours(0,0,0,0); var diaHoy = hoy.getDate(), flStr = el("input-fecha-limite-mes").value, lblD = el("lbl-dias-cierre");
-            if (flStr) { var diff = Math.ceil((new Date(flStr + "T00:00:00") - hoy) / 86400000); lblD.innerText = diff > 0 ? (diff + 'd') : (diff === 0 ? "Hoy" : ('-' + Math.abs(diff) + 'd')); } else { lblD.innerText = ""; }
-            var avisos = [], filas = document.querySelectorAll("#tabla-body tr");
-            for (var i = 0; i < filas.length; i++) {
-                var dia = parseInt(filas[i].querySelector(".dia-pago-input").value), cat = filas[i].querySelector(".input-cat").value.trim();
-                if (dia >= 1 && dia <= 31 && dia - diaHoy >= 0 && dia - diaHoy <= 3) avisos.push("⏰ Vence " + cat + " (Día " + dia + ")");
-            }
-            el("alerta-vencimientos").style.display = avisos.length ? "block" : "none";
-            if (avisos.length) el("alerta-vencimientos").innerHTML = avisos.join("<br>");
-        }
-        function abrirModalCerrarMes() { var h = new Date(); el("input-cierre-periodo").value = h.toISOString().slice(0, 7); el("input-cierre-fecha").value = h.toISOString().slice(0, 10); el("cerrar-mes-modal").style.display = "flex"; }
-        async function confirmarCierreMes() { var r = await fetch('/api/cerrar-mes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ periodo: el("input-cierre-periodo").value, fecha_cierre: el("input-cierre-fecha").value, reiniciar_gastos: el("chk-reiniciar-gastos").checked }) }); if (r.ok) location.reload(); }
-        async function eliminarHistorial(id) { await fetch('/api/eliminar-historial', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) }); location.reload(); }
-
-        function abrirMiniExcel(h) { excelHojaActiva = h || 'cartera'; excelAbierto = true; el('excel-minimized-dock').style.display = 'none'; el('excel-backdrop').style.display = 'flex'; actualizarTabsExcel(); renderizarMiniExcel(); }
-        function minimizarMiniExcel() { el('excel-backdrop').style.display = 'none'; el('excel-minimized-dock').style.display = 'flex'; }
-        function restaurarMiniExcel() { el('excel-minimized-dock').style.display = 'none'; el('excel-backdrop').style.display = 'flex'; renderizarMiniExcel(); }
-        function cerrarMiniExcel() { excelAbierto = false; el('excel-backdrop').style.display = 'none'; el('excel-minimized-dock').style.display = 'none'; }
-        function cambiarHojaExcel(h) { excelHojaActiva = h; actualizarTabsExcel(); renderizarMiniExcel(); }
-        function actualizarTabsExcel() { var bs = document.querySelectorAll('.excel-sheet-tab'); for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('active', bs[i].dataset.sheet === excelHojaActiva); }
-        async function editarCeldaExcel(idx, campo, val) {
-            var tr = document.querySelectorAll("#tabla-body tr")[idx]; if (!tr) return;
-            if (campo === 'limite') tr.querySelector(".limite").value = parseFloat(val) || 0;
-            if (campo === 'gasto') tr.querySelector(".gasto").value = parseFloat(val) || 0;
-            await fetch('/api/actualizar-presupuesto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ categoria: tr.querySelector(".input-cat").value, limite: parseFloat(tr.querySelector(".limite").value) || 0, gasto_actual: parseFloat(tr.querySelector(".gasto").value) || 0, dia_pago: tr.querySelector(".dia-pago-input").value, tipo_gasto: tr.querySelector(".select-tipo").value, meta: tr.querySelector(".emoji-btn").innerText }) });
-            recalcular(); actualizarAnalitica(); renderizarMiniExcel();
-        }
-        function renderizarMiniExcel() {
-            var thead = el('excel-thead'), tbody = el('excel-tbody'), txt = (el('excel-search').value || '').trim().toLowerCase();
-            if (excelHojaActiva === 'cartera') {
-                thead.innerHTML = '<tr><th class="excel-col-num">#</th><th>Categoría</th><th>Lím. ✎</th><th>Gasto ✎</th><th>% Uso</th></tr>';
-                var html = '', sL = 0, sG = 0, n = 0, filas = document.querySelectorAll("#tabla-body tr");
-                for (var i = 0; i < filas.length; i++) {
-                    var tr = filas[i], cat = tr.querySelector(".input-cat").value;
-                    if (txt && cat.toLowerCase().indexOf(txt) === -1) continue;
-                    var lim = parseFloat(tr.querySelector(".limite").value) || 0, gas = parseFloat(tr.querySelector(".gasto").value) || 0, pct = lim > 0 ? (gas/lim*100) : 0;
-                    sL += lim; sG += gas; n++;
-                    html += '<tr><td class="excel-col-num">' + n + '</td><td style="text-align:left;font-weight:bold;">' + cat + '</td><td><input type="number" class="excel-cell-input" value="' + lim + '" onchange="editarCeldaExcel(' + i + ',\'limite\',this.value)"></td><td><input type="number" class="excel-cell-input" value="' + gas + '" onchange="editarCeldaExcel(' + i + ',\'gasto\',this.value)"></td><td class="' + (pct>=90?'sem-rojo':(pct>=70?'sem-amarillo':'sem-verde')) + '">' + pct.toFixed(0) + '%</td></tr>';
-                }
-                el('excel-formula-text').innerText = '=SUMA(Gasto) → ' + formatMonedaCorta(sG);
-                tbody.innerHTML = html + '<tr class="excel-total-row"><td class="excel-col-num">Σ</td><td style="text-align:left;">TOTAL</td><td>' + formatMonedaCorta(sL) + '</td><td>' + formatMonedaCorta(sG) + '</td><td>—</td></tr>';
-            } else if (excelHojaActiva === 'bitacora') {
-                thead.innerHTML = '<tr><th class="excel-col-num">#</th><th>Fecha</th><th>Cat.</th><th>Detalle</th><th>Monto</th></tr>';
-                var htmlB = '', items = document.querySelectorAll(".bitacora-item");
-                for (var j = 0; j < items.length; j++) htmlB += '<tr><td class="excel-col-num">' + (j+1) + '</td><td>' + items[j].dataset.fecha + '</td><td>' + items[j].dataset.categoria + '</td><td>' + items[j].dataset.descripcion + '</td><td class="sem-rojo">-' + formatMonedaCorta(items[j].dataset.monto) + '</td></tr>';
-                tbody.innerHTML = htmlB || '<tr><td colspan="5">Sin registros</td></tr>';
-            } else {
-                thead.innerHTML = '<tr><th class="excel-col-num">#</th><th>Concepto</th><th>Monto</th></tr>';
-                tbody.innerHTML = '<tr><td class="excel-col-num">1</td><td>Cartera</td><td>' + el("lbl-total-cartera").innerText + '</td></tr><tr><td class="excel-col-num">2</td><td>Saldo Libre</td><td class="sem-verde">' + el("lbl-libre").innerText + '</td></tr>';
-            }
-        }
-        async function descargarExcelServidor() { await guardarTodoGlobal(); window.location.href = '/api/exportar-excel'; }
-
-        function inicializarSelectBancos() {
-            var s = el("deuda-banco");
-            s.innerHTML = BANCOS_COLOMBIA.map(function(b) { return '<option value="' + b.nombre + '" data-tasa="' + b.tasaMV + '">' + b.nombre + ' (' + b.tasaMV.toFixed(2) + '% M.V.)</option>'; }).join('');
-            s.value = "Bancolombia"; seleccionarBanco();
-        }
-        function seleccionarBanco() { var s = el("deuda-banco"); el("deuda-interes").value = parseFloat(s.options[s.selectedIndex].getAttribute("data-tasa")) || 0; simularCreditoEnVivo(); }
-        function seleccionarBancoDesdeTabla(n, t) { el("deuda-banco").value = n; el("deuda-interes").value = t; simularCreditoEnVivo(); }
-        function cargarDeudaParaEditar(id) {
-            var c = document.querySelector('.deuda-card[data-id="' + id + '"]'); if (!c) return;
-            el("deuda-edit-id").value = id; el("deuda-nombre").value = c.dataset.nombre; el("deuda-banco").value = c.dataset.banco;
-            el("deuda-monto").value = Math.round(parseFloat(c.dataset.monto) || 0); el("deuda-abonado").value = Math.round(parseFloat(c.dataset.abonado) || 0);
-            el("deuda-interes").value = c.dataset.interes; el("deuda-cuota").value = Math.round(parseFloat(c.dataset.cuota) || 0); el("deuda-dia-pago").value = c.dataset.dia || '';
-            el("titulo-form-deuda").innerText = "✏️ Editando Crédito"; el("btn-guardar-deuda").innerText = "💾 Actualizar Crédito"; el("btn-cancelar-edit-deuda").style.display = "inline-block";
-            simularCreditoEnVivo();
-        }
-        function cancelarEdicionDeuda() {
-            el("deuda-edit-id").value = ""; el("deuda-nombre").value = ""; el("deuda-monto").value = ""; el("deuda-abonado").value = "0"; el("deuda-cuota").value = ""; el("deuda-dia-pago").value = "";
-            el("titulo-form-deuda").innerText = "🏦 Simulador y Registro de Crédito"; el("btn-guardar-deuda").innerText = "💾 Guardar Crédito / Deuda"; el("btn-cancelar-edit-deuda").style.display = "none";
-            simularCreditoEnVivo();
-        }
-        function simularAmortizacion(saldo, tasaPct, cuota) {
-            if (saldo <= 0) return { completado: true, meses: 0, interesTotal: 0, totalPagar: 0, cubreInteres: true };
-            var i = Math.max(0, parseFloat(tasaPct) || 0) / 100;
-            if (!cuota || cuota <= 0) return { completado: false, sinCuota: true, cubreInteres: false, interesTotal: 0, totalPagar: saldo };
-            if (i > 0 && cuota <= saldo * i) return { completado: false, cubreInteres: false, meses: Infinity, interesTotal: Infinity, totalPagar: Infinity, interesMinimo: saldo * i };
-            var s = saldo, m = 0, it = 0, tp = 0;
-            while (s > 0.5 && m < 600) { var im = s * i, pm = Math.min(cuota, s + im); s -= (pm - im); it += im; tp += pm; m++; }
-            return { completado: false, meses: m, interesTotal: it, totalPagar: tp, cubreInteres: true };
-        }
-        function calcularCuotaFija(s, t, m) { var i = Math.max(0, t) / 100; return i === 0 ? s / m : s * (i * Math.pow(1 + i, m)) / (Math.pow(1 + i, m) - 1); }
-        function simularMetaComoCredito() {
-            var val = parseFloat(el("meta-objetivo").value) || 0; if (val <= 0) return;
-            var ini = Math.min(val, Math.max(0, ahorroAcumuladoLocal)), ap = parseFloat(el("input-aporte-meta").value) || 0;
-            el("deuda-nombre").value = el("meta-nombre").value; el("deuda-monto").value = Math.round(val); el("deuda-abonado").value = Math.round(ini);
-            el("deuda-cuota").value = ap > 0 ? Math.round(ap) : Math.ceil(calcularCuotaFija(Math.max(0, val - ini), parseFloat(el("deuda-interes").value) || 1.65, 12));
-            switchTab(null, 'deudas'); simularCreditoEnVivo();
-        }
-        function simularCreditoEnVivo() {
-            var monto = parseFloat(el("deuda-monto").value) || 0, ab = parseFloat(el("deuda-abonado").value) || 0, tasaMV = parseFloat(el("deuda-interes").value) || 0, cuota = parseFloat(el("deuda-cuota").value) || 0, banco = el("deuda-banco").value;
-            el("lbl-tasa-ea").innerText = ((Math.pow(1 + tasaMV / 100, 12) - 1) * 100).toFixed(1) + '% E.A.';
-            var pend = Math.max(0, monto - ab), box = el("resultado-credito-vivo");
-            if (monto <= 0) { box.style.display = "none"; actualizarComparadorBancos(0, 0, banco); return; }
-            box.style.display = "block";
-            var sim = simularAmortizacion(pend, tasaMV, cuota);
-            if (sim.completado) box.innerHTML = '<div style="text-align:center;color:var(--accent-success);">✅ Cubierto al 100%.</div>';
-            else if (sim.sinCuota) box.innerHTML = '<div style="text-align:center;font-size:11px;color:#a1a9bd;">Ref. 12m: <strong>' + formatMonedaCorta(calcularCuotaFija(pend, tasaMV, 12)) + '/mes</strong></div>';
-            else if (!sim.cubreInteres) box.innerHTML = '<div style="color:var(--accent-danger);text-align:center;">⚠️ Cuota muy baja.</div>';
-            else box.innerHTML = '<div class="credito-grid"><div class="credito-stat"><small>Tiempo</small><strong style="color:var(--accent-lima);">' + formatearMesesTexto(sim.meses) + '</strong></div><div class="credito-stat"><small>Intereses</small><strong style="color:var(--accent-danger);">+' + formatMonedaCorta(sim.interesTotal) + '</strong></div></div>';
-            actualizarComparadorBancos(pend, cuota, banco);
-        }
-        function actualizarComparadorBancos(pend, cuota, bancoSel) {
-            var tb = el("tabla-comparador-bancos");
-            if (pend <= 0) { tb.innerHTML = '<tr><td colspan="5" style="color:#a1a9bd;padding:10px;">Escribe el valor arriba para comparar.</td></tr>'; return; }
-            var res = BANCOS_COLOMBIA.filter(function(b) { return b.tasaMV > 0; }).map(function(b) { return { nombre: b.nombre, tasaMV: b.tasaMV, sim: simularAmortizacion(pend, b.tasaMV, cuota > 0 ? cuota : calcularCuotaFija(pend, b.tasaMV, 12)) }; }).sort(function(a, b) { return a.sim.interesTotal - b.sim.interesTotal; });
-            tb.innerHTML = res.map(function(r) { return '<tr class="fila-banco-click ' + (r.nombre === bancoSel ? 'fila-actual' : '') + '" onclick="seleccionarBancoDesdeTabla(\'' + r.nombre + '\',' + r.tasaMV + ')"><td style="text-align:left;font-weight:bold;">' + r.nombre + '</td><td>' + r.tasaMV.toFixed(2) + '%</td><td>' + (r.sim.cubreInteres ? formatearMesesTexto(r.sim.meses) : 'Baja') + '</td><td style="color:var(--accent-danger);">' + (r.sim.cubreInteres ? '+' + formatMonedaCorta(r.sim.interesTotal) : '—') + '</td><td>' + (r.sim.cubreInteres ? formatMonedaCorta(r.sim.totalPagar) : '—') + '</td></tr>'; }).join('');
-        }
-        function toggleDesgloseBancos() { var c = el("contenedor-tabla-bancos"), b = el("btn-toggle-bancos"); c.style.display = c.style.display === "none" ? "block" : "none"; b.innerText = c.style.display === "none" ? "Mostrar ▾" : "Ocultar ▴"; }
-        function actualizarProyeccionesDeudasActivas() {
-            var cards = document.querySelectorAll(".deuda-card");
-            for (var i = 0; i < cards.length; i++) {
-                var c = cards[i], rest = Math.max(0, (parseFloat(c.dataset.monto) || 0) - (parseFloat(c.dataset.abonado) || 0));
-                var sim = simularAmortizacion(rest, parseFloat(c.dataset.interes) || 0, parseFloat(c.dataset.cuota) || 0);
-                var lbl = c.querySelector(".deuda-proyeccion-texto");
-                if (rest <= 0) lbl.innerHTML = '<span style="color:var(--accent-success);">🎉 Saldada.</span>';
-                else if (!sim.cubreInteres) lbl.innerHTML = '<span style="color:var(--accent-danger);">⚠️ Cuota baja.</span>';
-                else lbl.innerHTML = '⏱️ Faltan <strong>' + formatearMesesTexto(sim.meses) + '</strong> · Interés: +' + formatMonedaCorta(sim.interesTotal);
-            }
-        }
-        async function guardarDeuda() {
-            var p = { id: el("deuda-edit-id").value || null, nombre: el("deuda-nombre").value.trim(), banco: el("deuda-banco").value, monto: parseFloat(el("deuda-monto").value) || 0, abonado: parseFloat(el("deuda-abonado").value) || 0, interes: parseFloat(el("deuda-interes").value) || 0, cuota: parseFloat(el("deuda-cuota").value) || 0, dia_pago: el("deuda-dia-pago").value };
-            if (!p.nombre || p.monto <= 0) return;
-            await fetch('/api/actualizar-deuda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) }); location.reload();
-        }
-        function abrirModalAbonoDeuda(id, nom, rest) { deudaIdAbonoActual = id; el("lbl-abono-deuda-info").innerText = nom + ' · Falta: ' + formatMonedaCorta(rest); el("input-abono-deuda").value = ""; el("abono-deuda-modal").style.display = "flex"; }
-        function cerrarModalAbonoDeuda() { el("abono-deuda-modal").style.display = "none"; }
-        async function confirmarAbonoDeuda() { var m = parseFloat(el("input-abono-deuda").value); if (isNaN(m) || m <= 0) return; await fetch('/api/abonar-deuda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: deudaIdAbonoActual, monto: m }) }); location.reload(); }
-        async function eliminarDeuda(id) { await fetch('/api/eliminar-deuda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) }); location.reload(); }
-
-        function abrirModalTransaccion() { el('input-transaccion-monto').value = ''; el('transaccion-modal').style.display = 'flex'; }
-        function cerrarModalTransaccion() { el('transaccion-modal').style.display = 'none'; }
-        async function procesarTransaccion(t) {
-            var m = parseFloat(el('input-transaccion-monto').value); if (isNaN(m) || m <= 0) return;
-            if (t === 'retirar') { if (m > ahorroAcumuladoLocal) return; m = -m; }
-            var r = await fetch('/api/depositar-meta', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ monto: m }) });
-            var d = await r.json(); if (d.status === 'ok') { ahorroAcumuladoLocal = d.nuevo_acumulado; recalcular(); cerrarModalTransaccion(); }
-        }
-        function abrirModalIngresoExtra() { el('extra-edit-id').value = ''; el('input-extra-concepto').value = ''; el('input-extra-monto').value = ''; el('ingreso-extra-modal').style.display = 'flex'; }
-        function abrirModalEditarExtra(id, c, m) { el('extra-edit-id').value = id; el('input-extra-concepto').value = c; el('input-extra-monto').value = Math.round(m); el('ingreso-extra-modal').style.display = 'flex'; }
-        function cerrarModalIngresoExtra() { el('ingreso-extra-modal').style.display = 'none'; }
-        async function guardarIngresoExtra() { var id = el('extra-edit-id').value, c = el('input-extra-concepto').value.trim(), m = parseFloat(el('input-extra-monto').value); if (!c || isNaN(m) || m <= 0) return; await fetch(id ? '/api/editar-ingreso-extra' : '/api/agregar-ingreso-extra', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, concepto: c, monto: m }) }); location.reload(); }
-        async function eliminarIngresoExtra(id) { await fetch('/api/eliminar-ingreso-extra', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) }); location.reload(); }
-
-        function abrirModalMiniReto() { el('reto-edit-id').value = ''; el('input-reto-titulo').value = ''; el('input-reto-monto').value = ''; el('input-reto-ahorrado').style.display = 'none'; el('mini-reto-modal').style.display = 'flex'; }
-        function abrirModalEditarReto(id, t, m, a) { el('reto-edit-id').value = id; el('input-reto-titulo').value = t; el('input-reto-monto').value = Math.round(m); el('input-reto-ahorrado').value = Math.round(a); el('input-reto-ahorrado').style.display = 'block'; el('mini-reto-modal').style.display = 'flex'; }
-        function cerrarModalMiniReto() { el('mini-reto-modal').style.display = 'none'; }
-        async function guardarMiniReto() { var id = el('reto-edit-id').value, t = el('input-reto-titulo').value.trim(), m = parseFloat(el('input-reto-monto').value), a = parseFloat(el('input-reto-ahorrado').value) || 0; if (!t || isNaN(m) || m <= 0) return; await fetch(id ? '/api/editar-mini-reto' : '/api/crear-mini-reto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, titulo: t, meta_monto: m, ahorrado_monto: a }) }); location.reload(); }
-        function abrirModalAbonoReto(id) { retoIdActual = id; el('input-abono-reto').value = ''; el('abono-reto-modal').style.display = 'flex'; }
-        function cerrarModalAbonoReto() { el('abono-reto-modal').style.display = 'none'; }
-        async function confirmarAbonoReto() { var m = parseFloat(el('input-abono-reto').value); if (isNaN(m) || m <= 0) return; await fetch('/api/abonar-mini-reto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: retoIdActual, monto: m }) }); location.reload(); }
-        async function eliminarMiniReto(id) { await fetch('/api/eliminar-mini-reto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id }) }); location.reload(); }
-
-        function agregarFila() {
-            var tr = document.createElement("tr");
-            tr.innerHTML = '<td><input type="text" class="input-cat" value="Nuevo" oninput="recalcular(); marcarFilaModificada(this)"></td><td><input type="number" class="limite" value="0" oninput="recalcular(); marcarFilaModificada(this)"></td><td><input type="number" class="gasto" value="0" oninput="recalcular(); marcarFilaModificada(this)"></td><td><input type="number" class="dia-pago-input" min="1" max="31" placeholder="—" oninput="recalcular(); marcarFilaModificada(this)"></td><td><select class="select-tipo" onchange="recalcular(); marcarFilaModificada(this)" style="font-size:9.5px; padding:3px; width:62px;"><option value="Fijo" selected>🏠 Fijo</option><option value="Hormiga">🐜 Horm.</option><option value="Ocasional">🚀 Ocas.</option></select></td><td style="white-space: nowrap;"><button class="save-row-btn" onclick="guardarFilaUnica(this)">💾</button><button class="emoji-btn" onclick="abrirModalGasto(this)">🔘</button><button class="del-btn" onclick="confirmarEliminarFila(this)">✕</button></td>';
-            el("tabla-body").appendChild(tr); recalcular(); marcarFilaModificada(tr.querySelector(".input-cat"));
-        }
-        function confirmarEliminarFila(btn) {
-            var tr = btn.closest("tr"), cat = tr.querySelector(".input-cat").value.trim() || "esta categoría";
-            pedirConfirmacion('¿Eliminar "' + cat + '"?', async function() { tr.remove(); recalcular(); await fetch('/api/eliminar-presupuesto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ categoria: cat }) }); });
-        }
-        function marcarFilaModificada(elem) { var tr = elem.closest("tr"); if (tr) { var b = tr.querySelector(".save-row-btn"); if (b) b.style.color = "var(--accent-warning)"; } marcarPendienteGuardar(); }
-        async function guardarFilaUnica(btn) {
-            var tr = btn.closest("tr"), cat = tr.querySelector(".input-cat").value.trim(); if (!cat) return;
-            btn.innerText = "⏳";
-            var res = await fetch('/api/actualizar-presupuesto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ categoria: cat, limite: parseFloat(tr.querySelector(".limite").value) || 0, gasto_actual: parseFloat(tr.querySelector(".gasto").value) || 0, dia_pago: tr.querySelector(".dia-pago-input").value, tipo_gasto: tr.querySelector(".select-tipo").value, meta: tr.querySelector(".emoji-btn").innerText }) });
-            btn.innerText = res.ok ? "✅" : "⚠️"; setTimeout(function() { btn.innerText = "💾"; btn.style.color = "var(--accent-success)"; }, 1500);
-        }
-
-        function inicializarBotonTema() { el("btn-tema").innerText = modoOscuroActual ? "🌙" : "🔥"; }
-        function toggleTema() { modoOscuroActual = !modoOscuroActual; document.body.classList.toggle("light-theme", !modoOscuroActual); el("btn-tema").innerText = modoOscuroActual ? "🌙" : "🔥"; fetch('/api/actualizar-inicio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modo_oscuro: modoOscuroActual }) }); }
-        function cambiarMoneda() { fetch('/api/actualizar-inicio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ moneda: el("select-moneda").value }) }); recalcular(); }
-        function abrirModalGasto(b) { modoModal = 'gasto'; botonActual = b; el('emoji-modal').style.display = 'flex'; }
-        function abrirModalMeta() { modoModal = 'meta'; el('emoji-modal').style.display = 'flex'; }
-        function cerrarModal() { el('emoji-modal').style.display = 'none'; }
-        function seleccionarEmoji(ic) { if (modoModal === 'meta') { el('edit-meta-icono').innerText = ic; el('meta-global-icono').innerText = ic; } else if (botonActual) { botonActual.innerText = ic; recalcular(); } cerrarModal(); }
-
-        function recalcular() {
-            var totC = 0, nom = [], gas = [], rank = [], alerta = false, totD = 0, totH = 0;
-            var obj = parseFloat(el("meta-objetivo").value) || 1, ap = parseFloat(el("input-aporte-meta").value) || 0;
-            el('lbl-meta-nombre').innerText = el("meta-nombre").value || "Mi Proyecto";
-            el('lbl-meta-objetivo').innerText = formatMoneda(obj);
-            el('lbl-meta-aporte').innerText = formatMoneda(ap);
-            el('lbl-ahorro-acumulado').innerText = formatMoneda(ahorroAcumuladoLocal);
-
-            var salTot = (parseFloat(el("input-salario").value) || 0) + obtenerSumaExtras();
-            var filas = document.querySelectorAll("#tabla-body tr");
-            for (var i = 0; i < filas.length; i++) {
-                var tr = filas[i], c = tr.querySelector(".input-cat").value, l = parseFloat(tr.querySelector(".limite").value) || 0, g = parseFloat(tr.querySelector(".gasto").value) || 0, t = tr.querySelector(".select-tipo").value, m = tr.querySelector(".emoji-btn").innerText;
-                if (l > 0 && g / l >= 0.9) alerta = true;
-                totC += Math.max(l, g); if (t === 'Hormiga') totH += g;
-                nom.push(c); gas.push(g); rank.push({ c: c, g: g, m: m });
-            }
-            el("alerta-banner").style.display = alerta ? "block" : "none";
-            var ds = document.querySelectorAll(".deuda-cuota-oculta");
-            for (var j = 0; j < ds.length; j++) totD += parseFloat(ds[j].innerText) || 0;
-
-            var cap = salTot - totC - totD, libre = cap - ap, falt = Math.max(0, obj - ahorroAcumuladoLocal), pct = Math.min(100, (ahorroAcumuladoLocal / obj) * 100);
-            el("meta-progress-fill").style.width = pct + "%"; el("meta-progress-text").innerText = pct.toFixed(1) + "%";
-            el("lbl-tiempo-meta").innerText = falt === 0 && obj > 1 ? "¡Meta completada! 🎉" : (ap > 0 ? ('Logro estimado en: ' + Math.ceil(falt / ap) + ' mes(es) 🎯') : "Toca ✏️ Editar");
-            el("lbl-faltante-tabla").innerText = 'Falta: ' + formatMonedaCorta(falt);
-            var esc = ap > 0 ? [{ n: "Actual", m: ap, d: true }, { n: "+25%", m: ap * 1.25 }, { n: "+50%", m: ap * 1.5 }] : [];
-            el("tabla-proyeccion-meta").innerHTML = esc.length ? esc.map(function(e) { var ms = Math.ceil(falt / e.m); return '<tr class="' + (e.d ? 'fila-actual' : '') + '"><td>' + e.n + '</td><td style="color:var(--accent-success);">' + formatMonedaCorta(e.m) + '</td><td style="color:var(--accent-lima);">' + formatearMesesTexto(ms) + '</td><td>' + calcularFechaMeta(ms) + '</td></tr>'; }).join('') : '<tr><td colspan="4" style="color:#a1a9bd;">Edita tu Meta para fijar aporte.</td></tr>';
-
-            el("lbl-feedback-meta").innerHTML = '<span style="color:' + (libre >= 0 ? 'var(--accent-success)' : 'var(--accent-danger)') + ';">' + (libre >= 0 ? ('Sobran ' + formatMoneda(libre) + ' libres/mes.') : ('⚠️ Faltan ' + formatMoneda(Math.abs(libre)) + '/mes.')) + '</span>';
-            el("lbl-total-cartera").innerText = formatMoneda(totC); el("lbl-total-deudas").innerText = formatMoneda(totD);
-            el("lbl-libre").innerText = formatMoneda(libre); el("lbl-libre").style.color = libre >= 0 ? "var(--accent-success)" : "var(--accent-danger)";
-            el("lbl-libre-badge").innerText = formatMonedaCorta(libre); el("lbl-libre-badge").style.color = libre >= 0 ? "var(--accent-success)" : "var(--accent-danger)";
-
-            var ord = rank.filter(function(x) { return x.g > 0; }).sort(function(a, b) { return b.g - a.g; });
-            el("card-desglose-gastos").style.display = ord.length ? "block" : "none";
-            el("resumen-hormiga").style.display = totH > 0 ? "block" : "none";
-            if (totH > 0) el("resumen-hormiga").innerHTML = '🐜 Gastos hormiga: <strong>' + formatMoneda(totH) + '</strong>.';
-            el("top-ahorro-lista").innerHTML = ord.slice(0, 5).map(function(x) { return '<div class="top-item"><span>' + x.m + ' <strong>' + x.c + '</strong></span><span style="color:var(--accent-danger);font-weight:bold;">-' + formatMoneda(x.g) + '</span></div>'; }).join('');
-            window.datosGrafico = { nombres: nom, gastos: gas };
-            actualizarAlertasVencimiento();
-        }
-        function actualizarAnalitica() {
-            var tb = el("tabla-analitica"); tb.innerHTML = "";
-            var filas = document.querySelectorAll("#tabla-body tr");
-            for (var i = 0; i < filas.length; i++) {
-                var tr = filas[i], c = tr.querySelector(".input-cat").value, l = parseFloat(tr.querySelector(".limite").value) || 0, g = parseFloat(tr.querySelector(".gasto").value) || 0, ah = l - g, pct = l > 0 ? (g / l * 100) : 0;
-                tb.innerHTML += '<tr><td>' + c + '</td><td class="' + (pct >= 90 ? 'sem-rojo' : (pct >= 70 ? 'sem-amarillo' : 'sem-verde')) + '">' + pct.toFixed(0) + '%</td><td style="color:' + (ah >= 0 ? 'var(--accent-success)' : 'var(--accent-danger)') + ';">' + (ah >= 0 ? '+' : '') + formatMoneda(ah) + '</td></tr>';
-            }
-            if (typeof Chart !== 'undefined' && window.datosGrafico) {
-                if (miGraficoDona) miGraficoDona.destroy();
-                miGraficoDona = new Chart(el('graficoGastos').getContext('2d'), { type: 'doughnut', data: { labels: window.datosGrafico.nombres, datasets: [{ data: window.datosGrafico.gastos, backgroundColor: ['#8a7cfb','#4CAF50','#ff5252','#feca57','#54a0ff','#ff9ff3'], borderWidth: 0 }] }, options: { responsive: true, plugins: { legend: { labels: { color: '#fff', font: { size: 10 } }, position: 'bottom' } } } });
-            }
-            var items = Array.prototype.slice.call(document.querySelectorAll(".historial-item")).reverse();
-            el("box-chart-historial").style.display = items.length ? "block" : "none";
-            el("msg-sin-historial").style.display = items.length ? "none" : "block";
-            if (items.length && typeof Chart !== 'undefined') {
-                if (miGraficoHistorial) miGraficoHistorial.destroy();
-                miGraficoHistorial = new Chart(el('graficoHistorial').getContext('2d'), {
-                    type: 'bar',
-                    data: {
-                        labels: items.map(function(x) { return x.dataset.periodo; }),
-                        datasets: [
-                            { label: 'Ingresos', data: items.map(function(x) { return parseFloat(x.dataset.ingresos) || 0; }), backgroundColor: '#8a7cfb' },
-                            { label: 'Gastado', data: items.map(function(x) { return parseFloat(x.dataset.gastado) || 0; }), backgroundColor: '#ff5252' },
-                            { label: 'Libre', data: items.map(function(x) { return parseFloat(x.dataset.libre) || 0; }), backgroundColor: '#4CAF50' }
-                        ]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#fff', font: { size: 10 } }, position: 'bottom' } } }
-                });
-            }
-        }
-        function togglePassPerfil() { var i = el("nuevo-pass"), b = el("btn-eye-perfil"); i.type = i.type === "password" ? "text" : "password"; b.innerText = i.type === "password" ? "👁️" : "🙈"; }
-        async function guardarPerfil() { var u = el("nuevo-user").value, p = el("nuevo-pass").value; if (!u && !p) return; var r = await fetch('/api/actualizar-perfil', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nuevo_username: u, nuevo_password: p }) }); var d = await r.json(); if (d.redirect) window.location.href = d.redirect; }
-
-        try { inicializarBotonTema(); } catch (e) {}
-        try { inicializarSelectBancos(); } catch (e) {}
-        try { actualizarProyeccionesDeudasActivas(); } catch (e) {}
-        try { recalcular(); } catch (e) {}
-        try { aplicarEstadoTarjetasInicio(); } catch (e) {}
-        try { switchTab(null, localStorage.getItem('monetum_active_tab') || 'inicio'); } catch (e) { switchTab(null, 'inicio'); }
-    </script>
-</body>
-</html>
+                <!-- PANEL EXCLUSIVO PARA DEMONIK: CREAR USUARIOS SEPARADOS -->
+                {% if es_demonik %}
+                <div class="card" style="border-color: var(--accent-warning);">
+                    <h4 style="color: var(--accent-warning); margin-bottom: 6px;">👑 Panel Exclusivo Demonik — Usuarios</h4>
+                    <p style="font-size: 10.5px; color: #a1a9bd; margin: 0 0 10px 0;">
+                        Cada usuario que crees tendrá acceso completo a MONETUM en su propio celular con <strong>datos 100 % separados</strong> (nunca verá nada de tu cuenta ni este panel).
+                    </p>
