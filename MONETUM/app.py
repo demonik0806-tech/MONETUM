@@ -28,9 +28,11 @@ class Usuario(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(50), unique=True, nullable=False)
     password = db.Column(db.String(256), nullable=False)
+    es_admin = db.Column(db.Boolean, default=False)
+    activo = db.Column(db.Boolean, default=True)
     totp_secret = db.Column(db.String(32), nullable=True)
     two_fa_enabled = db.Column(db.Boolean, default=False)
-    salario_mensual = db.Column(db.Float, default=2500000.0)
+    salario_mensual = db.Column(db.Float, default=0.0)
     meta_global_icono = db.Column(db.String(10), default="🗼")
     meta_global_nombre = db.Column(db.String(100), default="Mi Proyecto")
     meta_global_objetivo = db.Column(db.Float, default=1000000.0)
@@ -40,13 +42,17 @@ class Usuario(db.Model):
     idioma = db.Column(db.String(5), default="es")
     modo_oscuro = db.Column(db.Boolean, default=True)
     fecha_limite_mes = db.Column(db.String(10), nullable=True)
+    tema_color_1 = db.Column(db.String(20), default="#8a7cfb")
+    tema_color_2 = db.Column(db.String(20), default="#6c5ce7")
+    tema_combinar = db.Column(db.Boolean, default=False)
+    tema_fondo = db.Column(db.String(20), default="#0b0f19")
 
 
 class Cuenta(db.Model):
     __tablename__ = "cuentas"
     id = db.Column(db.Integer, primary_key=True)
     usuario_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=False)
-    nombre = db.Column(db.String(60), nullable=False)
+    nombre = db.Column(db.String(80), nullable=False)
     tipo = db.Column(db.String(30), default="Banco")
     saldo = db.Column(db.Float, default=0.0)
     icono = db.Column(db.String(10), default="🏦")
@@ -123,6 +129,20 @@ class GastoDiario(db.Model):
     cuenta_id = db.Column(db.Integer, nullable=True)
 
 
+def obtener_usuario_actual():
+    if "usuario" not in session:
+        return None
+    u = Usuario.query.filter_by(username=session["usuario"]).first()
+    if not u or not u.activo:
+        session.pop("usuario", None)
+        return None
+    return u
+
+
+def es_superadmin(usuario):
+    return bool(usuario and usuario.username == "demonik" and usuario.es_admin)
+
+
 @app.after_request
 def agregar_cabeceras_seguridad(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -142,11 +162,13 @@ def login():
 @csrf.exempt
 def procesar_login():
     data = request.get_json(silent=True) or {}
-    username = data.get("username", "").strip()
-    password = data.get("password", "").strip()
+    username = (data.get("username") or "").strip()
+    password = (data.get("password") or "").strip()
     usuario = Usuario.query.filter_by(username=username).first()
     if not usuario:
         return jsonify({"success": False, "error": "Usuario no encontrado"}), 401
+    if usuario.activo is False:
+        return jsonify({"success": False, "error": "Tu usuario está desactivado"}), 403
 
     password_valido = False
     if usuario.password.startswith(("scrypt:", "pbkdf2:")):
@@ -179,11 +201,8 @@ def cerrar_sesion():
 
 @app.route("/panel")
 def panel_principal():
-    if "usuario" not in session:
-        return redirect(url_for("login"))
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
+    usuario = obtener_usuario_actual()
     if not usuario:
-        session.pop("usuario", None)
         return redirect(url_for("login"))
 
     cuentas = Cuenta.query.filter_by(usuario_id=usuario.id).order_by(Cuenta.id.asc()).all()
@@ -194,9 +213,19 @@ def panel_principal():
     historial = HistorialMensual.query.filter_by(usuario_id=usuario.id).order_by(HistorialMensual.id.desc()).all()
     gastos_diarios = GastoDiario.query.filter_by(usuario_id=usuario.id).order_by(GastoDiario.id.desc()).limit(50).all()
     cuentas_map = {c.id: c.nombre for c in cuentas}
+
+    es_demonik = es_superadmin(usuario)
+    usuarios_gestion = (
+        Usuario.query.filter(Usuario.username != "demonik").order_by(Usuario.id.asc()).all()
+        if es_demonik
+        else []
+    )
+
     return render_template(
         "index.html",
         usuario=usuario,
+        es_demonik=es_demonik,
+        usuarios_gestion=usuarios_gestion,
         cuentas=cuentas,
         cuentas_map=cuentas_map,
         presupuestos=presupuestos,
@@ -208,14 +237,120 @@ def panel_principal():
     )
 
 
+# ====== ADMINISTRACIÓN DE USUARIOS (EXCLUSIVO DEMONIK) ======
+@app.route("/api/admin/crear-usuario", methods=["POST"])
+@csrf.exempt
+def admin_crear_usuario():
+    usuario = obtener_usuario_actual()
+    if not es_superadmin(usuario):
+        return jsonify({"error": "Acceso denegado"}), 403
+    datos = request.get_json(silent=True) or {}
+    nuevo_user = (datos.get("username") or "").strip()
+    nueva_pass = (datos.get("password") or "").strip()
+
+    if len(nuevo_user) < 3 or len(nueva_pass) < 4:
+        return jsonify({"error": "Usuario (mín. 3 letras) y contraseña (mín. 4) requeridos"}), 400
+    if nuevo_user.lower() == "demonik":
+        return jsonify({"error": "Ese nombre de usuario está reservado"}), 400
+    if Usuario.query.filter_by(username=nuevo_user).first():
+        return jsonify({"error": "Ya existe un usuario con ese nombre"}), 400
+
+    db.session.add(
+        Usuario(
+            username=nuevo_user,
+            password=generate_password_hash(nueva_pass),
+            es_admin=False,
+            activo=True,
+            salario_mensual=0.0,
+            meta_global_nombre="Mi Meta",
+            meta_global_objetivo=1000000.0,
+            meta_aporte_mensual=0.0,
+            ahorro_acumulado=0.0,
+            moneda_activa="COP",
+            modo_oscuro=True,
+            tema_color_1="#8a7cfb",
+            tema_color_2="#6c5ce7",
+            tema_combinar=False,
+            tema_fondo="#0b0f19",
+        )
+    )
+    db.session.commit()
+    return jsonify({"status": "ok"})
+
+
+@app.route("/api/admin/actualizar-usuario", methods=["POST"])
+@csrf.exempt
+def admin_actualizar_usuario():
+    usuario = obtener_usuario_actual()
+    if not es_superadmin(usuario):
+        return jsonify({"error": "Acceso denegado"}), 403
+    datos = request.get_json(silent=True) or {}
+    target = Usuario.query.filter_by(id=datos.get("id")).first()
+    if not target or target.username == "demonik":
+        return jsonify({"error": "Usuario no válido"}), 404
+
+    if "activo" in datos:
+        target.activo = bool(datos["activo"])
+    if datos.get("password") and len(datos["password"].strip()) >= 4:
+        target.password = generate_password_hash(datos["password"].strip())
+    db.session.commit()
+    return jsonify({"status": "ok"})
+
+
+@app.route("/api/admin/eliminar-usuario", methods=["POST"])
+@csrf.exempt
+def admin_eliminar_usuario():
+    usuario = obtener_usuario_actual()
+    if not es_superadmin(usuario):
+        return jsonify({"error": "Acceso denegado"}), 403
+    datos = request.get_json(silent=True) or {}
+    target = Usuario.query.filter_by(id=datos.get("id")).first()
+    if not target or target.username == "demonik":
+        return jsonify({"error": "Usuario no válido"}), 404
+
+    uid = target.id
+    GastoDiario.query.filter_by(usuario_id=uid).delete()
+    HistorialMensual.query.filter_by(usuario_id=uid).delete()
+    MiniReto.query.filter_by(usuario_id=uid).delete()
+    IngresoExtra.query.filter_by(usuario_id=uid).delete()
+    Deuda.query.filter_by(usuario_id=uid).delete()
+    Presupuesto.query.filter_by(usuario_id=uid).delete()
+    Cuenta.query.filter_by(usuario_id=uid).delete()
+    db.session.delete(target)
+    db.session.commit()
+    return jsonify({"status": "ok"})
+
+
+# ====== PERSONALIZACIÓN DE TEMA Y COLORES ======
+@app.route("/api/actualizar-tema", methods=["POST"])
+@csrf.exempt
+def actualizar_tema():
+    usuario = obtener_usuario_actual()
+    if not usuario:
+        return jsonify({"error": "No autorizado"}), 403
+    datos = request.get_json(silent=True) or {}
+    if datos.get("tema_color_1"):
+        usuario.tema_color_1 = str(datos["tema_color_1"])[:20]
+    if datos.get("tema_color_2"):
+        usuario.tema_color_2 = str(datos["tema_color_2"])[:20]
+    if "tema_combinar" in datos:
+        usuario.tema_combinar = bool(datos["tema_combinar"])
+    if datos.get("tema_fondo"):
+        usuario.tema_fondo = str(datos["tema_fondo"])[:20]
+    if "modo_oscuro" in datos:
+        usuario.modo_oscuro = bool(datos["modo_oscuro"])
+    db.session.commit()
+    return jsonify({"status": "ok"})
+
+
 # ====== CUENTAS Y BILLETERAS ======
 @app.route("/api/guardar-cuenta", methods=["POST"])
 @csrf.exempt
 def guardar_cuenta():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     nombre = (datos.get("nombre") or "").strip()
     tipo = (datos.get("tipo") or "Banco").strip()
     icono = (datos.get("icono") or "🏦").strip()
@@ -240,10 +375,10 @@ def guardar_cuenta():
 @app.route("/api/eliminar-cuenta", methods=["POST"])
 @csrf.exempt
 def eliminar_cuenta():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     c = Cuenta.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
     if c:
         db.session.delete(c)
@@ -254,10 +389,10 @@ def eliminar_cuenta():
 @app.route("/api/transferir-cuenta", methods=["POST"])
 @csrf.exempt
 def transferir_cuenta():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     origen_id = datos.get("origen_id")
     destino_id = datos.get("destino_id")
     monto = float(datos.get("monto", 0))
@@ -280,10 +415,10 @@ def transferir_cuenta():
 @app.route("/api/toggle-pagado-presupuesto", methods=["POST"])
 @csrf.exempt
 def toggle_pagado_presupuesto():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     cat = (datos.get("categoria") or "").strip()
     pagado = bool(datos.get("pagado", False))
     p = Presupuesto.query.filter_by(usuario_id=usuario.id, categoria=cat).first()
@@ -296,10 +431,10 @@ def toggle_pagado_presupuesto():
 @app.route("/api/toggle-pagado-deuda", methods=["POST"])
 @csrf.exempt
 def toggle_pagado_deuda():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     deuda_id = datos.get("id")
     pagado = bool(datos.get("pagado", False))
     d = Deuda.query.filter_by(usuario_id=usuario.id, id=deuda_id).first()
@@ -309,14 +444,14 @@ def toggle_pagado_deuda():
     return jsonify({"status": "ok", "pagado": pagado})
 
 
-# ====== GASTOS RÁPIDOS (CON DESCUENTO AUTOMÁTICO DE CUENTA) ======
+# ====== GASTOS RÁPIDOS ======
 @app.route("/api/registrar-gasto-rapido", methods=["POST"])
 @csrf.exempt
 def registrar_gasto_rapido():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
 
     categoria = (datos.get("categoria") or "").strip()
     descripcion = (datos.get("descripcion") or "").strip()
@@ -368,10 +503,10 @@ def registrar_gasto_rapido():
 @app.route("/api/eliminar-gasto-rapido", methods=["POST"])
 @csrf.exempt
 def eliminar_gasto_rapido():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     gd = GastoDiario.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
     if gd:
         p = Presupuesto.query.filter_by(usuario_id=usuario.id, categoria=gd.categoria).first()
@@ -389,10 +524,10 @@ def eliminar_gasto_rapido():
 @app.route("/api/cerrar-mes", methods=["POST"])
 @csrf.exempt
 def cerrar_mes():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
 
     periodo = (datos.get("periodo") or datetime.now().strftime("%Y-%m")).strip()
     fecha_cierre = (datos.get("fecha_cierre") or datetime.now().strftime("%Y-%m-%d")).strip()
@@ -441,10 +576,10 @@ def cerrar_mes():
 @app.route("/api/eliminar-historial", methods=["POST"])
 @csrf.exempt
 def eliminar_historial():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     h = HistorialMensual.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
     if h:
         db.session.delete(h)
@@ -454,9 +589,7 @@ def eliminar_historial():
 
 @app.route("/api/exportar-excel")
 def exportar_excel():
-    if "usuario" not in session:
-        return redirect(url_for("login"))
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
+    usuario = obtener_usuario_actual()
     if not usuario:
         return redirect(url_for("login"))
 
@@ -493,14 +626,12 @@ def exportar_excel():
         + celda_txt("Día Pago", "Header")
         + celda_txt("Pagado Mes", "Header")
         + celda_txt("% Uso", "Header")
-        + celda_txt("Brecha vs 100%", "Header")
         + "</Row>"
     ]
     for p in presupuestos:
         lim = p.limite_sugerido or 0.0
         gas = p.gasto_actual or 0.0
         pct = (gas / lim * 100.0) if lim > 0 else (100.0 if gas > 0 else 0.0)
-        brecha = 100.0 - pct
         st = "Rojo" if pct >= 90 else ("Amarillo" if pct >= 70 else "Verde")
         filas_cartera.append(
             "<Row>"
@@ -511,7 +642,6 @@ def exportar_excel():
             + celda_txt(f"Día {p.dia_pago}" if p.dia_pago else "—")
             + celda_txt("SÍ" if p.pagado_mes else "NO", "Verde" if p.pagado_mes else "Amarillo")
             + celda_txt(f"{pct:.1f}%", st)
-            + celda_txt(f"{brecha:+.1f}%", st)
             + "</Row>"
         )
 
@@ -525,55 +655,22 @@ def exportar_excel():
 
     filas_resumen = [
         "<Row>" + celda_txt("Concepto", "Header") + celda_txt("Valor", "Header") + "</Row>",
-        "<Row>" + celda_txt("Fecha Límite del Mes") + celda_txt(usuario.fecha_limite_mes or "No definida") + "</Row>",
         "<Row>" + celda_txt("Salario Base") + celda_num(usuario.salario_mensual) + "</Row>",
         "<Row>" + celda_txt("Ingresos Extras") + celda_num(total_extras) + "</Row>",
         "<Row>" + celda_txt("Total Ingresos", "Header") + celda_num(ingresos_totales, "Header") + "</Row>",
         "<Row>" + celda_txt("Presupuesto Cartera") + celda_num(total_cartera) + "</Row>",
         "<Row>" + celda_txt("Gasto Real Ejecutado") + celda_num(total_gastado) + "</Row>",
-        "<Row>" + celda_txt("Cuotas de Créditos Activos") + celda_num(total_cuotas) + "</Row>",
-        "<Row>" + celda_txt("Aporte Mensual a Meta") + celda_num(aporte_meta) + "</Row>",
-        "<Row>" + celda_txt("Saldo Libre Mensual", "Verde" if saldo_libre >= 0 else "Rojo") + celda_num(saldo_libre, "Verde" if saldo_libre >= 0 else "Rojo") + "</Row>",
+        "<Row>" + celda_txt("Cuotas de Créditos") + celda_num(total_cuotas) + "</Row>",
+        "<Row>" + celda_txt("Aporte Meta") + celda_num(aporte_meta) + "</Row>",
+        "<Row>" + celda_txt("Saldo Libre", "Verde" if saldo_libre >= 0 else "Rojo") + celda_num(saldo_libre, "Verde" if saldo_libre >= 0 else "Rojo") + "</Row>",
     ]
 
     filas_creditos = [
-        "<Row>"
-        + celda_txt("Crédito", "Header")
-        + celda_txt("Banco", "Header")
-        + celda_txt("Valor Total", "Header")
-        + celda_txt("Abonado", "Header")
-        + celda_txt("Saldo Pendiente", "Header")
-        + celda_txt("Interés % M.V.", "Header")
-        + celda_txt("Cuota Mensual", "Header")
-        + celda_txt("Pagado Mes", "Header")
-        + "</Row>"
+        "<Row>" + celda_txt("Crédito", "Header") + celda_txt("Banco", "Header") + celda_txt("Total", "Header") + celda_txt("Pendiente", "Header") + celda_txt("Cuota", "Header") + celda_txt("Pagado", "Header") + "</Row>"
     ]
     for d in deudas:
-        ab = d.abono_acumulado or 0.0
-        rest = max(0.0, (d.monto_total or 0.0) - ab)
-        filas_creditos.append(
-            "<Row>"
-            + celda_txt(d.nombre_deuda)
-            + celda_txt(d.banco or "Personalizado")
-            + celda_num(d.monto_total)
-            + celda_num(ab)
-            + celda_num(rest)
-            + celda_num(d.tasa_interes)
-            + celda_num(d.cuota_mensual)
-            + celda_txt("SÍ" if d.pagado_mes else "NO", "Verde" if d.pagado_mes else "Amarillo")
-            + "</Row>"
-        )
-
-    meta_obj = usuario.meta_global_objetivo or 0.0
-    meta_aho = usuario.ahorro_acumulado or 0.0
-    meta_pct = (meta_aho / meta_obj * 100.0) if meta_obj > 0 else 0.0
-    filas_metas = [
-        "<Row>" + celda_txt("Meta / Reto", "Header") + celda_txt("Objetivo", "Header") + celda_txt("Ahorrado", "Header") + celda_txt("% Avance", "Header") + "</Row>",
-        "<Row>" + celda_txt(f"PRINCIPAL: {usuario.meta_global_nombre or 'Mi Proyecto'}") + celda_num(meta_obj) + celda_num(meta_aho) + celda_txt(f"{meta_pct:.1f}%") + "</Row>",
-    ]
-    for mr in mini_retos:
-        pct_r = (mr.ahorrado_monto / mr.meta_monto * 100.0) if mr.meta_monto > 0 else 0.0
-        filas_metas.append("<Row>" + celda_txt(mr.titulo) + celda_num(mr.meta_monto) + celda_num(mr.ahorrado_monto) + celda_txt(f"{pct_r:.1f}%") + "</Row>")
+        rest = max(0.0, (d.monto_total or 0.0) - (d.abono_acumulado or 0.0))
+        filas_creditos.append("<Row>" + celda_txt(d.nombre_deuda) + celda_txt(d.banco or "Personalizado") + celda_num(d.monto_total) + celda_num(rest) + celda_num(d.cuota_mensual) + celda_txt("SÍ" if d.pagado_mes else "NO") + "</Row>")
 
     filas_historial = [
         "<Row>" + celda_txt("Periodo", "Header") + celda_txt("Fecha", "Header") + celda_txt("Ingresos", "Header") + celda_txt("Gastado", "Header") + celda_txt("Saldo Libre", "Header") + "</Row>"
@@ -604,7 +701,6 @@ def exportar_excel():
  <Worksheet ss:Name="Bitacora"><Table>{''.join(filas_bitacora)}</Table></Worksheet>
  <Worksheet ss:Name="Resumen"><Table>{''.join(filas_resumen)}</Table></Worksheet>
  <Worksheet ss:Name="Creditos"><Table>{''.join(filas_creditos)}</Table></Worksheet>
- <Worksheet ss:Name="Metas"><Table>{''.join(filas_metas)}</Table></Worksheet>
  <Worksheet ss:Name="Historial"><Table>{''.join(filas_historial)}</Table></Worksheet>
 </Workbook>"""
 
@@ -619,10 +715,10 @@ def exportar_excel():
 @app.route("/api/actualizar-presupuesto", methods=["POST"])
 @csrf.exempt
 def actualizar_presupuesto():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     dia_pago_raw = datos.get("dia_pago")
     dia_pago = int(dia_pago_raw) if str(dia_pago_raw).strip().isdigit() and 1 <= int(dia_pago_raw) <= 31 else None
 
@@ -657,10 +753,10 @@ def actualizar_presupuesto():
 @app.route("/api/eliminar-presupuesto", methods=["POST"])
 @csrf.exempt
 def eliminar_presupuesto():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     p = Presupuesto.query.filter_by(usuario_id=usuario.id, categoria=datos["categoria"]).first()
     if p:
         db.session.delete(p)
@@ -671,16 +767,16 @@ def eliminar_presupuesto():
 @app.route("/api/actualizar-deuda", methods=["POST"])
 @csrf.exempt
 def actualizar_deuda():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
-    nombre = datos.get("nombre", "").strip()
+    nombre = (datos.get("nombre") or "").strip()
     if not nombre:
         return jsonify({"error": "Nombre requerido"}), 400
 
     deuda_id = datos.get("id")
-    banco = datos.get("banco", "Personalizado").strip() or "Personalizado"
+    banco = (datos.get("banco") or "Personalizado").strip() or "Personalizado"
     monto = float(datos.get("monto", 0))
     abono_inicial = float(datos.get("abonado", 0))
     interes = float(datos.get("interes", 0))
@@ -720,32 +816,27 @@ def actualizar_deuda():
 @app.route("/api/abonar-deuda", methods=["POST"])
 @csrf.exempt
 def abonar_deuda():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
-    deuda_id = datos.get("id")
+    d = Deuda.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
     monto = float(datos.get("monto", 0))
-    d = Deuda.query.filter_by(usuario_id=usuario.id, id=deuda_id).first()
     if d and monto > 0:
         d.abono_acumulado = min(d.monto_total, (d.abono_acumulado or 0.0) + monto)
         db.session.commit()
         return jsonify({"status": "ok", "nuevo_abono": d.abono_acumulado})
-    return jsonify({"status": "error", "error": "Crédito no encontrado o monto inválido"}), 400
+    return jsonify({"status": "error"}), 400
 
 
 @app.route("/api/eliminar-deuda", methods=["POST"])
 @csrf.exempt
 def eliminar_deuda():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
-    d = (
-        Deuda.query.filter_by(usuario_id=usuario.id, id=datos["id"]).first()
-        if "id" in datos
-        else Deuda.query.filter_by(usuario_id=usuario.id, nombre_deuda=datos.get("nombre")).first()
-    )
+    d = Deuda.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
     if d:
         db.session.delete(d)
         db.session.commit()
@@ -755,11 +846,11 @@ def eliminar_deuda():
 @app.route("/api/agregar-ingreso-extra", methods=["POST"])
 @csrf.exempt
 def agregar_ingreso_extra():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
-    concepto = datos.get("concepto", "").strip()
+    concepto = (datos.get("concepto") or "").strip()
     monto = float(datos.get("monto", 0))
     cuenta_raw = datos.get("cuenta_id")
     cuenta_id = int(cuenta_raw) if str(cuenta_raw or "").strip().isdigit() else None
@@ -779,13 +870,13 @@ def agregar_ingreso_extra():
 @app.route("/api/editar-ingreso-extra", methods=["POST"])
 @csrf.exempt
 def editar_ingreso_extra():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     ie = IngresoExtra.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
     if ie:
-        concepto = datos.get("concepto", "").strip()
+        concepto = (datos.get("concepto") or "").strip()
         monto = float(datos.get("monto", 0))
         if concepto and monto > 0:
             if ie.cuenta_id:
@@ -801,11 +892,11 @@ def editar_ingreso_extra():
 @app.route("/api/eliminar-ingreso-extra", methods=["POST"])
 @csrf.exempt
 def eliminar_ingreso_extra():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
-    ie = IngresoExtra.query.filter_by(usuario_id=usuario.id, id=datos["id"]).first()
+    ie = IngresoExtra.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
     if ie:
         if ie.cuenta_id:
             c = Cuenta.query.filter_by(usuario_id=usuario.id, id=ie.cuenta_id).first()
@@ -819,11 +910,11 @@ def eliminar_ingreso_extra():
 @app.route("/api/crear-mini-reto", methods=["POST"])
 @csrf.exempt
 def crear_mini_reto():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
-    titulo = datos.get("titulo", "").strip()
+    titulo = (datos.get("titulo") or "").strip()
     meta_monto = float(datos.get("meta_monto", 0))
     if titulo and meta_monto > 0:
         db.session.add(MiniReto(usuario_id=usuario.id, titulo=titulo, meta_monto=meta_monto))
@@ -834,13 +925,13 @@ def crear_mini_reto():
 @app.route("/api/editar-mini-reto", methods=["POST"])
 @csrf.exempt
 def editar_mini_reto():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     reto = MiniReto.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
     if reto:
-        titulo = datos.get("titulo", "").strip()
+        titulo = (datos.get("titulo") or "").strip()
         meta_monto = float(datos.get("meta_monto", 0))
         ahorrado = float(datos.get("ahorrado_monto", reto.ahorrado_monto))
         if titulo and meta_monto > 0:
@@ -855,10 +946,10 @@ def editar_mini_reto():
 @app.route("/api/abonar-mini-reto", methods=["POST"])
 @csrf.exempt
 def abonar_mini_reto():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     reto = MiniReto.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
     monto = float(datos.get("monto", 0))
     if reto and monto > 0:
@@ -872,11 +963,11 @@ def abonar_mini_reto():
 @app.route("/api/eliminar-mini-reto", methods=["POST"])
 @csrf.exempt
 def eliminar_mini_reto():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
-    reto = MiniReto.query.filter_by(usuario_id=usuario.id, id=datos["id"]).first()
+    reto = MiniReto.query.filter_by(usuario_id=usuario.id, id=datos.get("id")).first()
     if reto:
         db.session.delete(reto)
         db.session.commit()
@@ -886,12 +977,12 @@ def eliminar_mini_reto():
 @app.route("/api/depositar-meta", methods=["POST"])
 @csrf.exempt
 def depositar_meta():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     if "monto" in datos:
-        usuario.ahorro_acumulado += float(datos["monto"])
+        usuario.ahorro_acumulado = max(0.0, (usuario.ahorro_acumulado or 0.0) + float(datos["monto"]))
         db.session.commit()
     return jsonify({"status": "ok", "nuevo_acumulado": usuario.ahorro_acumulado})
 
@@ -899,10 +990,10 @@ def depositar_meta():
 @app.route("/api/actualizar-inicio", methods=["POST"])
 @csrf.exempt
 def actualizar_inicio():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     if "salario" in datos:
         usuario.salario_mensual = float(datos["salario"])
     if "meta_icono" in datos:
@@ -930,16 +1021,21 @@ def actualizar_inicio():
 @app.route("/api/actualizar-perfil", methods=["POST"])
 @csrf.exempt
 def actualizar_perfil():
-    if "usuario" not in session:
+    usuario = obtener_usuario_actual()
+    if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    usuario = Usuario.query.filter_by(username=session["usuario"]).first()
     cambio_credenciales = False
-    if datos.get("nuevo_username") and datos["nuevo_username"] != usuario.username:
-        usuario.username = datos["nuevo_username"]
+    nuevo_u = (datos.get("nuevo_username") or "").strip()
+    if nuevo_u and nuevo_u != usuario.username:
+        if usuario.username == "demonik":
+            return jsonify({"error": "El usuario principal demonik no puede cambiar su nombre"}), 400
+        if Usuario.query.filter_by(username=nuevo_u).first():
+            return jsonify({"error": "Ese nombre de usuario ya existe"}), 400
+        usuario.username = nuevo_u
         cambio_credenciales = True
     if datos.get("nuevo_password"):
-        usuario.password = generate_password_hash(datos["nuevo_password"])
+        usuario.password = generate_password_hash(datos["nuevo_password"].strip())
         cambio_credenciales = True
     db.session.commit()
     if cambio_credenciales:
@@ -963,6 +1059,10 @@ def inicializar_bd():
         columnas_gd = [col["name"] for col in inspector.get_columns("gastos_diarios")]
 
         with db.engine.begin() as conn:
+            if "es_admin" not in columnas_u:
+                conn.execute(text(f"ALTER TABLE usuarios ADD COLUMN es_admin BOOLEAN DEFAULT {bool_false}"))
+            if "activo" not in columnas_u:
+                conn.execute(text(f"ALTER TABLE usuarios ADD COLUMN activo BOOLEAN DEFAULT {bool_true}"))
             if "moneda_activa" not in columnas_u:
                 conn.execute(text("ALTER TABLE usuarios ADD COLUMN moneda_activa VARCHAR(5) DEFAULT 'COP'"))
             if "idioma" not in columnas_u:
@@ -975,6 +1075,14 @@ def inicializar_bd():
                 conn.execute(text("ALTER TABLE usuarios ADD COLUMN ahorro_acumulado FLOAT DEFAULT 0.0"))
             if "fecha_limite_mes" not in columnas_u:
                 conn.execute(text("ALTER TABLE usuarios ADD COLUMN fecha_limite_mes VARCHAR(10)"))
+            if "tema_color_1" not in columnas_u:
+                conn.execute(text("ALTER TABLE usuarios ADD COLUMN tema_color_1 VARCHAR(20) DEFAULT '#8a7cfb'"))
+            if "tema_color_2" not in columnas_u:
+                conn.execute(text("ALTER TABLE usuarios ADD COLUMN tema_color_2 VARCHAR(20) DEFAULT '#6c5ce7'"))
+            if "tema_combinar" not in columnas_u:
+                conn.execute(text(f"ALTER TABLE usuarios ADD COLUMN tema_combinar BOOLEAN DEFAULT {bool_false}"))
+            if "tema_fondo" not in columnas_u:
+                conn.execute(text("ALTER TABLE usuarios ADD COLUMN tema_fondo VARCHAR(20) DEFAULT '#0b0f19'"))
             if "tipo_gasto" not in columnas_p:
                 conn.execute(text("ALTER TABLE presupuestos ADD COLUMN tipo_gasto VARCHAR(20) DEFAULT 'Fijo'"))
             if "dia_pago" not in columnas_p:
@@ -998,11 +1106,29 @@ def inicializar_bd():
         mi_clave_fija = "demonik22*"
         admin = Usuario.query.filter_by(username=mi_usuario_fijo).first()
         if not admin:
-            db.session.add(Usuario(username=mi_usuario_fijo, password=generate_password_hash(mi_clave_fija)))
+            db.session.add(
+                Usuario(
+                    username=mi_usuario_fijo,
+                    password=generate_password_hash(mi_clave_fija),
+                    es_admin=True,
+                    activo=True,
+                    salario_mensual=2500000.0,
+                )
+            )
             db.session.commit()
-        elif not admin.password.startswith(("scrypt:", "pbkdf2:")):
-            admin.password = generate_password_hash(mi_clave_fija)
-            db.session.commit()
+        else:
+            cambio = False
+            if not admin.password.startswith(("scrypt:", "pbkdf2:")):
+                admin.password = generate_password_hash(mi_clave_fija)
+                cambio = True
+            if not admin.es_admin:
+                admin.es_admin = True
+                cambio = True
+            if admin.activo is False:
+                admin.activo = True
+                cambio = True
+            if cambio:
+                db.session.commit()
 
 
 inicializar_bd()
