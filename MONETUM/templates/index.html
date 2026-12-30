@@ -11,8 +11,9 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root{
+color-scheme:dark;
 --bg-body:{{ usuario.tema_fondo or '#0b0f19' }};--bg-shell:#121824;--bg-header:#1a1e29;--bg-nav:#161c28;--bg-card:#1a1e29;
---text:#fff;--muted:#a1a9bd;--border:#2d3342;--inp:#0b0f19;
+--text:#ffffff;--muted:#a1a9bd;--border:#2d3342;--inp:#0b0f19;
 --c1:{{ usuario.tema_color_1 or '#8a7cfb' }};--c2:{{ usuario.tema_color_2 or '#6c5ce7' }};
 --grad:linear-gradient(135deg,var(--c1),var(--c2));
 --ok:#4CAF50;--warn:#feca57;--err:#ff5252;--lima:#a3e635;--horm:#ff9f43;--xls:#1d6f42;
@@ -48,28 +49,28 @@ body{background:var(--bg-body);color:var(--text);font-family:'Segoe UI',Arial,sa
 .g3{display:grid;grid-template-columns:1fr 1fr .7fr;gap:6px}
 .top-acts{display:flex;gap:8px;margin-bottom:12px}
 .btn-p{background:var(--grad);color:#fff;border:none;padding:10px 12px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;width:100%}
-.btn-sec{background:var(--bg-card);color:var(--text);border:1px solid var(--border);padding:9px 11px;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn-sec{background:#151b28;color:var(--text);border:1px solid var(--border);padding:9px 11px;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
 .btn-s{background:rgba(138,124,251,.18);color:var(--c1);border:1px solid var(--c1);padding:4px 7px;border-radius:6px;cursor:pointer;font-size:10px;font-weight:700}
 .btn-ok{background:rgba(76,175,80,.18);color:var(--ok);border:1px solid var(--ok);padding:4px 6px;border-radius:6px;cursor:pointer;font-size:10px;font-weight:700}
 .btn-del{background:rgba(255,82,82,.18);color:var(--err);border:1px solid var(--err);padding:4px 6px;border-radius:6px;cursor:pointer;font-size:10px;font-weight:700}
-.btn-em{background:var(--bg-header);border:1px solid var(--border);color:var(--text);padding:4px 6px;border-radius:6px;cursor:pointer;font-size:10.5px}
-input[type=number],input[type=text],input[type=password],input[type=date],input[type=month],select{background:var(--inp);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px;font-size:12.5px;width:100%}
+.btn-em{background:#161c28;border:1px solid var(--border);color:var(--text);padding:4px 6px;border-radius:6px;cursor:pointer;font-size:10.5px}
+input[type=number],input[type=text],input[type=password],input[type=date],input[type=month],select{background:#0b0f19;border:1px solid var(--border);color:#ffffff;padding:8px;border-radius:8px;font-size:12.5px;width:100%}
 input:focus,select:focus{border-color:var(--c1);outline:none}
 .alerta{display:none;padding:9px;border-radius:8px;font-size:11.5px;margin-bottom:10px;text-align:center;font-weight:700}
 .al-r{background:rgba(255,82,82,.16);border:1px solid var(--err);color:var(--err)}
 .al-y{background:rgba(254,202,87,.14);border:1px solid var(--warn);color:var(--warn)}
 .pend{background:rgba(254,202,87,.1);border:1px dashed var(--warn);border-radius:8px;padding:8px 10px;font-size:11.5px;display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
-.item{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--inp);border:1px solid var(--border);border-radius:8px;padding:8px 9px;font-size:11.5px}
-.pill{display:flex;align-items:center;gap:8px;background:var(--inp);border:1px solid var(--border);padding:8px 10px;border-radius:9px;margin-bottom:9px}
-.pbar{width:100%;background:var(--inp);border:1px solid var(--border);border-radius:8px;height:12px;margin-top:8px;overflow:hidden;position:relative}
+.item{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#0b0f19;border:1px solid var(--border);border-radius:8px;padding:8px 9px;font-size:11.5px}
+.pill{display:flex;align-items:center;gap:8px;background:#0b0f19;border:1px solid var(--border);padding:8px 10px;border-radius:9px;margin-bottom:9px}
+.pbar{width:100%;background:#0b0f19;border:1px solid var(--border);border-radius:8px;height:12px;margin-top:8px;overflow:hidden;position:relative}
 .pfill{height:100%;background:var(--grad);width:0%}
 .ptxt{position:absolute;width:100%;text-align:center;top:-1px;font-size:9px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
 table{width:100%;border-collapse:collapse;background:var(--bg-card);border-radius:10px;overflow:hidden}
 th,td{padding:6px 2px;border-bottom:1px solid var(--border);text-align:center;font-size:10.5px}
 th{background:var(--bg-header);color:var(--text);font-size:9.5px}
-.tmeta{background:var(--inp);border:1px solid var(--border);margin-top:8px}
+.tmeta{background:#0b0f19;border:1px solid var(--border);margin-top:8px}
 .tmeta th{color:var(--c1);text-transform:uppercase}
-.f-act{background:rgba(138,124,251,.16);font-weight:700}
+.f-act{background:rgba(138,124,251,.18);font-weight:700}
 .f-click{cursor:pointer}
 .f-pag{opacity:.55}.f-pag .icat{text-decoration:line-through}
 .icat{background:transparent!important;border:1px dashed var(--border)!important;width:62px;font-weight:700;text-align:center;padding:4px!important;font-size:10.5px!important}
@@ -79,22 +80,51 @@ th{background:var(--bg-header);color:var(--text);font-size:9.5px}
 .dcard{background:var(--bg-header);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:9px}
 .badge{background:rgba(138,124,251,.18);color:var(--c1);border:1px solid var(--c1);padding:2px 6px;border-radius:5px;font-size:9.5px;font-weight:700}
 .bdia{background:rgba(254,202,87,.15);color:var(--warn);border:1px solid var(--warn);padding:2px 5px;border-radius:5px;font-size:9.5px;font-weight:700}
-.bpag{border:1px solid var(--border);background:var(--inp);color:var(--muted);padding:4px 7px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer}
+.bpag{border:1px solid var(--border);background:#0b0f19;color:var(--muted);padding:4px 7px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer}
 .bpag.done{border-color:var(--ok);background:rgba(76,175,80,.18);color:var(--ok)}
-.cbox{background:var(--inp);border:1px dashed var(--c1);border-radius:9px;padding:9px;margin-top:8px;font-size:11px}
+.cbox{background:#0b0f19;border:1px dashed var(--c1);border-radius:9px;padding:9px;margin-top:8px;font-size:11px}
 .cstat{background:var(--bg-header);padding:7px;border-radius:6px;border:1px solid var(--border);text-align:center}
 .cstat small{display:block;font-size:9.5px;color:var(--muted)}
 .colbox{background:var(--bg-shell);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:11px}
 .colbox h5{margin:0 0 6px;font-size:11px;text-align:center;text-transform:uppercase}
-.scirc{width:54px;height:54px;border-radius:50%;border:3px solid var(--lima);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;background:var(--inp)}
-.dtrack{width:100%;height:9px;background:var(--inp);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:3px 0 8px}
+.scirc{width:54px;height:54px;border-radius:50%;border:3px solid var(--lima);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;background:#0b0f19}
+.dtrack{width:100%;height:9px;background:#0b0f19;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:3px 0 8px}
 .dfill{height:100%}
-.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:175px;overflow-y:auto;margin:8px 0}
-.chip{display:flex;align-items:center;gap:6px;padding:6px 7px;border-radius:8px;background:var(--inp);border:1.5px solid var(--border);color:var(--text);font-size:10px;font-weight:700;cursor:pointer;text-align:left}
-.chip.sel{border-color:#fff;box-shadow:0 0 8px rgba(255,255,255,.35)}
-.cdot{width:14px;height:14px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,.4)}
-.prev{border-radius:10px;padding:10px;margin:10px 0;border:1.5px solid var(--border);text-align:center}
+
+/* SUB-PESTAÑAS DENTRO DE PERFIL */
+.subnav{display:flex;gap:6px;margin-bottom:12px;background:#0b0f19;padding:5px;border-radius:10px;border:1px solid var(--border)}
+.stab{flex:1;padding:8px 4px;background:transparent;border:1px solid transparent;border-radius:7px;color:var(--muted);font-size:11px;font-weight:700;cursor:pointer}
+.stab.active{background:var(--bg-card);color:var(--c1);border-color:var(--c1)}
+.psec{display:none}
+.psec.active{display:block}
+
+/* PANEL DE COLORES 100% OSCURO (CORREGIDO PARA ANDROID) */
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:175px;overflow-y:auto;margin:8px 0;padding:6px;background:#0b0f19!important;border:1px solid var(--border);border-radius:9px}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 7px;border-radius:8px;background:#151b28!important;border:1.5px solid #2d3342!important;color:#ffffff!important;font-size:10px;font-weight:700;cursor:pointer;text-align:left;-webkit-appearance:none;appearance:none}
+.chip.sel{border-color:#ffffff!important;background:#222a3d!important;box-shadow:0 0 8px rgba(255,255,255,.3)}
+.cdot{width:14px;height:14px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,.5)}
+.cpick-wrap{display:inline-flex;align-items:center;gap:5px;background:#151b28;border:1px solid var(--border);border-radius:7px;padding:3px 6px}
+.cpick{width:26px;height:22px;padding:0;border:none;background:#0b0f19!important;cursor:pointer;border-radius:4px}
+.prev{border-radius:10px;padding:10px;margin:10px 0;border:1.5px solid var(--border);text-align:center;background:#0b0f19}
 .pbtn{display:inline-block;padding:7px 14px;border-radius:8px;color:#fff;font-weight:700;font-size:11.5px;margin-top:6px}
+.plog{display:inline-block;width:24px;height:24px;border-radius:6px;border:1.5px solid var(--border);cursor:pointer}
+.plog.sel{border-color:#fff;box-shadow:0 0 7px rgba(255,255,255,.45)}
+
+/* ESTADÍSTICAS DE USUARIOS */
+.ucard{background:#0b0f19;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;font-size:11px}
+.ustat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:7px 0}
+.ustat{background:#161c28;border:1px solid var(--border);border-radius:6px;padding:5px;text-align:center;font-size:10px}
+.ustat b{display:block;font-size:11.5px;color:#fff}
+.pill-v{background:rgba(34,197,94,.2);color:#4ade80;border:1px solid #4ade80;padding:2px 6px;border-radius:5px;font-size:9.5px;font-weight:700}
+.pill-a{background:rgba(250,204,21,.2);color:#facc15;border:1px solid #facc15;padding:2px 6px;border-radius:5px;font-size:9.5px;font-weight:700}
+.pill-r{background:rgba(239,68,68,.2);color:#f87171;border:1px solid #f87171;padding:2px 6px;border-radius:5px;font-size:9.5px;font-weight:700}
+.pill-g{background:rgba(148,163,184,.18);color:#cbd5e1;border:1px solid #64748b;padding:2px 6px;border-radius:5px;font-size:9.5px;font-weight:700}
+
+/* INVERSIONES */
+.inv-pills{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.inv-pill{flex:1;min-width:46px;padding:5px 4px;border-radius:6px;background:#0b0f19;border:1px solid var(--border);color:var(--muted);font-size:10.5px;font-weight:700;cursor:pointer}
+.inv-pill.act{background:rgba(163,230,53,.18);color:var(--lima);border-color:var(--lima)}
+
 .pwrap{position:relative;display:flex;align-items:center;margin-bottom:10px}
 .peye{position:absolute;right:8px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);justify-content:center;align-items:center;z-index:80}
@@ -110,7 +140,7 @@ th{background:var(--bg-header);color:var(--text);font-size:9.5px}
 .xls-grid{min-width:380px}
 .xls-grid th,.xls-grid td{border:1px solid var(--border);padding:5px 4px}
 .xls-in{width:60px!important;padding:3px!important;font-size:10.5px!important;text-align:center;background:transparent!important;border:1px dashed rgba(74,222,128,.4)!important}
-.xls-tab{background:var(--inp);color:var(--muted);border:1px solid var(--border);padding:5px 7px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer}
+.xls-tab{background:#0b0f19;color:var(--muted);border:1px solid var(--border);padding:5px 7px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer}
 .xls-tab.active{background:var(--xls);color:#fff;border-color:#4ade80}
 .xls-dock{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:calc(100% - 30px);max-width:404px;background:var(--xls);color:#fff;border:1.5px solid #4ade80;border-radius:12px;padding:8px 12px;z-index:65;justify-content:space-between;align-items:center}
 </style>
@@ -139,7 +169,7 @@ th{background:var(--bg-header);color:var(--text);font-size:9.5px}
   </div>
 
   <div class="area">
-    <!-- INICIO -->
+    <!-- ==================== PANEL 1: INICIO ==================== -->
     <div id="inicio" class="sec active">
       <div id="alerta-venc" class="alerta al-y"></div>
       <div id="alerta-lim" class="alerta al-r">⚠️ Alerta: Tienes categorías superando el 90% de su límite.</div>
@@ -218,12 +248,54 @@ th{background:var(--bg-header);color:var(--text);font-size:9.5px}
             <div><span style="font-size:10.5px;color:var(--muted);display:block">Ya ahorrado:</span><b id="lbl-ahorro" style="font-size:15px;color:var(--c1)">$0</b></div>
             <button type="button" class="btn-ok" style="padding:7px 11px;font-size:11.5px" onclick="abrirTrans()">💰 Mover</button>
           </div>
-          <div id="lbl-tiempo" style="font-size:12.5px;font-weight:700;color:var(--c1);text-align:center;background:var(--inp);padding:7px;border-radius:6px;border:1px dashed var(--border)">--</div>
+          <div id="lbl-tiempo" style="font-size:12.5px;font-weight:700;color:var(--c1);text-align:center;background:#0b0f19;padding:7px;border-radius:6px;border:1px dashed var(--border)">--</div>
           <div class="pbar"><div id="meta-fill" class="pfill"></div><div id="meta-ptxt" class="ptxt">0%</div></div>
           <div id="lbl-feed" style="font-size:11.5px;text-align:center;margin:8px 0"></div>
           <div class="row" style="font-size:10.5px"><b style="color:var(--lima)">📅 Tabla de Tiempo</b><span id="lbl-falta" style="color:var(--muted)">Falta: $0</span></div>
           <table class="tmeta"><thead><tr><th>Plan</th><th>Aporte/Mes</th><th>Tiempo</th><th>Fecha</th></tr></thead><tbody id="tb-proy"></tbody></table>
           <button type="button" class="btn-p" style="margin-top:8px;padding:8px;font-size:11.5px" onclick="compararMetaCredito()">💳 ¿Y si lo saco a crédito? Comparar Bancos</button>
+        </div>
+      </div>
+
+      <!-- DÓNDE INVERTIR, CUÁNTO Y EN CUÁNTO TIEMPO GANAS -->
+      <div class="card icard" data-cid="inversiones" style="border-color:var(--lima)">
+        <div class="chead">
+          <h4 style="color:var(--lima);margin:0">📈 ¿Dónde Invertir y Cuánto Ganas?</h4>
+          <div class="cacts">
+            <span id="lbl-inv-badge" style="font-size:10.5px;font-weight:700;color:var(--ok)">+$0</span>
+            <button type="button" class="minb" onclick="toggleTarjeta('inversiones')">−</button>
+          </div>
+        </div>
+        <div class="cbody">
+          <div class="row" style="margin-bottom:6px">
+            <span style="font-size:11px;color:var(--muted)">Elige entidad o instrumento:</span>
+            <button type="button" class="btn-s" onclick="usarSaldoLibreInv()">Usar Saldo Libre</button>
+          </div>
+          <select id="inv-ent" onchange="selEntidadInv()" style="margin-bottom:8px"></select>
+          <div class="g3" style="margin-bottom:6px">
+            <div><label style="font-size:9.5px;color:var(--muted);display:block;margin-bottom:2px">Inversión Inicial:</label><input type="number" id="inv-ini" value="1000000" min="0" oninput="simInversion()"></div>
+            <div><label style="font-size:9.5px;color:var(--muted);display:block;margin-bottom:2px">Aporte / Mes:</label><input type="number" id="inv-mes" value="200000" min="0" oninput="simInversion()"></div>
+            <div><label style="font-size:9.5px;color:var(--muted);display:block;margin-bottom:2px">% E.A.:</label><input type="number" step="0.1" id="inv-ea" value="10.0" min="0" oninput="simInversion()"></div>
+          </div>
+          <div class="row" style="margin-bottom:4px">
+            <span style="font-size:10.5px;color:var(--muted)">Plazo (meses):</span>
+            <input type="number" id="inv-plazo" value="12" min="1" max="360" oninput="simInversion()" style="width:74px;padding:4px 6px;text-align:center;font-weight:700">
+          </div>
+          <div class="inv-pills">
+            <button type="button" class="inv-pill" onclick="setPlazoInv(3)">3m</button>
+            <button type="button" class="inv-pill" onclick="setPlazoInv(6)">6m</button>
+            <button type="button" class="inv-pill act" onclick="setPlazoInv(12)">1 año</button>
+            <button type="button" class="inv-pill" onclick="setPlazoInv(24)">2 años</button>
+            <button type="button" class="inv-pill" onclick="setPlazoInv(36)">3 años</button>
+            <button type="button" class="inv-pill" onclick="setPlazoInv(60)">5 años</button>
+          </div>
+          <div id="inv-res" class="cbox" style="border-color:var(--lima)"></div>
+          <div style="font-size:10.5px;color:var(--lima);font-weight:700;margin-top:9px">⏱️ Cuánto ganas según el tiempo:</div>
+          <table class="tmeta"><thead><tr><th>Tiempo</th><th>Invertido</th><th>Ganancia</th><th>Total</th></tr></thead><tbody id="tb-inv-tiempo"></tbody></table>
+          <div style="font-size:10.5px;color:#38bdf8;font-weight:700;margin-top:9px">🏆 Comparador dónde invertir (toca para elegir):</div>
+          <div style="max-height:175px;overflow-y:auto">
+            <table class="tmeta"><thead><tr><th>Dónde Invertir</th><th>% E.A.</th><th>Ganancia</th><th>Riesgo</th></tr></thead><tbody id="tb-inv-comp"></tbody></table>
+          </div>
         </div>
       </div>
 
@@ -297,7 +369,7 @@ th{background:var(--bg-header);color:var(--text);font-size:9.5px}
       </div>
     </div>
 
-    <!-- CARTERA -->
+    <!-- ==================== PANEL 2: CARTERA ==================== -->
     <div id="cartera" class="sec">
       <div class="row" style="margin-bottom:8px">
         <b style="font-size:11px;color:var(--muted)">CHECKLIST PAGOS & LÍMITES</b>
@@ -348,7 +420,7 @@ th{background:var(--bg-header);color:var(--text);font-size:9.5px}
       </div>
     </div>
 
-    <!-- CRÉDITOS -->
+    <!-- ==================== PANEL 3: CRÉDITOS ==================== -->
     <div id="deudas" class="sec">
       <div class="card" style="border-color:var(--lima)">
         <h4 style="color:var(--lima)">🚀 Plan Bola de Nieve vs. Avalancha</h4>
@@ -414,7 +486,7 @@ th{background:var(--bg-header);color:var(--text);font-size:9.5px}
       </div>
     </div>
 
-    <!-- ANALÍTICA -->
+    <!-- ==================== PANEL 4: ANALÍTICA ==================== -->
     <div id="analitica" class="sec">
       <div class="card" style="border-color:var(--c1)">
         <div class="row" style="margin-bottom:9px">
@@ -422,7 +494,7 @@ th{background:var(--bg-header);color:var(--text);font-size:9.5px}
           <div id="diag-cir" class="scirc"><span id="diag-num" style="font-size:16px">0</span><small style="font-size:8.5px;color:var(--muted)">/100</small></div>
         </div>
         <div id="diag-bars"></div>
-        <div id="diag-tip" style="font-size:11px;background:var(--inp);border:1px dashed var(--border);border-radius:8px;padding:8px;line-height:1.4"></div>
+        <div id="diag-tip" style="font-size:11px;background:#0b0f19;border:1px dashed var(--border);border-radius:8px;padding:8px;line-height:1.4"></div>
       </div>
 
       <div class="card" style="border-color:#22c55e">
@@ -456,65 +528,121 @@ th{background:var(--bg-header);color:var(--text);font-size:9.5px}
       </div>
     </div>
 
-    <!-- PERFIL, COLORES Y ADMIN DEMONIK -->
+    <!-- ==================== PANEL 5: PERFIL (CON CASILLAS SEPARADAS) ==================== -->
     <div id="perfil" class="sec">
-      <div class="card" style="border-color:var(--c1)">
-        <h4 style="color:var(--c1)">🎨 Tema y Combinador de Colores</h4>
-        <label style="font-size:10.5px;color:var(--muted);display:block;margin-bottom:4px">🔍 Mini buscador de color principal:</label>
-        <input type="text" id="q-col1" placeholder="rojo, azul, verde, dorado, neon..." oninput="renderCol1()">
-        <div id="g-col1" class="cgrid"></div>
+      <div class="subnav">
+        <button type="button" class="stab active" data-ptab="p-colores" onclick="switchPerfilTab('p-colores')">🎨 Colores</button>
+        <button type="button" class="stab" data-ptab="p-cuenta" onclick="switchPerfilTab('p-cuenta')">🔐 Mi Cuenta</button>
+        {% if es_demonik %}
+        <button type="button" class="stab" data-ptab="p-usuarios" onclick="switchPerfilTab('p-usuarios')">👑 Usuarios</button>
+        {% endif %}
+      </div>
 
-        <div class="item" style="margin:9px 0">
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer">
-            <input type="checkbox" id="chk-comb" class="chk" {% if usuario.tema_combinar %}checked{% endif %} onchange="toggleComb()">
-            <span>✅ Combinar con otro color</span>
-          </label>
-          <input type="color" id="pk-c1" value="{{ usuario.tema_color_1 or '#8a7cfb' }}" oninput="setC1(this.value)" style="width:34px;height:26px;padding:0;border:none;background:none;cursor:pointer">
-        </div>
-
-        <div id="box-c2" style="display:{% if usuario.tema_combinar %}block{% else %}none{% endif %}">
-          <div class="row" style="margin-bottom:4px">
-            <label style="font-size:10.5px;color:var(--lima)">🔍 Buscador del 2do color para combinar:</label>
-            <input type="color" id="pk-c2" value="{{ usuario.tema_color_2 or '#6c5ce7' }}" oninput="setC2(this.value)" style="width:34px;height:24px;padding:0;border:none;background:none;cursor:pointer">
+      <!-- CASILLA 1: COLORES Y FONDO DE INICIO DE SESIÓN -->
+      <div id="p-colores" class="psec active">
+        <div class="card" style="border-color:var(--c1)">
+          <div class="row" style="margin-bottom:8px">
+            <h4 style="color:var(--c1);margin:0">🎨 Tema y Combinador de Colores</h4>
+            <button type="button" class="btn-em" style="color:var(--warn);border-color:var(--warn)" onclick="resetColorOriginal()">🔄 Original</button>
           </div>
-          <input type="text" id="q-col2" placeholder="naranja, rosa, cian, dorado..." oninput="renderCol2()">
-          <div id="g-col2" class="cgrid"></div>
-        </div>
 
-        <div id="prev-box" class="prev">
-          <div style="font-size:11px;color:var(--muted)">Vista previa de tu tema:</div>
-          <div id="prev-btn" class="pbtn">⚡ MONETUM Estilo</div>
+          <label style="font-size:10.5px;color:var(--muted);display:block;margin-bottom:4px">🔍 Buscar color principal (36 colores):</label>
+          <input type="text" id="q-col1" placeholder="rojo, azul, verde, dorado, neon, rosa..." oninput="renderCol1()">
+          <div id="g-col1" class="cgrid"></div>
+
+          <div class="item" style="margin:9px 0">
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer">
+              <input type="checkbox" id="chk-comb" class="chk" {% if usuario.tema_combinar %}checked{% endif %} onchange="toggleComb()">
+              <span>✅ Combinar con otro color</span>
+            </label>
+            <span class="cpick-wrap"><small style="font-size:9.5px;color:var(--muted)">C1</small><input type="color" id="pk-c1" class="cpick" value="{{ usuario.tema_color_1 or '#8a7cfb' }}" oninput="setC1(this.value)"></span>
+          </div>
+
+          <div id="box-c2" style="display:{% if usuario.tema_combinar %}block{% else %}none{% endif %}">
+            <div class="row" style="margin-bottom:4px">
+              <label style="font-size:10.5px;color:var(--lima)">🔍 Buscador del 2do color para combinar:</label>
+              <span class="cpick-wrap"><small style="font-size:9.5px;color:var(--muted)">C2</small><input type="color" id="pk-c2" class="cpick" value="{{ usuario.tema_color_2 or '#6c5ce7' }}" oninput="setC2(this.value)"></span>
+            </div>
+            <input type="text" id="q-col2" placeholder="Buscar 2do color: naranja, cian, dorado..." oninput="renderCol2()">
+            <div id="g-col2" class="cgrid"></div>
+          </div>
+
+          <!-- FONDO DE INICIO DE SESIÓN -->
+          <div style="margin-top:10px;padding:9px;background:#0b0f19;border:1px solid var(--border);border-radius:9px">
+            <div class="row" style="margin-bottom:7px">
+              <b style="font-size:11px;color:#38bdf8">🖼️ Fondo de Inicio de Sesión (Login):</b>
+              <span class="cpick-wrap"><small style="font-size:9.5px;color:var(--muted)">Fondo</small><input type="color" id="pk-login-bg" class="cpick" value="{{ usuario.login_fondo or '#0b0f19' }}" oninput="setLoginBg(this.value)"></span>
+            </div>
+            <div id="g-login-bg" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+          </div>
+
+          <div id="prev-box" class="prev">
+            <div style="font-size:11px;color:var(--muted)">Vista previa de tu tema:</div>
+            <div id="prev-btn" class="pbtn">⚡ MONETUM Estilo</div>
+          </div>
+
+          <div class="g2">
+            <button type="button" class="btn-sec" onclick="resetColorOriginal()">🔄 Volver a Original</button>
+            <button type="button" id="btn-ok-tema" class="btn-p" onclick="aceptarTema()">✅ Aceptar cambio</button>
+          </div>
         </div>
-        <button type="button" id="btn-ok-tema" class="btn-p" onclick="aceptarTema()">✅ Aceptar cambio de color</button>
       </div>
 
-      <div class="card">
-        <h4>🔐 Mi Cuenta ({{ usuario.username }})</h4>
-        {% if not es_demonik %}<input type="text" id="n-user" placeholder="Nuevo Usuario" style="margin-bottom:9px">{% else %}<input type="hidden" id="n-user" value="">{% endif %}
-        <div class="pwrap"><input type="password" id="n-pass" placeholder="Nueva Contraseña" style="padding-right:36px"><button type="button" id="eye-p" class="peye" onclick="toggleEye()">👁️</button></div>
-        <button type="button" class="btn-p" onclick="guardarPerfil()">Actualizar Contraseña</button>
+      <!-- CASILLA 2: MI CUENTA -->
+      <div id="p-cuenta" class="psec">
+        <div class="card">
+          <h4>🔐 Mi Cuenta ({{ usuario.username }})</h4>
+          {% if not es_demonik %}<input type="text" id="n-user" placeholder="Nuevo Usuario" style="margin-bottom:9px">{% else %}<input type="hidden" id="n-user" value="">{% endif %}
+          <div class="pwrap"><input type="password" id="n-pass" placeholder="Nueva Contraseña" style="padding-right:36px"><button type="button" id="eye-p" class="peye" onclick="toggleEye()">👁️</button></div>
+          <button type="button" class="btn-p" onclick="guardarPerfil()">Actualizar Contraseña</button>
+        </div>
       </div>
 
+      <!-- CASILLA 3: GESTIÓN DE PERFILES -->
       {% if es_demonik %}
-      <div class="card" style="border-color:var(--warn)">
-        <h4 style="color:var(--warn)">👑 Panel Exclusivo Demonik — Usuarios</h4>
-        <p style="font-size:10.5px;color:var(--muted);margin:0 0 9px">Cada usuario tiene permiso completo en su celular con <b>datos 100 % separados</b> (no ve nada de demonik ni este panel).</p>
-        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px">
-          <input type="text" id="adm-u" placeholder="Nuevo usuario (mín. 3 letras)">
-          <input type="password" id="adm-p" placeholder="Contraseña (mín. 4 caracteres)">
-          <button type="button" class="btn-p" onclick="admCrear()">➕ Crear Usuario Independiente</button>
+      <div id="p-usuarios" class="psec">
+        <div class="card" style="border-color:var(--warn)">
+          <h4 style="color:var(--warn)">➕ Crear Nuevo Perfil Independiente</h4>
+          <p style="font-size:10.5px;color:var(--muted);margin:0 0 9px">Cada usuario entra en su propio celular con permiso completo y <b>datos 100 % separados</b> (no ve nada de demonik ni esta casilla).</p>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <input type="text" id="adm-u" placeholder="Nombre del nuevo usuario (mín. 3 letras)">
+            <input type="password" id="adm-p" placeholder="Contraseña (mín. 4 caracteres)">
+            <button type="button" class="btn-p" onclick="admCrear()">➕ Crear Usuario</button>
+          </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:6px">
-          {% if usuarios_gestion %}{% for ug in usuarios_gestion %}
-          <div class="item">
-            <div><b style="color:var(--c1)">{{ ug.username }}</b> <small style="color:{% if ug.activo %}var(--ok){% else %}var(--err){% endif %}">{% if ug.activo %}● Activo{% else %}● Bloqueado{% endif %}</small></div>
-            <div style="display:flex;gap:4px">
-              <button type="button" class="btn-s" data-id="{{ ug.id }}" data-u="{{ ug.username }}" onclick="abrirAdmClave(this)">🔑</button>
-              <button type="button" class="btn-em" data-id="{{ ug.id }}" data-act="{{ 'true' if ug.activo else 'false' }}" onclick="admToggle(this)">{% if ug.activo %}⏸️{% else %}▶️{% endif %}</button>
-              <button type="button" class="btn-del" data-id="{{ ug.id }}" data-u="{{ ug.username }}" onclick="admDel(this)">✕</button>
+
+        <div class="card" style="border-color:#22c55e">
+          <div class="row" style="margin-bottom:8px">
+            <h4 style="color:#4ade80;margin:0">📊 Base de Uso & Evaluación ({{ usuarios_stats | length }})</h4>
+            <button type="button" class="btn-ok" style="background:#16a34a;color:#fff" onclick="exportarUsoUsuarios()">📥 Exportar Excel</button>
+          </div>
+          {% if usuarios_stats %}{% for u in usuarios_stats %}
+          <div class="ucard">
+            <div class="row" style="margin-bottom:4px">
+              <div>
+                <b style="font-size:13px;color:var(--c1)">{{ u.username }}</b>
+                <small style="margin-left:4px;color:{% if u.activo %}var(--ok){% else %}var(--err){% endif %}">{% if u.activo %}● Activo{% else %}● Bloqueado{% endif %}</small>
+              </div>
+              <span class="{% if u.nivel == 'verde' %}pill-v{% elif u.nivel == 'amarillo' %}pill-a{% elif u.nivel == 'rojo' %}pill-r{% else %}pill-g{% endif %}">{{ u.calificacion }} ({{ u.score }}/100)</span>
+            </div>
+            <div style="font-size:10px;color:var(--muted);margin-bottom:5px">🕒 Último acceso: <b style="color:#fff">{{ u.ultimo_acceso }}</b> · Sesiones: <b style="color:#fff">{{ u.sesiones }}</b></div>
+            <div class="ustat-grid">
+              <div class="ustat">Cuentas<b>{{ u.cuentas }}</b></div>
+              <div class="ustat">Categorías<b>{{ u.categorias }}</b></div>
+              <div class="ustat">Gastos Día<b>{{ u.gastos_diarios }}</b></div>
+              <div class="ustat">Créditos<b>{{ u.creditos }}</b></div>
+              <div class="ustat">Retos<b>{{ u.retos }}</b></div>
+              <div class="ustat">Cierres<b>{{ u.cierres }}</b></div>
+            </div>
+            <div style="display:flex;gap:5px;justify-content:flex-end;margin-top:6px">
+              <button type="button" class="btn-s" data-id="{{ u.id }}" data-u="{{ u.username }}" onclick="abrirAdmClave(this)">🔑 Clave</button>
+              <button type="button" class="btn-em" data-id="{{ u.id }}" data-act="{{ 'true' if u.activo else 'false' }}" onclick="admToggle(this)">{% if u.activo %}⏸️ Bloquear{% else %}▶️ Activar{% endif %}</button>
+              <button type="button" class="btn-del" data-id="{{ u.id }}" data-u="{{ u.username }}" onclick="admDel(this)">🗑️ Eliminar</button>
             </div>
           </div>
-          {% endfor %}{% else %}<div style="font-size:11px;color:var(--muted);text-align:center">Aún no has creado otros usuarios.</div>{% endif %}
+          {% endfor %}{% else %}
+          <div style="font-size:11px;color:var(--muted);text-align:center;padding:8px">Aún no has creado otros perfiles.</div>
+          {% endif %}
         </div>
       </div>
       {% endif %}
@@ -522,7 +650,7 @@ th{background:var(--bg-header);color:var(--text);font-size:9.5px}
   </div>
 </div>
 
-<!-- MODALES -->
+<!-- ==================== MODALES ==================== -->
 {% if es_demonik %}
 <div id="m-adm" class="modal"><div class="mbox" style="border-color:var(--warn)">
   <h4 id="m-adm-t" style="color:var(--warn);margin:0 0 10px">🔑 Cambiar Clave</h4>
@@ -624,8 +752,8 @@ th{background:var(--bg-header);color:var(--text);font-size:9.5px}
 <div id="m-xls" class="modal" style="z-index:60;padding:12px"><div class="xls-win">
   <div class="xls-bar"><b style="font-size:12px">📗 MONETUM_Analitica.xlsx</b><div style="display:flex;gap:5px"><button type="button" class="xls-cb" onclick="minXls()">−</button><button type="button" class="xls-cb" onclick="clsXls()">✕</button></div></div>
   <div style="background:var(--bg-header);padding:7px"><input type="text" id="x-q" placeholder="🔍 Filtrar..." oninput="renderXls()" style="padding:5px 7px;font-size:11px"></div>
-  <div style="background:var(--inp);border-bottom:1px solid var(--border);padding:5px 9px;font-size:10.5px;color:var(--muted);font-family:Consolas,monospace"><b style="color:#4ade80">fx</b> <span id="x-fx">Edita celdas en Cartera</span></div>
-  <div style="flex:1;overflow:auto;background:var(--inp)"><table class="xls-grid"><thead id="x-th"></thead><tbody id="x-tb"></tbody></table></div>
+  <div style="background:#0b0f19;border-bottom:1px solid var(--border);padding:5px 9px;font-size:10.5px;color:var(--muted);font-family:Consolas,monospace"><b style="color:#4ade80">fx</b> <span id="x-fx">Edita celdas en Cartera</span></div>
+  <div style="flex:1;overflow:auto;background:#0b0f19"><table class="xls-grid"><thead id="x-th"></thead><tbody id="x-tb"></tbody></table></div>
   <div class="row" style="background:var(--bg-header);border-top:1px solid var(--border);padding:6px 8px;flex-wrap:wrap">
     <div style="display:flex;gap:4px">
       <button type="button" class="xls-tab active" data-s="cartera" onclick="hojaXls('cartera')">Cartera</button>
@@ -663,23 +791,46 @@ var BANCOS = [
   {n:"RappiCard",t:2.02},{n:"Banco Falabella",t:2.05},{n:"Serfinanza",t:2.08},
   {n:"Sistecrédito",t:2.10},{n:"Addi",t:2.15},{n:"Personalizado",t:0}
 ];
-var PALETA = [
-  {n:"Morado Neon",h:"#8a7cfb",f:"#0b0f19"},{n:"Carmesi Demonik",h:"#ff3b5c",f:"#1a0508"},
-  {n:"Rojo Sangre",h:"#dc2626",f:"#190606"},{n:"Azul Electrico",h:"#3b82f6",f:"#071021"},
-  {n:"Cian Cyber",h:"#06b6d4",f:"#05141c"},{n:"Verde Esmeralda",h:"#10b981",f:"#061611"},
-  {n:"Lima Hacker",h:"#84cc16",f:"#0d1606"},{n:"Dorado Lujo",h:"#eab308",f:"#161306"},
-  {n:"Naranja Fuego",h:"#f97316",f:"#190d05"},{n:"Rosa Neon",h:"#ec4899",f:"#1a0712"},
-  {n:"Violeta Real",h:"#a855f7",f:"#12081c"},{n:"Indigo Galaxia",h:"#6366f1",f:"#0b0c20"},
-  {n:"Turquesa",h:"#14b8a6",f:"#061615"},{n:"Ambar Nocturno",h:"#f59e0b",f:"#171005"},
-  {n:"Coral Vibrante",h:"#fb7185",f:"#1a090d"},{n:"Menta Fresca",h:"#34d399",f:"#071712"},
-  {n:"Acero Oscuro",h:"#64748b",f:"#0c1118"},{n:"Fucsia Intenso",h:"#d946ef",f:"#18071b"}
+var INVERSIONES = [
+  {n:"Cajitas Nu Colombia",ea:9.5,r:"Bajo"},
+  {n:"Lulo Bank Bolsillos",ea:10.0,r:"Bajo"},
+  {n:"Ualá Cuenta Remunerada",ea:11.0,r:"Bajo"},
+  {n:"Pibank Cuenta / CDT",ea:11.0,r:"Bajo"},
+  {n:"CDT Banco Finandina",ea:10.4,r:"Bajo"},
+  {n:"CDT Bancolombia / Davivienda",ea:9.2,r:"Bajo"},
+  {n:"FIC Renta Fija Conservador",ea:8.8,r:"Medio-Bajo"},
+  {n:"ETF S&P 500 (Histórico)",ea:10.5,r:"Medio"},
+  {n:"Personalizado",ea:12.0,r:"Variable"}
 ];
+var PALETA = [
+  {n:"Morado Neon",h:"#8a7cfb",f:"#0b0f19"},{n:"Carmesi Oscuro",h:"#ff3b5c",f:"#1a0508"},
+  {n:"Rojo Sangre",h:"#dc2626",f:"#190606"},{n:"Rojo Rubi",h:"#e11d48",f:"#1a050c"},
+  {n:"Vinotinto",h:"#9f1239",f:"#18040a"},{n:"Azul Electrico",h:"#3b82f6",f:"#071021"},
+  {n:"Azul Rey",h:"#2563eb",f:"#060d1f"},{n:"Azul Marino",h:"#1d4ed8",f:"#050b1a"},
+  {n:"Celeste Cielo",h:"#38bdf8",f:"#061520"},{n:"Cian Cyber",h:"#06b6d4",f:"#05141c"},
+  {n:"Turquesa",h:"#14b8a6",f:"#061615"},{n:"Verde Esmeralda",h:"#10b981",f:"#061611"},
+  {n:"Verde Bosque",h:"#16a34a",f:"#06150a"},{n:"Menta Fresca",h:"#34d399",f:"#071712"},
+  {n:"Lima Hacker",h:"#84cc16",f:"#0d1606"},{n:"Oliva Militar",h:"#65a30d",f:"#0e1406"},
+  {n:"Dorado Lujo",h:"#eab308",f:"#161306"},{n:"Amarillo Sol",h:"#facc15",f:"#171406"},
+  {n:"Ambar Nocturno",h:"#f59e0b",f:"#171005"},{n:"Naranja Fuego",h:"#f97316",f:"#190d05"},
+  {n:"Terracota",h:"#ea580c",f:"#180b04"},{n:"Rosa Neon",h:"#ec4899",f:"#1a0712"},
+  {n:"Fucsia Intenso",h:"#d946ef",f:"#18071b"},{n:"Magenta",h:"#c026d3",f:"#160619"},
+  {n:"Violeta Real",h:"#a855f7",f:"#12081c"},{n:"Lavanda",h:"#c084fc",f:"#130b1d"},
+  {n:"Indigo Galaxia",h:"#6366f1",f:"#0b0c20"},{n:"Purpura Oscuro",h:"#7c3aed",f:"#0f071f"},
+  {n:"Coral Vibrante",h:"#fb7185",f:"#1a090d"},{n:"Salmon",h:"#f87171",f:"#1a0909"},
+  {n:"Bronce",h:"#b45309",f:"#150c04"},{n:"Cobre",h:"#c2410c",f:"#170a04"},
+  {n:"Acero Oscuro",h:"#64748b",f:"#0c1118"},{n:"Plata Metalica",h:"#94a3b8",f:"#0e131b"},
+  {n:"Grafito",h:"#475569",f:"#0a0e14"},{n:"Blanco Perla",h:"#e2e8f0",f:"#0f131a"}
+];
+var FONDOS_LOGIN = ["#0b0f19","#090d16","#12061c","#1a0508","#05141c","#061611","#161306","#190d05","#000000","#141b2d"];
 
 var c1 = "{{ usuario.tema_color_1 or '#8a7cfb' }}";
 var c2 = "{{ usuario.tema_color_2 or '#6c5ce7' }}";
 var cComb = {{ 'true' if usuario.tema_combinar else 'false' }};
 var cFondo = "{{ usuario.tema_fondo or '#0b0f19' }}";
+var cLoginBg = "{{ usuario.login_fondo or '#0b0f19' }}";
 var ahorro = Number({{ usuario.ahorro_acumulado or 0 }});
+var saldoLibreActual = 0;
 var emoModo = "fila", emoBtn = null, abTipo = "", abId = null, cbConf = null;
 var chDona = null, chHist = null, xHoja = "cartera";
 
@@ -697,10 +848,21 @@ el("cf-ok").addEventListener("click", function(){ var f = cbConf; cbConf = null;
 
 function fMon(v){ var m = el("select-moneda").value; return (m === "EUR" ? "€" : "$") + Math.round(v || 0).toLocaleString("es-CO") + " " + m; }
 function fCor(v){ var m = el("select-moneda").value; return (m === "EUR" ? "€" : "$") + Math.round(v || 0).toLocaleString("es-CO"); }
-function fMes(m){ if(m >= 12){ var a = Math.floor(m/12), r = m%12; return r ? (a+"a "+r+"m") : (a+" años"); } return m + " mes(es)"; }
+function fMes(m){ if(m >= 12){ var a = Math.floor(m/12), r = m%12; return r ? (a+"a "+r+"m") : (a+" año" + (a===1?"":"s")); } return m + " mes" + (m===1?"":"es"); }
 function fFec(m){ var n = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"], d = new Date(); d.setMonth(d.getMonth() + m); return n[d.getMonth()] + " " + d.getFullYear(); }
 function sumExtras(){ var s = 0; {% if ingresos_extras %}{% for ie in ingresos_extras %}s += Number({{ ie.monto or 0 }});{% endfor %}{% endif %} return s; }
 
+// ====== SUB-PESTAÑAS DE PERFIL ======
+function switchPerfilTab(pid){
+  var ps = document.querySelectorAll(".psec"), bs = document.querySelectorAll(".stab");
+  for(var i = 0; i < ps.length; i++) ps[i].classList.remove("active");
+  for(var j = 0; j < bs.length; j++) bs[j].classList.remove("active");
+  if(el(pid)) el(pid).classList.add("active");
+  var b = document.querySelector('.stab[data-ptab="' + pid + '"]'); if(b) b.classList.add("active");
+  if(pid === "p-colores"){ renderCol1(); if(cComb) renderCol2(); renderLoginBgs(); prevTema(); }
+}
+
+// ====== TEMA, COLORES Y FONDO LOGIN ======
 function aplicarTema(a, b, comb, f){
   var r = document.documentElement;
   r.style.setProperty("--c1", a);
@@ -718,7 +880,7 @@ function prevTema(){
 function renderCol1(){
   var q = (el("q-col1").value || "").trim().toLowerCase(), h = "";
   for(var i = 0; i < PALETA.length; i++){
-    var p = PALETA[i]; if(q && p.n.toLowerCase().indexOf(q) === -1) continue;
+    var p = PALETA[i]; if(q && p.n.toLowerCase().indexOf(q) === -1 && p.h.toLowerCase().indexOf(q) === -1) continue;
     h += '<button type="button" class="chip' + (p.h.toLowerCase() === c1.toLowerCase() ? ' sel' : '') + '" data-h="' + p.h + '" data-f="' + p.f + '" onclick="pick1(this)"><span class="cdot" style="background:' + p.h + '"></span><span>' + p.n + '</span></button>';
   }
   el("g-col1").innerHTML = h || '<div style="grid-column:1/-1;font-size:11px;color:var(--muted)">Sin resultados</div>';
@@ -726,25 +888,46 @@ function renderCol1(){
 function renderCol2(){
   var q = (el("q-col2").value || "").trim().toLowerCase(), h = "";
   for(var i = 0; i < PALETA.length; i++){
-    var p = PALETA[i]; if(q && p.n.toLowerCase().indexOf(q) === -1) continue;
+    var p = PALETA[i]; if(q && p.n.toLowerCase().indexOf(q) === -1 && p.h.toLowerCase().indexOf(q) === -1) continue;
     h += '<button type="button" class="chip' + (p.h.toLowerCase() === c2.toLowerCase() ? ' sel' : '') + '" data-h="' + p.h + '" onclick="pick2(this)"><span class="cdot" style="background:' + p.h + '"></span><span>' + p.n + '</span></button>';
   }
   el("g-col2").innerHTML = h || '<div style="grid-column:1/-1;font-size:11px;color:var(--muted)">Sin resultados</div>';
+}
+function renderLoginBgs(){
+  var g = el("g-login-bg"); if(!g) return;
+  var h = "";
+  for(var i = 0; i < FONDOS_LOGIN.length; i++){
+    var f = FONDOS_LOGIN[i];
+    h += '<button type="button" class="plog' + (f.toLowerCase() === cLoginBg.toLowerCase() ? ' sel' : '') + '" style="background:' + f + '" data-bg="' + f + '" onclick="pickLoginBg(this)" title="' + f + '"></button>';
+  }
+  g.innerHTML = h;
 }
 function pick1(b){ c1 = b.getAttribute("data-h"); cFondo = b.getAttribute("data-f"); el("pk-c1").value = c1; renderCol1(); prevTema(); }
 function pick2(b){ c2 = b.getAttribute("data-h"); el("pk-c2").value = c2; renderCol2(); prevTema(); }
 function setC1(h){ c1 = h; renderCol1(); prevTema(); }
 function setC2(h){ c2 = h; renderCol2(); prevTema(); }
+function pickLoginBg(b){ cLoginBg = b.getAttribute("data-bg"); el("pk-login-bg").value = cLoginBg; renderLoginBgs(); }
+function setLoginBg(h){ cLoginBg = h; renderLoginBgs(); }
 function toggleComb(){ cComb = el("chk-comb").checked; el("box-c2").style.display = cComb ? "block" : "none"; if(cComb) renderCol2(); prevTema(); }
 function aceptarTema(){
   cComb = el("chk-comb").checked; aplicarTema(c1, c2, cComb, cFondo);
   var b = el("btn-ok-tema"); b.innerText = "⏳ Guardando...";
-  post("/api/actualizar-tema", {tema_color_1:c1, tema_color_2:c2, tema_combinar:cComb, tema_fondo:cFondo}, function(ok){
-    b.innerText = ok ? "✅ ¡Color Aplicado!" : "⚠️ Error";
-    setTimeout(function(){ b.innerText = "✅ Aceptar cambio de color"; }, 1800);
+  post("/api/actualizar-tema", {tema_color_1:c1, tema_color_2:c2, tema_combinar:cComb, tema_fondo:cFondo, login_fondo:cLoginBg}, function(ok){
+    b.innerText = ok ? "✅ ¡Guardado!" : "⚠️ Error";
+    setTimeout(function(){ b.innerText = "✅ Aceptar cambio"; }, 1800);
+  });
+}
+function resetColorOriginal(){
+  c1 = "#8a7cfb"; c2 = "#6c5ce7"; cComb = false; cFondo = "#0b0f19"; cLoginBg = "#0b0f19";
+  el("chk-comb").checked = false; el("box-c2").style.display = "none";
+  el("pk-c1").value = c1; el("pk-c2").value = c2; el("pk-login-bg").value = cLoginBg;
+  aplicarTema(c1, c2, cComb, cFondo); renderCol1(); renderLoginBgs(); prevTema();
+  post("/api/actualizar-tema", {reset:true}, function(ok){
+    if(ok) alerta("Colores y fondo de inicio restaurados al original.", "Tema Original");
   });
 }
 
+// ====== ADMIN USUARIOS ======
 function admCrear(){
   var u = el("adm-u").value.trim(), p = el("adm-p").value.trim();
   if(u.length < 3 || p.length < 4){ alerta("Usuario mín. 3 letras y clave mín. 4."); return; }
@@ -758,9 +941,88 @@ function guardarAdmClave(){
 function admToggle(b){ post("/api/admin/actualizar-usuario", {id:b.getAttribute("data-id"), activo:b.getAttribute("data-act") !== "true"}, function(){ location.reload(); }); }
 function admDel(b){
   var id = b.getAttribute("data-id"), u = b.getAttribute("data-u");
-  confirmar('¿Eliminar a "' + u + '" y sus datos?', function(){ post("/api/admin/eliminar-usuario", {id:id}, function(){ location.reload(); }); });
+  confirmar('¿Eliminar definitivamente a "' + u + '" y todos sus datos?', function(){ post("/api/admin/eliminar-usuario", {id:id}, function(){ location.reload(); }); });
+}
+function exportarUsoUsuarios(){ window.location.href = "/api/admin/exportar-usuarios"; }
+
+// ====== SIMULADOR DE INVERSIONES (DÓNDE, CUÁNTO Y EN CUÁNTO TIEMPO GANAS) ======
+function initInversiones(){
+  var s = el("inv-ent"), h = "";
+  for(var i = 0; i < INVERSIONES.length; i++) h += '<option value="' + INVERSIONES[i].n + '" data-ea="' + INVERSIONES[i].ea + '">' + INVERSIONES[i].n + ' (' + INVERSIONES[i].ea.toFixed(1) + '% E.A.)</option>';
+  s.innerHTML = h; s.value = "Ualá Cuenta Remunerada"; selEntidadInv();
+}
+function selEntidadInv(){
+  var s = el("inv-ent");
+  el("inv-ea").value = parseFloat(s.options[s.selectedIndex].getAttribute("data-ea")) || 0;
+  simInversion();
+}
+function selInvFila(tr){
+  el("inv-ent").value = tr.getAttribute("data-n");
+  el("inv-ea").value = tr.getAttribute("data-ea");
+  simInversion();
+}
+function usarSaldoLibreInv(){
+  el("inv-mes").value = Math.max(0, Math.round(saldoLibreActual));
+  simInversion();
+}
+function setPlazoInv(meses){
+  el("inv-plazo").value = meses;
+  var ps = document.querySelectorAll(".inv-pill");
+  for(var i = 0; i < ps.length; i++) ps[i].classList.remove("act");
+  simInversion();
+}
+function calcInvCompuesto(ini, apMes, eaPct, meses){
+  var rMes = Math.pow(1 + Math.max(0, eaPct)/100, 1/12) - 1;
+  var tot = Math.max(0, ini), inv = Math.max(0, ini);
+  for(var m = 0; m < meses; m++){
+    tot = tot * (1 + rMes) + Math.max(0, apMes);
+    inv += Math.max(0, apMes);
+  }
+  return {inv: inv, gan: Math.max(0, tot - inv), tot: tot};
+}
+function simInversion(){
+  var ini = Math.max(0, parseFloat(el("inv-ini").value) || 0);
+  var ap = Math.max(0, parseFloat(el("inv-mes").value) || 0);
+  var ea = Math.max(0, parseFloat(el("inv-ea").value) || 0);
+  var plazo = Math.max(1, parseInt(el("inv-plazo").value) || 12);
+  var ent = el("inv-ent").value;
+
+  var r = calcInvCompuesto(ini, ap, ea, plazo);
+  var rMes1 = calcInvCompuesto(ini, 0, ea, 1);
+  var ganDia = rMes1.gan / 30;
+  var anosDup = ea > 0 ? (Math.log(2) / Math.log(1 + ea/100)) : 0;
+
+  el("lbl-inv-badge").innerText = "+" + fCor(r.gan);
+  el("inv-res").innerHTML =
+    '<div class="g2" style="margin-bottom:6px">' +
+    '<div class="cstat"><small>Ganancia en ' + fMes(plazo) + '</small><b style="color:var(--ok);font-size:13px">+' + fCor(r.gan) + '</b></div>' +
+    '<div class="cstat"><small>Total Acumulado</small><b style="color:var(--lima);font-size:13px">' + fCor(r.tot) + '</b></div>' +
+    '</div>' +
+    '<div style="font-size:10.5px;color:var(--muted);text-align:center">' +
+    'Aportado: <b style="color:#fff">' + fCor(r.inv) + '</b> · Hoy ganas aprox. <b style="color:var(--ok)">+' + fCor(ganDia) + '/día</b>' +
+    (anosDup > 0 ? (' · Duplicas capital en <b style="color:var(--lima)">' + anosDup.toFixed(1) + ' años</b>') : '') +
+    '</div>';
+
+  var hitos = [3, 6, 12, 24, 36, 60], hT = "";
+  for(var i = 0; i < hitos.length; i++){
+    var m = hitos[i], x = calcInvCompuesto(ini, ap, ea, m);
+    hT += '<tr class="' + (m === plazo ? 'f-act' : '') + '"><td>' + fMes(m) + '</td><td>' + fCor(x.inv) + '</td><td style="color:var(--ok);font-weight:700">+' + fCor(x.gan) + '</td><td style="color:var(--lima);font-weight:700">' + fCor(x.tot) + '</td></tr>';
+  }
+  el("tb-inv-tiempo").innerHTML = hT;
+
+  var comp = [];
+  for(var j = 0; j < INVERSIONES.length; j++){
+    if(INVERSIONES[j].n === "Personalizado") continue;
+    var c = calcInvCompuesto(ini, ap, INVERSIONES[j].ea, plazo);
+    comp.push({n:INVERSIONES[j].n, ea:INVERSIONES[j].ea, r:INVERSIONES[j].r, gan:c.gan});
+  }
+  comp.sort(function(a, b){ return b.gan - a.gan; });
+  el("tb-inv-comp").innerHTML = comp.map(function(it){
+    return '<tr class="f-click ' + (it.n === ent ? 'f-act' : '') + '" data-n="' + it.n + '" data-ea="' + it.ea + '" onclick="selInvFila(this)"><td style="text-align:left;font-weight:700">' + it.n + '</td><td>' + it.ea.toFixed(1) + '%</td><td style="color:var(--ok);font-weight:700">+' + fCor(it.gan) + '</td><td>' + it.r + '</td></tr>';
+  }).join("");
 }
 
+// ====== NAVEGACIÓN Y MINIMIZAR ======
 function switchTab(name){
   var v = ["inicio","cartera","deudas","analitica","perfil"]; if(v.indexOf(name) === -1) name = "inicio";
   try{ localStorage.setItem("mtab_" + UKEY, name); }catch(e){}
@@ -771,7 +1033,7 @@ function switchTab(name){
   var bt = document.querySelector('.tab[data-tab="' + name + '"]'); if(bt) bt.classList.add("active");
   if(name === "analitica") actAnalitica();
   if(name === "deudas") actDeudas();
-  if(name === "perfil"){ renderCol1(); if(cComb) renderCol2(); prevTema(); }
+  if(name === "perfil"){ renderCol1(); if(cComb) renderCol2(); renderLoginBgs(); prevTema(); }
 }
 function getMin(){ try{ return JSON.parse(localStorage.getItem("mmin_" + UKEY) || "{}"); }catch(e){ return {}; } }
 function aplicarMin(){
@@ -793,6 +1055,7 @@ function toggleTodasTarjetas(){
   aplicarMin();
 }
 
+// ====== GUARDAR GLOBAL Y SALIR ======
 function marcarPend(){ var b = el("btn-save-global"); b.classList.remove("saved"); b.classList.add("unsaved"); b.innerText = "💾 Guardar*"; }
 function estSave(st){
   var b = el("btn-save-global");
@@ -825,8 +1088,9 @@ function confirmarCerrarSesion(){
     guardarTodoGlobal(function(){ try{ localStorage.removeItem("mtab_" + UKEY); }catch(e){} window.location.href = "/logout"; });
   }, "🚪 Cerrar Sesión", "💾 Guardar y Salir");
 }
-function cambiarMoneda(){ post("/api/actualizar-inicio", {moneda: el("select-moneda").value}); recalcular(); }
+function cambiarMoneda(){ post("/api/actualizar-inicio", {moneda: el("select-moneda").value}); recalcular(); simInversion(); }
 
+// ====== CUENTAS ======
 function getCuentas(){
   var r = [], its = document.querySelectorAll(".cuenta-it");
   for(var i = 0; i < its.length; i++){ var x = its[i]; r.push({id:x.dataset.id, nom:x.dataset.nom, tip:x.dataset.tipo, sal:parseFloat(x.dataset.sal)||0, ico:x.dataset.ico}); }
@@ -852,6 +1116,7 @@ function confirmarTrf(){
   post("/api/transferir-cuenta", {origen_id:o, destino_id:d, monto:m}, function(ok){ if(ok) location.reload(); });
 }
 
+// ====== META, ALCANCÍA, EXTRAS, RETOS, GASTO RÁPIDO ======
 function abrirEditarMeta(){ el("em-ico").innerText = el("meta-ico").innerText; el("em-nom").value = el("meta-nom").value; el("em-obj").value = Math.round(parseFloat(el("meta-obj").value)||0); el("em-apo").value = Math.round(parseFloat(el("meta-apo").value)||0); el("em-aho").value = Math.round(ahorro); opn("m-meta"); }
 function guardarMeta(){
   var obj = parseFloat(el("em-obj").value) || 0; if(obj <= 0) return;
@@ -892,6 +1157,7 @@ function abrirModalCerrarMes(){ var h = new Date(); el("cm-per").value = h.toISO
 function confirmarCMes(){ post("/api/cerrar-mes", {periodo:el("cm-per").value, fecha_cierre:el("cm-fec").value, reiniciar_gastos:el("cm-rst").checked}, function(ok){ if(ok) location.reload(); }); }
 function delHist(b){ var id = b.getAttribute("data-id"); confirmar("¿Eliminar cierre del historial?", function(){ post("/api/eliminar-historial", {id:id}, function(){ location.reload(); }); }); }
 
+// ====== CARTERA ======
 function agregarFila(){
   var tr = document.createElement("tr");
   tr.innerHTML = '<td><input type="checkbox" class="chk chk-p" onchange="togglePagCat(this)"></td><td><input type="text" class="icat" value="Nuevo" oninput="recalcular();marcarFila(this)"></td><td><input type="number" class="ilim" value="0" oninput="recalcular();marcarFila(this)"></td><td><input type="number" class="igas" value="0" oninput="recalcular();marcarFila(this)"></td><td><input type="number" class="idia" min="1" max="31" placeholder="—" oninput="recalcular();marcarFila(this)"></td><td><select class="itipo" onchange="recalcular();marcarFila(this)" style="font-size:9px;padding:3px;width:58px"><option value="Fijo">🏠 Fijo</option><option value="Hormiga">🐜 Horm.</option><option value="Ocasional">🚀 Ocas.</option></select></td><td style="white-space:nowrap"><button type="button" class="btn-ok srow" onclick="guardarFila(this)">💾</button><button type="button" class="btn-em iem" onclick="abrirEmojiFila(this)">🔘</button><button type="button" class="btn-del" onclick="delFila(this)">✕</button></td>';
@@ -912,6 +1178,7 @@ function abrirEmojiFila(b){ emoModo = "fila"; emoBtn = b; opn("m-emo"); }
 function abrirEmojiMeta(){ emoModo = "meta"; opn("m-emo"); }
 function setEmo(ic){ if(emoModo === "meta"){ el("em-ico").innerText = ic; el("meta-ico").innerText = ic; } else if(emoBtn){ emoBtn.innerText = ic; marcarFila(emoBtn); recalcular(); } cls("m-emo"); }
 
+// ====== CRÉDITOS Y BOLA DE NIEVE VS AVALANCHA ======
 function initBancos(){
   var s = el("d-ban"), h = "";
   for(var i = 0; i < BANCOS.length; i++) h += '<option value="' + BANCOS[i].n + '" data-t="' + BANCOS[i].t + '">' + BANCOS[i].n + ' (' + BANCOS[i].t.toFixed(2) + '%)</option>';
@@ -968,7 +1235,6 @@ function guardarDeuda(){
   post("/api/actualizar-deuda", p, function(){ location.reload(); });
 }
 function delDeuda(b){ var id = b.getAttribute("data-id"); confirmar("¿Eliminar crédito?", function(){ post("/api/eliminar-deuda", {id:id}, function(){ location.reload(); }); }); }
-
 function simMulti(ds, ext, met){
   var ls = ds.map(function(d){ return {n:d.n, s:d.s, c:d.c, t:d.t}; });
   function ord(a){ return met === "nieve" ? a.sort(function(x,y){ return x.s - y.s; }) : a.sort(function(x,y){ return (y.t - x.t) || (x.s - y.s); }); }
@@ -987,7 +1253,7 @@ function calcPlanDeudas(){
   var base = simMulti(act, 0, "nieve"), nv = simMulti(act, ext, "nieve"), av = simMulti(act, ext, "aval");
   if(!nv.ok || !av.ok){ el("res-plan").innerHTML = '<b style="color:var(--err)">⚠️ Sube el abono extra para cubrir intereses.</b>'; return; }
   var mej = av.it <= nv.it ? "Avalancha" : "Bola de Nieve";
-  el("res-plan").innerHTML = '<div class="g2"><div class="colbox" style="border-color:#38bdf8"><h5 style="color:#38bdf8">❄️ Bola de Nieve</h5><div class="row"><span>Tiempo:</span><b style="color:var(--lima)">' + fMes(nv.m) + '</b></div><div class="row"><span>Interés:</span><b style="color:var(--err)">' + fCor(nv.it) + '</b></div><div class="row"><span>Ahorras:</span><b style="color:var(--ok)">' + fCor(Math.max(0, base.it - nv.it)) + '</b></div></div><div class="colbox" style="border-color:var(--horm)"><h5 style="color:var(--horm)">🌋 Avalancha</h5><div class="row"><span>Tiempo:</span><b style="color:var(--lima)">' + fMes(av.m) + '</b></div><div class="row"><span>Interés:</span><b style="color:var(--err)">' + fCor(av.it) + '</b></div><div class="row"><span>Ahorras:</span><b style="color:var(--ok)">' + fCor(Math.max(0, base.it - av.it)) + '</b></div></div></div><div style="margin-top:7px;padding:6px;border-radius:7px;background:var(--inp);border:1px dashed var(--lima);text-align:center">🏆 Recomendado: <b>' + mej + '</b></div>';
+  el("res-plan").innerHTML = '<div class="g2"><div class="colbox" style="border-color:#38bdf8"><h5 style="color:#38bdf8">❄️ Bola de Nieve</h5><div class="row"><span>Tiempo:</span><b style="color:var(--lima)">' + fMes(nv.m) + '</b></div><div class="row"><span>Interés:</span><b style="color:var(--err)">' + fCor(nv.it) + '</b></div><div class="row"><span>Ahorras:</span><b style="color:var(--ok)">' + fCor(Math.max(0, base.it - nv.it)) + '</b></div></div><div class="colbox" style="border-color:var(--horm)"><h5 style="color:var(--horm)">🌋 Avalancha</h5><div class="row"><span>Tiempo:</span><b style="color:var(--lima)">' + fMes(av.m) + '</b></div><div class="row"><span>Interés:</span><b style="color:var(--err)">' + fCor(av.it) + '</b></div><div class="row"><span>Ahorras:</span><b style="color:var(--ok)">' + fCor(Math.max(0, base.it - av.it)) + '</b></div></div></div><div style="margin-top:7px;padding:6px;border-radius:7px;background:#0b0f19;border:1px dashed var(--lima);text-align:center">🏆 Recomendado: <b>' + mej + '</b></div>';
 }
 function actDeudas(){
   var cs = document.querySelectorAll(".deuda-it");
@@ -1000,6 +1266,7 @@ function actDeudas(){
   calcPlanDeudas();
 }
 
+// ====== CÁLCULOS, ANALÍTICA Y MINI-EXCEL ======
 function recalcular(){
   var totC = 0, totD = 0, totH = 0, al = false, nom = [], gas = [], rank = [], pendM = 0, pendN = 0;
   var obj = parseFloat(el("meta-obj").value)||1, ap = parseFloat(el("meta-apo").value)||0, sal = (parseFloat(el("in-sal").value)||0) + sumExtras();
@@ -1030,6 +1297,7 @@ function recalcular(){
   if(fl){ var df = Math.ceil((new Date(fl + "T00:00:00") - hoy)/86400000); el("lbl-dias").innerText = df > 0 ? (df+"d") : (df === 0 ? "Hoy" : ("-"+Math.abs(df)+"d")); } else el("lbl-dias").innerText = "";
 
   var cap = sal - totC - totD, lib = cap - ap, falt = Math.max(0, obj - ahorro), pct = Math.min(100, ahorro/obj*100);
+  saldoLibreActual = lib;
   el("meta-fill").style.width = pct + "%"; el("meta-ptxt").innerText = pct.toFixed(1) + "%";
   el("lbl-tiempo").innerText = (falt === 0 && obj > 1) ? "¡Meta completada! 🎉" : (ap > 0 ? ("Logro en: " + Math.ceil(falt/ap) + " mes(es) 🎯") : "Toca ✏️ Editar para fijar aporte");
   el("lbl-falta").innerText = "Falta: " + fCor(falt);
@@ -1128,8 +1396,10 @@ function guardarPerfil(){
 
 try{ aplicarTema(c1, c2, cComb, cFondo); }catch(e){}
 try{ initBancos(); }catch(e){}
+try{ initInversiones(); }catch(e){}
 try{ actDeudas(); }catch(e){}
 try{ recalcular(); }catch(e){}
+try{ simInversion(); }catch(e){}
 try{ aplicarMin(); }catch(e){}
 try{ switchTab(localStorage.getItem("mtab_" + UKEY) || "inicio"); }catch(e){ switchTab("inicio"); }
 </script>
