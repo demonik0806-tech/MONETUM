@@ -78,6 +78,17 @@ class Cuenta(db.Model):
     icono = db.Column(db.String(10), default="🏦")
 
 
+class Meta(db.Model):
+    __tablename__ = "metas"
+    id = db.Column(db.Integer, primary_key=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=False)
+    icono = db.Column(db.String(10), default="🎯")
+    nombre = db.Column(db.String(100), nullable=False)
+    objetivo = db.Column(db.Float, default=1000000.0)
+    aporte_mensual = db.Column(db.Float, default=0.0)
+    ahorrado = db.Column(db.Float, default=0.0)
+
+
 class Presupuesto(db.Model):
     __tablename__ = "presupuestos"
     id = db.Column(db.Integer, primary_key=True)
@@ -167,6 +178,7 @@ def obtener_metricas_uso_usuario(u):
     pres = Presupuesto.query.filter_by(usuario_id=u.id).all()
     deus = Deuda.query.filter_by(usuario_id=u.id).all()
     ctas = Cuenta.query.filter_by(usuario_id=u.id).all()
+    mets = Meta.query.filter_by(usuario_id=u.id).all()
     exts = IngresoExtra.query.filter_by(usuario_id=u.id).all()
     rets = MiniReto.query.filter_by(usuario_id=u.id).all()
     gds = GastoDiario.query.filter_by(usuario_id=u.id).count()
@@ -176,7 +188,7 @@ def obtener_metricas_uso_usuario(u):
     fijos = sum(max(p.limite_sugerido or 0.0, p.gasto_actual or 0.0) for p in pres if (p.tipo_gasto or "Fijo") == "Fijo")
     deseos = sum(max(p.limite_sugerido or 0.0, p.gasto_actual or 0.0) for p in pres if (p.tipo_gasto or "Fijo") != "Fijo")
     cuotas = sum((d.cuota_mensual or 0.0) for d in deus if ((d.monto_total or 0.0) - (d.abono_acumulado or 0.0)) > 0)
-    ap_meta = u.meta_aporte_mensual or 0.0
+    ap_meta = (u.meta_aporte_mensual or 0.0) + sum((m.aporte_mensual or 0.0) for m in mets)
 
     nec = fijos + cuotas
     libre = sal_tot - nec - deseos - ap_meta
@@ -199,7 +211,7 @@ def obtener_metricas_uso_usuario(u):
     else:
         score = 0
 
-    registros_tot = len(ctas) + len(pres) + len(deus) + gds + len(rets) + hist
+    registros_tot = len(ctas) + len(pres) + len(deus) + gds + len(rets) + hist + len(mets)
     if registros_tot == 0 and (u.total_ingresos_sesion or 0) == 0:
         calificacion = "Sin actividad"
         nivel = "gris"
@@ -304,12 +316,13 @@ def panel_principal():
         return redirect(url_for("login"))
 
     cuentas = Cuenta.query.filter_by(usuario_id=usuario.id).order_by(Cuenta.id.asc()).all()
+    metas = Meta.query.filter_by(usuario_id=usuario.id).order_by(Meta.id.asc()).all()
     presupuestos = Presupuesto.query.filter_by(usuario_id=usuario.id).all()
     deudas = Deuda.query.filter_by(usuario_id=usuario.id).all()
     ingresos_extras = IngresoExtra.query.filter_by(usuario_id=usuario.id).all()
     mini_retos = MiniReto.query.filter_by(usuario_id=usuario.id).all()
     historial = HistorialMensual.query.filter_by(usuario_id=usuario.id).order_by(HistorialMensual.id.desc()).all()
-    gastos_diarios = GastoDiario.query.filter_by(usuario_id=usuario.id).order_by(GastoDiario.id.desc()).limit(50).all()
+    gastos_diarios = GastoDiario.query.filter_by(usuario_id=usuario.id).order_by(GastoDiario.id.desc()).limit(250).all()
     cuentas_map = {c.id: c.nombre for c in cuentas}
 
     es_demonik = es_superadmin(usuario)
@@ -324,6 +337,7 @@ def panel_principal():
         es_demonik=es_demonik,
         usuarios_stats=usuarios_stats,
         cuentas=cuentas,
+        metas=metas,
         cuentas_map=cuentas_map,
         presupuestos=presupuestos,
         deudas=deudas,
@@ -332,6 +346,200 @@ def panel_principal():
         historial=historial,
         gastos_diarios=gastos_diarios,
     )
+
+
+# ====== METAS MÚLTIPLES ======
+@app.route("/api/guardar-meta", methods=["POST"])
+@csrf.exempt
+def guardar_meta_extra():
+    usuario = obtener_usuario_actual()
+    if not usuario:
+        return jsonify({"error": "No autorizado"}), 403
+    datos = request.get_json(silent=True) or {}
+    mid = parse_int(datos.get("id"))
+    nombre = (datos.get("nombre") or "").strip()
+    icono = (datos.get("icono") or "🎯").strip()
+    objetivo = max(1.0, parse_float(datos.get("objetivo"), 0.0))
+    aporte = max(0.0, parse_float(datos.get("aporte_mensual"), 0.0))
+    ahorrado = max(0.0, parse_float(datos.get("ahorrado"), 0.0))
+
+    if not nombre:
+        return jsonify({"error": "Nombre de meta requerido"}), 400
+
+    m = Meta.query.filter_by(usuario_id=usuario.id, id=mid).first() if mid else None
+    if m:
+        m.icono = icono
+        m.nombre = nombre
+        m.objetivo = objetivo
+        m.aporte_mensual = aporte
+        m.ahorrado = ahorrado
+    else:
+        db.session.add(
+            Meta(
+                usuario_id=usuario.id,
+                icono=icono,
+                nombre=nombre,
+                objetivo=objetivo,
+                aporte_mensual=aporte,
+                ahorrado=ahorrado,
+            )
+        )
+    db.session.commit()
+    return jsonify({"status": "ok"})
+
+
+@app.route("/api/mover-meta", methods=["POST"])
+@csrf.exempt
+def mover_meta_extra():
+    usuario = obtener_usuario_actual()
+    if not usuario:
+        return jsonify({"error": "No autorizado"}), 403
+    datos = request.get_json(silent=True) or {}
+    mid = parse_int(datos.get("id"))
+    monto = parse_float(datos.get("monto"), 0.0)
+    m = Meta.query.filter_by(usuario_id=usuario.id, id=mid).first() if mid else None
+    if not m:
+        return jsonify({"error": "Meta no encontrada"}), 404
+    m.ahorrado = max(0.0, (m.ahorrado or 0.0) + monto)
+    db.session.commit()
+    return jsonify({"status": "ok", "nuevo_ahorrado": m.ahorrado})
+
+
+@app.route("/api/eliminar-meta", methods=["POST"])
+@csrf.exempt
+def eliminar_meta_extra():
+    usuario = obtener_usuario_actual()
+    if not usuario:
+        return jsonify({"error": "No autorizado"}), 403
+    datos = request.get_json(silent=True) or {}
+    mid = parse_int(datos.get("id"))
+    m = Meta.query.filter_by(usuario_id=usuario.id, id=mid).first() if mid else None
+    if m:
+        db.session.delete(m)
+        db.session.commit()
+    return jsonify({"status": "ok"})
+
+
+# ====== REPORTE PDF IMPRIMIBLE / COMPARTIBLE ======
+@app.route("/api/reporte-pdf")
+def reporte_pdf():
+    usuario = obtener_usuario_actual()
+    if not usuario:
+        return redirect(url_for("login"))
+
+    cuentas = Cuenta.query.filter_by(usuario_id=usuario.id).order_by(Cuenta.id.asc()).all()
+    metas = Meta.query.filter_by(usuario_id=usuario.id).order_by(Meta.id.asc()).all()
+    presupuestos = Presupuesto.query.filter_by(usuario_id=usuario.id).all()
+    deudas = Deuda.query.filter_by(usuario_id=usuario.id).all()
+    ingresos_extras = IngresoExtra.query.filter_by(usuario_id=usuario.id).all()
+
+    mon = usuario.moneda_activa or "COP"
+    sim = "€" if mon == "EUR" else "$"
+
+    def fm(v):
+        return f"{sim}{int(round(float(v or 0))):,} {mon}".replace(",", ".")
+
+    total_extras = sum((e.monto or 0.0) for e in ingresos_extras)
+    ingresos_tot = (usuario.salario_mensual or 0.0) + total_extras
+    total_cartera = sum(max(p.limite_sugerido or 0.0, p.gasto_actual or 0.0) for p in presupuestos)
+    total_gastado = sum((p.gasto_actual or 0.0) for p in presupuestos)
+    total_deudas = sum((d.cuota_mensual or 0.0) for d in deudas if ((d.monto_total or 0.0) - (d.abono_acumulado or 0.0)) > 0)
+    total_metas_ap = (usuario.meta_aporte_mensual or 0.0) + sum((m.aporte_mensual or 0.0) for m in metas)
+    saldo_libre = ingresos_tot - total_cartera - total_deudas - total_metas_ap
+    total_cuentas = sum((c.saldo or 0.0) for c in cuentas)
+
+    f_cuentas = "".join(
+        f"<tr><td>{escape(c.nombre)}</td><td>{escape(c.tipo or '')}</td><td class='num'>{fm(c.saldo)}</td></tr>"
+        for c in cuentas
+    ) or "<tr><td colspan='3' class='muted'>Sin cuentas registradas</td></tr>"
+
+    f_cartera = "".join(
+        f"<tr><td>{escape(p.categoria)}</td><td>{escape(p.tipo_gasto or 'Fijo')}</td><td class='num'>{fm(p.limite_sugerido)}</td><td class='num'>{fm(p.gasto_actual)}</td><td>{'SÍ' if p.pagado_mes else 'NO'}</td></tr>"
+        for p in presupuestos
+    ) or "<tr><td colspan='5' class='muted'>Sin categorías registradas</td></tr>"
+
+    f_deudas = "".join(
+        f"<tr><td>{escape(d.nombre_deuda)}</td><td>{escape(d.banco or 'Personalizado')}</td><td class='num'>{fm(max(0.0, (d.monto_total or 0.0) - (d.abono_acumulado or 0.0)))}</td><td class='num'>{fm(d.cuota_mensual)}</td></tr>"
+        for d in deudas
+    ) or "<tr><td colspan='4' class='muted'>Sin créditos activos</td></tr>"
+
+    filas_metas_list = [
+        f"<tr><td>{escape(usuario.meta_global_nombre or 'Meta Principal')} (Principal)</td><td class='num'>{fm(usuario.ahorro_acumulado)}</td><td class='num'>{fm(usuario.meta_global_objetivo)}</td><td class='num'>{fm(usuario.meta_aporte_mensual)}</td></tr>"
+    ]
+    for m in metas:
+        filas_metas_list.append(
+            f"<tr><td>{escape(m.nombre)}</td><td class='num'>{fm(m.ahorrado)}</td><td class='num'>{fm(m.objetivo)}</td><td class='num'>{fm(m.aporte_mensual)}</td></tr>"
+        )
+    f_metas = "".join(filas_metas_list)
+
+    fecha_hoy = datetime.now().strftime("%Y-%m-%d %H:%M")
+    html = f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>MONETUM - Resumen PDF ({escape(usuario.username)})</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{{box-sizing:border-box}}
+body{{font-family:'Segoe UI',Arial,sans-serif;background:#f3f4f6;color:#111827;margin:0;padding:18px}}
+.sheet{{max-width:780px;margin:auto;background:#fff;border-radius:12px;padding:24px;box-shadow:0 6px 24px rgba(0,0,0,.1)}}
+.top{{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #6c5ce7;padding-bottom:12px;margin-bottom:16px;gap:10px;flex-wrap:wrap}}
+h1{{margin:0;font-size:20px;color:#4f46e5}}
+.meta{{font-size:12px;color:#6b7280}}
+.grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}}
+.kpi{{background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:10px;text-align:center}}
+.kpi small{{display:block;font-size:11px;color:#6b7280}}
+.kpi b{{font-size:14px;color:#111827}}
+.ok{{color:#16a34a!important}}.err{{color:#dc2626!important}}
+h2{{font-size:13px;text-transform:uppercase;color:#374151;margin:16px 0 6px;border-left:4px solid #6c5ce7;padding-left:8px}}
+table{{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}}
+th,td{{border:1px solid #e5e7eb;padding:7px 8px;text-align:left}}
+th{{background:#1f2937;color:#fff;font-size:11px}}
+.num{{text-align:right;font-variant-numeric:tabular-nums}}
+.muted{{text-align:center;color:#9ca3af}}
+.bar-actions{{display:flex;gap:8px;justify-content:flex-end;margin-bottom:14px}}
+.btn{{background:#4f46e5;color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12.5px}}
+.btn-back{{background:#374151;color:#fff;text-decoration:none;padding:9px 14px;border-radius:8px;font-weight:700;font-size:12.5px}}
+@media print{{
+  body{{background:#fff;padding:0}}
+  .sheet{{box-shadow:none;padding:8px}}
+  .bar-actions{{display:none}}
+}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="bar-actions">
+    <a class="btn-back" href="/panel">← Volver</a>
+    <button class="btn" onclick="window.print()">🖨️ Guardar como PDF / Imprimir</button>
+  </div>
+  <div class="top">
+    <div>
+      <h1>MONETUM — Resumen Financiero</h1>
+      <div class="meta">Usuario: <b>{escape(usuario.username)}</b> · Moneda: <b>{mon}</b></div>
+    </div>
+    <div class="meta">Generado: {fecha_hoy}</div>
+  </div>
+  <div class="grid">
+    <div class="kpi"><small>Ingresos Totales</small><b>{fm(ingresos_tot)}</b></div>
+    <div class="kpi"><small>Presupuesto / Gastado</small><b>{fm(total_gastado)} / {fm(total_cartera)}</b></div>
+    <div class="kpi"><small>Cuotas Créditos</small><b class="err">{fm(total_deudas)}</b></div>
+    <div class="kpi"><small>Aportes a Metas</small><b>{fm(total_metas_ap)}</b></div>
+    <div class="kpi"><small>Total en Cuentas</small><b class="{'ok' if total_cuentas >= 0 else 'err'}">{fm(total_cuentas)}</b></div>
+    <div class="kpi"><small>Saldo Libre Mensual</small><b class="{'ok' if saldo_libre >= 0 else 'err'}">{fm(saldo_libre)}</b></div>
+  </div>
+  <h2>🏦 Cuentas y Billeteras</h2>
+  <table><thead><tr><th>Cuenta</th><th>Tipo</th><th class="num">Saldo</th></tr></thead><tbody>{f_cuentas}</tbody></table>
+  <h2>🎯 Metas y Proyectos</h2>
+  <table><thead><tr><th>Meta</th><th class="num">Ahorrado</th><th class="num">Objetivo</th><th class="num">Aporte/Mes</th></tr></thead><tbody>{f_metas}</tbody></table>
+  <h2>📊 Presupuesto (Cartera)</h2>
+  <table><thead><tr><th>Categoría</th><th>Tipo</th><th class="num">Límite</th><th class="num">Gastado</th><th>Pagado</th></tr></thead><tbody>{f_cartera}</tbody></table>
+  <h2>💳 Créditos Activos</h2>
+  <table><thead><tr><th>Crédito</th><th>Banco</th><th class="num">Saldo Pendiente</th><th class="num">Cuota/Mes</th></tr></thead><tbody>{f_deudas}</tbody></table>
+</div>
+</body>
+</html>"""
+    return Response(html, mimetype="text/html")
 
 
 # ====== ADMINISTRACIÓN DE USUARIOS Y REPORTE DE USO (EXCLUSIVO DEMONIK) ======
@@ -415,6 +623,7 @@ def admin_eliminar_usuario():
     IngresoExtra.query.filter_by(usuario_id=target.id).delete()
     Deuda.query.filter_by(usuario_id=target.id).delete()
     Presupuesto.query.filter_by(usuario_id=target.id).delete()
+    Meta.query.filter_by(usuario_id=target.id).delete()
     Cuenta.query.filter_by(usuario_id=target.id).delete()
     db.session.delete(target)
     db.session.commit()
@@ -726,6 +935,7 @@ def cerrar_mes():
     presupuestos = Presupuesto.query.filter_by(usuario_id=usuario.id).all()
     deudas = Deuda.query.filter_by(usuario_id=usuario.id).all()
     ingresos_extras = IngresoExtra.query.filter_by(usuario_id=usuario.id).all()
+    metas = Meta.query.filter_by(usuario_id=usuario.id).all()
 
     total_extras = sum(ie.monto or 0.0 for ie in ingresos_extras)
     ingresos_totales = (usuario.salario_mensual or 0.0) + total_extras
@@ -734,7 +944,7 @@ def cerrar_mes():
     total_deudas = sum(
         (d.cuota_mensual or 0.0) for d in deudas if ((d.monto_total or 0.0) - (d.abono_acumulado or 0.0)) > 0
     )
-    aporte_meta = usuario.meta_aporte_mensual or 0.0
+    aporte_meta = (usuario.meta_aporte_mensual or 0.0) + sum((m.aporte_mensual or 0.0) for m in metas)
     saldo_libre = ingresos_totales - total_presupuesto - total_deudas - aporte_meta
 
     db.session.add(
@@ -785,6 +995,7 @@ def exportar_excel():
         return redirect(url_for("login"))
 
     cuentas = Cuenta.query.filter_by(usuario_id=usuario.id).all()
+    metas = Meta.query.filter_by(usuario_id=usuario.id).all()
     presupuestos = Presupuesto.query.filter_by(usuario_id=usuario.id).all()
     deudas = Deuda.query.filter_by(usuario_id=usuario.id).all()
     ingresos_extras = IngresoExtra.query.filter_by(usuario_id=usuario.id).all()
@@ -798,7 +1009,7 @@ def exportar_excel():
     total_cuotas = sum(
         (d.cuota_mensual or 0.0) for d in deudas if ((d.monto_total or 0.0) - (d.abono_acumulado or 0.0)) > 0
     )
-    aporte_meta = usuario.meta_aporte_mensual or 0.0
+    aporte_meta = (usuario.meta_aporte_mensual or 0.0) + sum((m.aporte_mensual or 0.0) for m in metas)
     saldo_libre = ingresos_totales - total_cartera - total_cuotas - aporte_meta
 
     def celda_txt(val, style="Default"):
@@ -847,6 +1058,30 @@ def exportar_excel():
             + "</Row>"
         )
 
+    filas_metas = [
+        "<Row>"
+        + celda_txt("Meta", "Header")
+        + celda_txt("Ahorrado", "Header")
+        + celda_txt("Objetivo", "Header")
+        + celda_txt("Aporte Mensual", "Header")
+        + "</Row>",
+        "<Row>"
+        + celda_txt(f"{usuario.meta_global_nombre or 'Meta Principal'} (Principal)")
+        + celda_num(usuario.ahorro_acumulado)
+        + celda_num(usuario.meta_global_objetivo)
+        + celda_num(usuario.meta_aporte_mensual)
+        + "</Row>",
+    ]
+    for m in metas:
+        filas_metas.append(
+            "<Row>"
+            + celda_txt(m.nombre)
+            + celda_num(m.ahorrado)
+            + celda_num(m.objetivo)
+            + celda_num(m.aporte_mensual)
+            + "</Row>"
+        )
+
     filas_resumen = [
         "<Row>" + celda_txt("Concepto", "Header") + celda_txt("Valor", "Header") + "</Row>",
         "<Row>" + celda_txt("Salario Base") + celda_num(usuario.salario_mensual) + "</Row>",
@@ -855,7 +1090,7 @@ def exportar_excel():
         "<Row>" + celda_txt("Presupuesto Cartera") + celda_num(total_cartera) + "</Row>",
         "<Row>" + celda_txt("Gasto Real Ejecutado") + celda_num(total_gastado) + "</Row>",
         "<Row>" + celda_txt("Cuotas de Créditos") + celda_num(total_cuotas) + "</Row>",
-        "<Row>" + celda_txt("Aporte Meta") + celda_num(aporte_meta) + "</Row>",
+        "<Row>" + celda_txt("Aportes a Metas") + celda_num(aporte_meta) + "</Row>",
         "<Row>"
         + celda_txt("Saldo Libre", "Verde" if saldo_libre >= 0 else "Rojo")
         + celda_num(saldo_libre, "Verde" if saldo_libre >= 0 else "Rojo")
@@ -937,6 +1172,7 @@ def exportar_excel():
  </Styles>
  <Worksheet ss:Name="Cartera"><Table>{''.join(filas_cartera)}</Table></Worksheet>
  <Worksheet ss:Name="Cuentas"><Table>{''.join(filas_cuentas)}</Table></Worksheet>
+ <Worksheet ss:Name="Metas"><Table>{''.join(filas_metas)}</Table></Worksheet>
  <Worksheet ss:Name="Bitacora"><Table>{''.join(filas_bitacora)}</Table></Worksheet>
  <Worksheet ss:Name="Resumen"><Table>{''.join(filas_resumen)}</Table></Worksheet>
  <Worksheet ss:Name="Creditos"><Table>{''.join(filas_creditos)}</Table></Worksheet>
