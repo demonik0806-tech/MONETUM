@@ -63,6 +63,9 @@ class Usuario(db.Model):
     tema_color_2 = db.Column(db.String(20), default="#6c5ce7")
     tema_combinar = db.Column(db.Boolean, default=False)
     tema_fondo = db.Column(db.String(20), default="#0b0f19")
+    login_fondo = db.Column(db.String(30), default="#0b0f19")
+    ultimo_acceso = db.Column(db.String(30), nullable=True)
+    total_ingresos_sesion = db.Column(db.Integer, default=0)
 
 
 class Cuenta(db.Model):
@@ -160,6 +163,78 @@ def es_superadmin(usuario):
     return bool(usuario and usuario.username == "demonik" and usuario.es_admin)
 
 
+def obtener_metricas_uso_usuario(u):
+    pres = Presupuesto.query.filter_by(usuario_id=u.id).all()
+    deus = Deuda.query.filter_by(usuario_id=u.id).all()
+    ctas = Cuenta.query.filter_by(usuario_id=u.id).all()
+    exts = IngresoExtra.query.filter_by(usuario_id=u.id).all()
+    rets = MiniReto.query.filter_by(usuario_id=u.id).all()
+    gds = GastoDiario.query.filter_by(usuario_id=u.id).count()
+    hist = HistorialMensual.query.filter_by(usuario_id=u.id).count()
+
+    sal_tot = (u.salario_mensual or 0.0) + sum((e.monto or 0.0) for e in exts)
+    fijos = sum(max(p.limite_sugerido or 0.0, p.gasto_actual or 0.0) for p in pres if (p.tipo_gasto or "Fijo") == "Fijo")
+    deseos = sum(max(p.limite_sugerido or 0.0, p.gasto_actual or 0.0) for p in pres if (p.tipo_gasto or "Fijo") != "Fijo")
+    cuotas = sum((d.cuota_mensual or 0.0) for d in deus if ((d.monto_total or 0.0) - (d.abono_acumulado or 0.0)) > 0)
+    ap_meta = u.meta_aporte_mensual or 0.0
+
+    nec = fijos + cuotas
+    libre = sal_tot - nec - deseos - ap_meta
+    aho = max(0.0, ap_meta + max(0.0, libre))
+
+    if sal_tot > 0:
+        p_n = (nec / sal_tot) * 100.0
+        p_d = (deseos / sal_tot) * 100.0
+        p_a = (aho / sal_tot) * 100.0
+        score = 100.0
+        if p_n > 50.0:
+            score -= min(40.0, (p_n - 50.0) * 1.4)
+        if p_d > 30.0:
+            score -= min(30.0, (p_d - 30.0) * 1.4)
+        if p_a < 20.0:
+            score -= min(35.0, (20.0 - p_a) * 1.75)
+        if libre < 0:
+            score -= 20.0
+        score = max(0, min(100, int(round(score))))
+    else:
+        score = 0
+
+    registros_tot = len(ctas) + len(pres) + len(deus) + gds + len(rets) + hist
+    if registros_tot == 0 and (u.total_ingresos_sesion or 0) == 0:
+        calificacion = "Sin actividad"
+        nivel = "gris"
+    elif sal_tot <= 0 or registros_tot < 2:
+        calificacion = "Iniciando"
+        nivel = "amarillo"
+    elif score >= 80:
+        calificacion = "Lo hace excelente"
+        nivel = "verde"
+    elif score >= 55:
+        calificacion = "Uso saludable"
+        nivel = "amarillo"
+    else:
+        calificacion = "Necesita ajuste"
+        nivel = "rojo"
+
+    return {
+        "id": u.id,
+        "username": u.username,
+        "activo": bool(u.activo is not False),
+        "ultimo_acceso": u.ultimo_acceso or "Nunca",
+        "sesiones": u.total_ingresos_sesion or 0,
+        "cuentas": len(ctas),
+        "categorias": len(pres),
+        "gastos_diarios": gds,
+        "creditos": len(deus),
+        "retos": len(rets),
+        "cierres": hist,
+        "score": score,
+        "calificacion": calificacion,
+        "nivel": nivel,
+        "moneda": u.moneda_activa or "COP",
+    }
+
+
 @app.after_request
 def agregar_cabeceras_seguridad(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -172,7 +247,10 @@ def agregar_cabeceras_seguridad(response):
 def login():
     if "usuario" in session:
         return redirect(url_for("panel_principal"))
-    return render_template("login.html")
+    admin = Usuario.query.filter_by(username="demonik").first()
+    login_bg = (admin.login_fondo if admin and admin.login_fondo else "#0b0f19")
+    accent = (admin.tema_color_1 if admin and admin.tema_color_1 else "#8a7cfb")
+    return render_template("login.html", login_fondo=login_bg, login_accent=accent)
 
 
 @app.route("/api/login", methods=["POST"])
@@ -193,10 +271,13 @@ def procesar_login():
     elif usuario.password == password:
         password_valido = True
         usuario.password = generate_password_hash(password)
-        db.session.commit()
 
     if not password_valido:
         return jsonify({"success": False, "error": "Contraseña incorrecta"}), 401
+
+    usuario.ultimo_acceso = datetime.now().strftime("%Y-%m-%d %H:%M")
+    usuario.total_ingresos_sesion = (usuario.total_ingresos_sesion or 0) + 1
+    db.session.commit()
 
     session.permanent = True
     session["usuario"] = usuario.username
@@ -232,17 +313,16 @@ def panel_principal():
     cuentas_map = {c.id: c.nombre for c in cuentas}
 
     es_demonik = es_superadmin(usuario)
-    usuarios_gestion = (
-        Usuario.query.filter(Usuario.username != "demonik").order_by(Usuario.id.asc()).all()
-        if es_demonik
-        else []
-    )
+    usuarios_stats = []
+    if es_demonik:
+        otros = Usuario.query.filter(Usuario.username != "demonik").order_by(Usuario.id.asc()).all()
+        usuarios_stats = [obtener_metricas_uso_usuario(u) for u in otros]
 
     return render_template(
         "index.html",
         usuario=usuario,
         es_demonik=es_demonik,
-        usuarios_gestion=usuarios_gestion,
+        usuarios_stats=usuarios_stats,
         cuentas=cuentas,
         cuentas_map=cuentas_map,
         presupuestos=presupuestos,
@@ -254,7 +334,7 @@ def panel_principal():
     )
 
 
-# ====== ADMINISTRACIÓN DE USUARIOS (EXCLUSIVO DEMONIK) ======
+# ====== ADMINISTRACIÓN DE USUARIOS Y REPORTE DE USO (EXCLUSIVO DEMONIK) ======
 @app.route("/api/admin/crear-usuario", methods=["POST"])
 @csrf.exempt
 def admin_crear_usuario():
@@ -289,6 +369,8 @@ def admin_crear_usuario():
             tema_color_2="#6c5ce7",
             tema_combinar=False,
             tema_fondo="#0b0f19",
+            login_fondo="#0b0f19",
+            total_ingresos_sesion=0,
         )
     )
     db.session.commit()
@@ -339,7 +421,80 @@ def admin_eliminar_usuario():
     return jsonify({"status": "ok"})
 
 
-# ====== PERSONALIZACIÓN DE TEMA Y COLORES ======
+@app.route("/api/admin/exportar-usuarios")
+def admin_exportar_usuarios():
+    usuario = obtener_usuario_actual()
+    if not es_superadmin(usuario):
+        return redirect(url_for("panel_principal"))
+
+    otros = Usuario.query.filter(Usuario.username != "demonik").order_by(Usuario.id.asc()).all()
+    metricas = [obtener_metricas_uso_usuario(u) for u in otros]
+
+    def c_txt(val, st="Default"):
+        return f'<Cell ss:StyleID="{st}"><Data ss:Type="String">{escape(str(val))}</Data></Cell>'
+
+    def c_num(val, st="Num"):
+        return f'<Cell ss:StyleID="{st}"><Data ss:Type="Number">{int(val or 0)}</Data></Cell>'
+
+    filas = [
+        "<Row>"
+        + c_txt("Usuario", "Header")
+        + c_txt("Estado", "Header")
+        + c_txt("Último Acceso", "Header")
+        + c_txt("Sesiones", "Header")
+        + c_txt("Cuentas", "Header")
+        + c_txt("Categorías", "Header")
+        + c_txt("Gastos Diarios", "Header")
+        + c_txt("Créditos", "Header")
+        + c_txt("Retos", "Header")
+        + c_txt("Meses Cerrados", "Header")
+        + c_txt("Salud 50/30/20", "Header")
+        + c_txt("Evaluación de Uso", "Header")
+        + "</Row>"
+    ]
+    for m in metricas:
+        st_eval = "Verde" if m["nivel"] == "verde" else ("Amarillo" if m["nivel"] == "amarillo" else ("Rojo" if m["nivel"] == "rojo" else "Default"))
+        filas.append(
+            "<Row>"
+            + c_txt(m["username"])
+            + c_txt("Activo" if m["activo"] else "Bloqueado", "Verde" if m["activo"] else "Rojo")
+            + c_txt(m["ultimo_acceso"])
+            + c_num(m["sesiones"])
+            + c_num(m["cuentas"])
+            + c_num(m["categorias"])
+            + c_num(m["gastos_diarios"])
+            + c_num(m["creditos"])
+            + c_num(m["retos"])
+            + c_num(m["cierres"])
+            + c_txt(f"{m['score']}/100", st_eval)
+            + c_txt(m["calificacion"], st_eval)
+            + "</Row>"
+        )
+
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Default"><Font ss:FontName="Calibri" ss:Size="11"/></Style>
+  <Style ss:ID="Header"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#1F2937" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="Num"><NumberFormat ss:Format="#,##0"/></Style>
+  <Style ss:ID="Verde"><Font ss:Bold="1" ss:Color="#14532D"/><Interior ss:Color="#BBF7D0" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="Amarillo"><Font ss:Bold="1" ss:Color="#713F12"/><Interior ss:Color="#FEF08A" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="Rojo"><Font ss:Bold="1" ss:Color="#7F1D1D"/><Interior ss:Color="#FECACA" ss:Pattern="Solid"/></Style>
+ </Styles>
+ <Worksheet ss:Name="Uso_Perfiles"><Table>{''.join(filas)}</Table></Worksheet>
+</Workbook>"""
+
+    fecha_str = datetime.now().strftime("%Y%m%d")
+    return Response(
+        xml,
+        mimetype="application/vnd.ms-excel",
+        headers={"Content-Disposition": f"attachment; filename=MONETUM_Uso_Usuarios_{fecha_str}.xls"},
+    )
+
+
+# ====== PERSONALIZACIÓN DE TEMA, COLORES Y FONDO LOGIN ======
 @app.route("/api/actualizar-tema", methods=["POST"])
 @csrf.exempt
 def actualizar_tema():
@@ -347,18 +502,34 @@ def actualizar_tema():
     if not usuario:
         return jsonify({"error": "No autorizado"}), 403
     datos = request.get_json(silent=True) or {}
-    if datos.get("tema_color_1"):
-        usuario.tema_color_1 = str(datos["tema_color_1"])[:20]
-    if datos.get("tema_color_2"):
-        usuario.tema_color_2 = str(datos["tema_color_2"])[:20]
-    if "tema_combinar" in datos:
-        usuario.tema_combinar = bool(datos["tema_combinar"])
-    if datos.get("tema_fondo"):
-        usuario.tema_fondo = str(datos["tema_fondo"])[:20]
-    if "modo_oscuro" in datos:
-        usuario.modo_oscuro = bool(datos["modo_oscuro"])
+    if datos.get("reset"):
+        usuario.tema_color_1 = "#8a7cfb"
+        usuario.tema_color_2 = "#6c5ce7"
+        usuario.tema_combinar = False
+        usuario.tema_fondo = "#0b0f19"
+        usuario.login_fondo = "#0b0f19"
+    else:
+        if datos.get("tema_color_1"):
+            usuario.tema_color_1 = str(datos["tema_color_1"])[:20]
+        if datos.get("tema_color_2"):
+            usuario.tema_color_2 = str(datos["tema_color_2"])[:20]
+        if "tema_combinar" in datos:
+            usuario.tema_combinar = bool(datos["tema_combinar"])
+        if datos.get("tema_fondo"):
+            usuario.tema_fondo = str(datos["tema_fondo"])[:20]
+        if datos.get("login_fondo"):
+            usuario.login_fondo = str(datos["login_fondo"])[:30]
+        if "modo_oscuro" in datos:
+            usuario.modo_oscuro = bool(datos["modo_oscuro"])
     db.session.commit()
-    return jsonify({"status": "ok"})
+    return jsonify({
+        "status": "ok",
+        "tema_color_1": usuario.tema_color_1,
+        "tema_color_2": usuario.tema_color_2,
+        "tema_combinar": usuario.tema_combinar,
+        "tema_fondo": usuario.tema_fondo,
+        "login_fondo": usuario.login_fondo,
+    })
 
 
 # ====== CUENTAS Y BILLETERAS ======
@@ -1161,6 +1332,12 @@ def inicializar_bd():
                 conn.execute(text(f"ALTER TABLE usuarios ADD COLUMN tema_combinar BOOLEAN DEFAULT {bool_false}"))
             if "tema_fondo" not in columnas_u:
                 conn.execute(text("ALTER TABLE usuarios ADD COLUMN tema_fondo VARCHAR(20) DEFAULT '#0b0f19'"))
+            if "login_fondo" not in columnas_u:
+                conn.execute(text("ALTER TABLE usuarios ADD COLUMN login_fondo VARCHAR(30) DEFAULT '#0b0f19'"))
+            if "ultimo_acceso" not in columnas_u:
+                conn.execute(text("ALTER TABLE usuarios ADD COLUMN ultimo_acceso VARCHAR(30)"))
+            if "total_ingresos_sesion" not in columnas_u:
+                conn.execute(text("ALTER TABLE usuarios ADD COLUMN total_ingresos_sesion INTEGER DEFAULT 0"))
             if "tipo_gasto" not in columnas_p:
                 conn.execute(text("ALTER TABLE presupuestos ADD COLUMN tipo_gasto VARCHAR(20) DEFAULT 'Fijo'"))
             if "dia_pago" not in columnas_p:
